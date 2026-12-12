@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from casezero import __version__
+from casezero.collect import DEFAULT_CLIENT_ID, CollectError, CollectPlan, Graph, collect, device_code_token, urllib_transport
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
 from casezero.report import render
@@ -92,6 +93,24 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_collect(args: argparse.Namespace) -> int:
+    try:
+        token = device_code_token(args.tenant, args.client_id, urllib_transport)
+        graph = Graph(token=token, transport=urllib_transport)
+        manifest = collect(CollectPlan(out=Path(args.out), days=args.days, users=args.user or []), graph)
+    except CollectError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Collected {sum(s['records'] for s in manifest['sources'].values()):,} records into {Path(args.out) / 'evidence'}")
+    if args.triage:
+        args.evidence = str(Path(args.out) / "evidence")
+        args.ip_context = None
+        args.domain = None
+        args.out = str(Path(args.out) / "report")
+        return _cmd_triage(args)
+    return 0
+
+
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
@@ -134,6 +153,16 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
     triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
     triage_cmd.set_defaults(func=_cmd_triage)
+
+    collect_cmd = commands.add_parser("collect", help="Pull the logs from Microsoft Graph (read-only, device code sign-in).")
+    collect_cmd.add_argument("--tenant", required=True, help="Tenant ID or primary domain, e.g. contoso.onmicrosoft.com.")
+    collect_cmd.add_argument("--days", type=int, default=30, help="How far back to collect (1-180, default 30).")
+    collect_cmd.add_argument("--user", action="append", help="Limit to these UPNs (repeatable). Default: every user.")
+    collect_cmd.add_argument("--out", default="case-zero-collection", help="Output folder.")
+    collect_cmd.add_argument("--client-id", default=DEFAULT_CLIENT_ID, help="Public client app ID to sign in with.")
+    collect_cmd.add_argument("--triage", action="store_true", help="Triage the collected logs straight away.")
+    collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
+    collect_cmd.set_defaults(func=_cmd_collect)
 
     demo_cmd = commands.add_parser("demo", help="Generate a synthetic incident and write its report.")
     demo_cmd.add_argument("--scenario", choices=[s for s in SCENARIOS if s != "clean"], default="aitm")

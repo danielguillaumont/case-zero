@@ -51,6 +51,16 @@ Verdict: Compromised (confirmed)
 
 ## Use it on a real tenant
 
+**Fastest: collect straight from Microsoft Graph.** Read-only, signs in with a device code (MFA works), no app registration needed:
+
+```powershell
+case-zero collect --tenant contoso.onmicrosoft.com --days 30 --triage
+```
+
+It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the window, writes them to `case-zero-collection/evidence`, records counts and endpoints in `collection.json`, and writes the report. Add `--user someone@contoso.com` to scope it to the accounts you suspect. The signed-in account needs Reports Reader or Security Reader, plus an audit role for the Unified Audit Log.
+
+**Or bring your own export:**
+
 1. Export the logs. Any of these work, in any folder layout:
    * **Unified Audit Log:** Microsoft-Extractor-Suite's UAL export (JSON), or a Purview audit search export (CSV).
    * **Entra sign-in logs:** Microsoft-Extractor-Suite or Graph `signIns` JSON (beta adds user agent and ASN), or the Entra portal CSV download.
@@ -120,7 +130,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-264 tests run in CI on every push.
+269 tests run in CI on every push.
 
 ## Repository layout
 
@@ -134,6 +144,5 @@ The grading suite runs 20 seeds of every scenario and requires that:
 ## Roadmap
 
 * Publish the synthetic BEC dataset on its own so others can test against it.
-* Live collection through Microsoft Graph, so a technician can run one command with read-only consent.
 * Windows endpoint triage by reading Hayabusa JSONL from KAPE or Velociraptor collections into the same storyline and report.
 * Optional narrative writing by an LLM, limited to citing evidence IDs and never deciding the verdict.
