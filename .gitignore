@@ -39,3 +39,8 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+# Case Zero build output
+responder/dist/
+responder/build/
+*.spec
+case-zero-demo/
