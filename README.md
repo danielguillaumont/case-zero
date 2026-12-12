@@ -163,7 +163,7 @@ The labeled cases are published as [**Case Zero synthetic BEC dataset v1.0**](da
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. Planned next: an optional narrative writer that may only cite evidence IDs and never decides the verdict.
+See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v4, laid out in the [v4 plan](docs/roadmap/v4-plan.md): current tradecraft (device-code phishing, password spray, app credential persistence), blast radius across the tenant, verifying that the cleanup worked, and exports for Timesketch and blocking.
 
 ## Security
 
