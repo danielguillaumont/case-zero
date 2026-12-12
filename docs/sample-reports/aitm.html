@@ -33,6 +33,7 @@ section { background:var(--card); border:1px solid var(--line); border-radius:10
 .sev { font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }
 .sev-high .sev { color:var(--red); } .sev-medium .sev { color:var(--orange); }
 table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
+table.exec-facts th { width:34%; font-weight:600; }
 table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
 table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
 tr.attacker td { background:#fef3f2; } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
@@ -46,7 +47,7 @@ pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420p
 table.evidence tr:target td { background:#fffbeb; }
 @media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
 @media print { body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
-  .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
+  .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } a.ev { background:none; } }
 </style></head><body>
 <main>
@@ -58,6 +59,13 @@ table.evidence tr:target td { background:#fffbeb; }
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
 <p>1 account(s) affected: quinn.larsen@northwind-dental.example. Earliest attacker activity: 2026-11-11 02:13:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
+</section>
+<section class="exec"><h2>Executive summary</h2>
+<table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-11 02:13:00 UTC to 2026-11-11 03:48:00 UTC</td></tr><tr><th>Accounts compromised</th><td>quinn.larsen@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>18 mailbox read(s), 3 email(s) sent, 0 file operation(s)</td></tr><tr><th>Footholds left behind</th><td>1 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>quinn.larsen@northwind-dental.example</td></tr></tbody></table>
+<h3>Open actions</h3>
+<ol><li>Revoke all sessions and refresh tokens</li><li>Reset the password and require MFA re-registration review</li><li>Remove inbox rule &#x27;.&#x27;</li><li>Warn everyone who received mail from the attacker</li><li>Block the attacker IPs with a Conditional Access named location</li><li>Search the other mailboxes for the same IPs and rules</li></ol>
+
+<p class="muted">1 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
 </section>
 <section class="account"><h2>quinn.larsen@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
 <h3>First-hour answers</h3>
@@ -99,7 +107,14 @@ table.evidence tr:target td { background:#fffbeb; }
 <li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
 </ol>
 </section>
+<section><h2>Blast radius</h2>
+<p>Case Zero took every indicator confirmed on quinn.larsen@northwind-dental.example (<code>192[.]0[.]2[.]10</code>) and searched every other account in these logs for it.</p>
+<p>No other account in these logs touched the attacker's infrastructure or apps.</p>
+
+<h3>Mail sent by the attacker</h3><ul><li>quinn.larsen@northwind-dental.example sent 3 message(s) from attacker infrastructure. Run a message trace to find who received them: <code>Get-MessageTraceV2 -SenderAddress 'quinn.larsen@northwind-dental.example' -StartDate (Get-Date).AddDays(-10)</code> <div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:ea22d80a19b0bef7">ea22d80a</a> <a class="ev" href="#ev-ual:e08f338236d6e33e">e08f3382</a> <a class="ev" href="#ev-ual:700aab79c8e20c15">700aab79</a></div></li></ul>
+</section>
 <section><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
+
 <section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
 <tr><td><code>192[.]0[.]2[.]10</code></td><td>Example Bulletproof Hosting</td><td>AS64510</td><td>NL</td><td>yes</td></tr>
@@ -670,8 +685,8 @@ table.evidence tr:target td { background:#fffbeb; }
 </section>
 <section class="appendix"><h2>Appendix B: scope and integrity</h2>
 <table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>2469be892bd0bac27373f291d949442a2499ea22bc68aad1965a48d7ff0af653</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>118</td><td>118</td><td><code>565ff6fbc0cfd6929ab90e333293bf2290df0cc4b0c91ef8632a6587ecd3c118</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>608</td><td>608</td><td><code>8c71698f64929415b0c7f827575a14fcf171d9ff2e1a041c2553ffb5831031c6</code></td></tr></tbody></table>
-<p>Produced by case-zero 3.0.0, detection pack <code>c591f72da5d66914</code>. Case fingerprint <code>da8fb8beea5e3643dea367a64ace216efc1ced2db911e52c0c3dacd5645df4c9</code>. Running the same version on the same files produces the same fingerprint.</p>
-<details><summary>Checks that ran (14)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li></ul></details>
+<p>Produced by case-zero 4.0.0, detection pack <code>d5a598b58e96c66b</code>. Case fingerprint <code>6c69d29c090525af5bb9cd1404cdd7c97ead4a1f19480f3c80e252aaab9636e5</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (20)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>

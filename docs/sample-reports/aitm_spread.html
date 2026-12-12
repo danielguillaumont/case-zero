@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Case Zero incident report: northwind-dental.example</title>
+<style>
+:root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
+h1 { font-size:28px; margin:4px 0; } h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }
+.top { padding:8px 0 4px; } .brand { font-weight:800; letter-spacing:.08em; font-size:13px; } .brand span { font-weight:500; color:var(--muted); letter-spacing:0; }
+.muted { color:var(--muted); font-size:13px; }
+.verdict { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.vtext { font-size:26px; font-weight:750; margin:2px 0 8px; }
+.v-red { border-color:var(--red); } .v-red .vtext, .pill.v-red { color:var(--red); }
+.v-orange { border-color:var(--orange); } .v-orange .vtext, .pill.v-orange { color:var(--orange); }
+.v-yellow { border-color:var(--yellow); } .v-yellow .vtext, .pill.v-yellow { color:var(--yellow); }
+.v-green { border-color:var(--green); } .v-green .vtext, .pill.v-green { color:var(--green); }
+.pill { font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+.qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
+.q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
+.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:#eef2ff; border-radius:4px; padding:1px 5px; text-decoration:none; }
+.story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
+.story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
+.story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
+.story li.sev-high::before { background:var(--red); } .story li.sev-medium::before { background:var(--orange); }
+.story .when { font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); } .story p { margin:4px 0 0; }
+.phase { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.sev { font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }
+.sev-high .sev { color:var(--red); } .sev-medium .sev { color:var(--orange); }
+table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
+table.exec-facts th { width:34%; font-weight:600; }
+table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
+tr.attacker td { background:#fef3f2; } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
+tr.unusual td:nth-child(2) { color:var(--orange); }
+.fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
+.cmd code { flex:1; display:block; background:#0f172a; color:#e2e8f0; border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
+code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
+.limits li { margin-bottom:6px; }
+table.evidence tr:target td { background:#fffbeb; }
+@media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
+@media print { body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
+  .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
+  details { display:none; } a.ev { background:none; } }
+</style></head><body>
+<main>
+<header class="top">
+<div class="brand">CASE//ZERO <span>incident report</span></div>
+<h1>northwind-dental.example</h1>
+<p class="muted">Logs from 2026-11-02 13:48:00 UTC to 2026-11-13 21:53:00 UTC &middot; 804 events &middot; 8 accounts</p>
+</header>
+<section class="verdict v-red">
+<div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
+<p>2 account(s) affected: morgan.silva@northwind-dental.example, sam.okafor@northwind-dental.example. Earliest attacker activity: 2026-11-11 02:13:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
+</section>
+<section class="exec"><h2>Executive summary</h2>
+<table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-11 02:13:00 UTC to 2026-11-13 15:46:00 UTC</td></tr><tr><th>Accounts compromised</th><td>morgan.silva@northwind-dental.example, sam.okafor@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>18 mailbox read(s), 6 email(s) sent, 0 file operation(s)</td></tr><tr><th>Footholds left behind</th><td>2 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>morgan.silva@northwind-dental.example, sam.okafor@northwind-dental.example</td></tr></tbody></table>
+<h3>Open actions</h3>
+<ol><li>Revoke all sessions and refresh tokens (morgan.silva@northwind-dental.example)</li><li>Reset the password and require MFA re-registration review (morgan.silva@northwind-dental.example)</li><li>Remove inbox rule &#x27;.&#x27; (morgan.silva@northwind-dental.example)</li><li>Warn everyone who received mail from the attacker (morgan.silva@northwind-dental.example)</li><li>Block the attacker IPs with a Conditional Access named location (morgan.silva@northwind-dental.example)</li><li>Search the other mailboxes for the same IPs and rules (morgan.silva@northwind-dental.example)</li><li>Revoke all sessions and refresh tokens (sam.okafor@northwind-dental.example)</li><li>Reset the password and require MFA re-registration review (sam.okafor@northwind-dental.example)</li></ol>
+<p class="muted">+3 more steps in the account sections.</p>
+<p class="muted">1 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
+</section>
+<section class="account"><h2>morgan.silva@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<h3>First-hour answers</h3>
+<div class="qas">
+<div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:50b1d02200b107da">50b1d022</a> <a class="ev" href="#ev-entra_signin:69df573a6e50d905">69df573a</a> <a class="ev" href="#ev-entra_signin:b4463d4846a1c435">b4463d48</a> <a class="ev" href="#ev-entra_signin:efcc0f0f42beb1db">efcc0f0f</a> <a class="ev" href="#ev-ual:2671bcf60f80d5a5">2671bcf6</a> <a class="ev" href="#ev-ual:31b996c3ccd0a85a">31b996c3</a> <span class="muted">+7 more</span></div></div></div>
+<div class="qa"><div class="q">When and how did the attacker first get in?</div><div class="a">2026-11-11T02:13:00Z from 192.0.2.10 (OfficeHome, user agent &#x27;axios/1.7.7&#x27;)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:50b1d02200b107da">50b1d022</a></div></div></div>
+<div class="qa"><div class="q">How did they get past MFA?</div><div class="a">Adversary-in-the-middle phishing: MFA was satisfied by a stolen session token, so a password reset alone will not remove the attacker.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:50b1d02200b107da">50b1d022</a> <a class="ev" href="#ev-entra_signin:69df573a6e50d905">69df573a</a> <a class="ev" href="#ev-entra_signin:b4463d4846a1c435">b4463d48</a> <a class="ev" href="#ev-entra_signin:efcc0f0f42beb1db">efcc0f0f</a></div></div></div>
+<div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">Inbox rule that hides or diverts mail: New-InboxRule &#x27;.&#x27;: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. Created from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this user.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:71c4a337611b0a43">71c4a337</a></div></div></div>
+<div class="qa"><div class="q">What did they touch?</div><div class="a">18 mailbox read operation(s), 6 email(s) sent (payment-related: Updated banking details for outstanding invoice).<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2671bcf60f80d5a5">2671bcf6</a> <a class="ev" href="#ev-ual:bde2fa181d53508c">bde2fa18</a> <a class="ev" href="#ev-ual:748539604f6e6da0">74853960</a> <a class="ev" href="#ev-ual:31b996c3ccd0a85a">31b996c3</a> <a class="ev" href="#ev-ual:7a90344d04340a49">7a90344d</a> <a class="ev" href="#ev-ual:d9455af4bed0fdce">d9455af4</a> <span class="muted">+18 more</span></div></div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 66h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:efcc0f0f42beb1db">efcc0f0f</a></div></div></div>
+</div>
+<h3>What happened, in order</h3>
+<ol class="story">
+<li class="sev-high"><div class="when">2026-11-11 02:13:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in by a scripted HTTP client</strong><p>4 successful sign-in(s) with user agent &#x27;axios/1.7.7&#x27; from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, MFA satisfied by an existing token (session replay).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:50b1d02200b107da">50b1d022</a> <a class="ev" href="#ev-entra_signin:69df573a6e50d905">69df573a</a> <a class="ev" href="#ev-entra_signin:b4463d4846a1c435">b4463d48</a> <a class="ev" href="#ev-entra_signin:efcc0f0f42beb1db">efcc0f0f</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-11 02:13:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong><p>4 successful sign-in(s) from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:50b1d02200b107da">50b1d022</a> <a class="ev" href="#ev-entra_signin:69df573a6e50d905">69df573a</a> <a class="ev" href="#ev-entra_signin:b4463d4846a1c435">b4463d48</a> <a class="ev" href="#ev-entra_signin:efcc0f0f42beb1db">efcc0f0f</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-11 02:20:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbox rule that hides or diverts mail</strong><p>New-InboxRule &#x27;.&#x27;: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. Created from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:71c4a337611b0a43">71c4a337</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-11 02:22:00 UTC</div><div class="what"><span class="phase">Collection</span> <span class="sev">high</span> <strong>Bulk mailbox access from an unfamiliar source</strong><p>18 mailbox read operations in 6 minutes from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN via Client=OWA.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2671bcf60f80d5a5">2671bcf6</a> <a class="ev" href="#ev-ual:bde2fa181d53508c">bde2fa18</a> <a class="ev" href="#ev-ual:748539604f6e6da0">74853960</a> <a class="ev" href="#ev-ual:31b996c3ccd0a85a">31b996c3</a> <a class="ev" href="#ev-ual:7a90344d04340a49">7a90344d</a> <a class="ev" href="#ev-ual:d9455af4bed0fdce">d9455af4</a> <span class="muted">+12 more</span></div></div></li>
+<li class="sev-high"><div class="when">2026-11-11 02:53:00 UTC</div><div class="what"><span class="phase">Impact</span> <span class="sev">high</span> <strong>Email sent from an unfamiliar source</strong><p>3 message(s) sent from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, including payment-related subjects: Updated banking details for outstanding invoice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:558cef67f5535208">558cef67</a> <a class="ev" href="#ev-ual:d0f959bcd70adfd9">d0f959bc</a> <a class="ev" href="#ev-ual:e7a760a1fb5d4379">e7a760a1</a></div></div></li>
+<li class="sev-medium"><div class="when">2026-11-11 03:05:00 UTC</div><div class="what"><span class="phase">Impact</span> <span class="sev">medium</span> <strong>Email sent from an unfamiliar source</strong><p>3 message(s) sent from 203.0.113.77, Example Residential ISP (AS64516), US.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:6f9f8523f16698c8">6f9f8523</a> <a class="ev" href="#ev-ual:941c983f21ff4065">941c983f</a> <a class="ev" href="#ev-ual:9968540ed23e8061">9968540e</a></div></div></li>
+</ol>
+<h3>Normal for this user vs the attacker</h3>
+<table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>
+<tr class="normal"><td>198.51.100.20, Example Metro Fibre (AS64500), CA</td><td>normal</td><td>8</td><td>66</td><td>2026-11-02 13:48:00 UTC</td><td>2026-11-13 20:58:00 UTC</td></tr>
+<tr class="normal"><td>198.51.100.106, Example Home Broadband (AS64501), CA</td><td>normal</td><td>10</td><td>28</td><td>2026-11-02 19:48:00 UTC</td><td>2026-11-13 17:03:00 UTC</td></tr>
+<tr class="attacker"><td>192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN</td><td>attacker</td><td>1</td><td>27</td><td>2026-11-11 02:13:00 UTC</td><td>2026-11-11 03:48:00 UTC</td></tr>
+<tr class="unusual"><td>203.0.113.77, Example Residential ISP (AS64516), US</td><td>unusual</td><td>1</td><td>3</td><td>2026-11-11 03:05:00 UTC</td><td>2026-11-11 03:09:00 UTC</td></tr>
+</tbody></table>
+<table class="grid narrow"><thead><tr><th>Sign-in client</th><th>Status</th><th>Days seen</th><th>Sign-ins</th></tr></thead><tbody>
+<tr class="normal"><td>Outlook desktop</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="normal"><td>Outlook mobile</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="unusual"><td>axios (scripted)</td><td>unusual</td><td>1</td><td>4</td></tr>
+</tbody></table>
+<h3>Do this now</h3>
+<ol class="fixes">
+<li><label><input type="checkbox"> <strong>Revoke all sessions and refresh tokens</strong></label><div class="muted">Stolen tokens survive a password reset.</div><div class="cmd"><code>Revoke-MgUserSignInSession -UserId &#x27;morgan.silva@northwind-dental.example&#x27;</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Reset the password and require MFA re-registration review</strong></label><div class="muted">Remove the attacker&#x27;s known credential.</div><div class="cmd"><code>Update-MgUser -UserId &#x27;morgan.silva@northwind-dental.example&#x27; -PasswordProfile @{ForceChangePasswordNextSignIn=$true; Password=&#x27;&lt;new&gt;&#x27;}</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Remove inbox rule &#x27;.&#x27;</strong></label><div class="muted">It hides or diverts mail.</div><div class="cmd"><code>Get-InboxRule -Mailbox &#x27;morgan.silva@northwind-dental.example&#x27; | Where-Object Name -eq &#x27;.&#x27; | Remove-InboxRule</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Warn everyone who received mail from the attacker</strong></label><div class="muted">Payment-change emails are the actual fraud.</div><div class="cmd"><code>Get-MessageTraceV2 -SenderAddress &#x27;morgan.silva@northwind-dental.example&#x27; -StartDate (Get-Date).AddDays(-10)</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Block the attacker IPs with a Conditional Access named location</strong></label><div class="muted">Stops the same infrastructure coming back.</div><div class="cmd"><code># Entra admin center &gt; Protection &gt; Conditional Access &gt; Named locations: 192.0.2.10</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
+</ol>
+</section>
+<section class="account"><h2>sam.okafor@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<h3>First-hour answers</h3>
+<div class="qas">
+<div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:96b5f289b865fcad">96b5f289</a> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></div></div>
+<div class="qa"><div class="q">When and how did the attacker first get in?</div><div class="a">2026-11-13T15:40:00Z from 203.0.113.77 (OfficeHome, user agent &#x27;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&#x27;)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:96b5f289b865fcad">96b5f289</a></div></div></div>
+<div class="qa"><div class="q">How did they get past MFA?</div><div class="a">Cannot tell from these logs how MFA was satisfied. Check the sign-in&#x27;s authentication details in Entra.</div></div>
+<div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">Inbox rule that hides or diverts mail: New-InboxRule &#x27;..&#x27;: moves mail to &#x27;Conversation History&#x27;; targets payment keywords (invoice;payment;bank); meaningless rule name &#x27;..&#x27;; marks mail as read. Created from 203.0.113.77, Example Residential ISP (AS64516), US, which is unusual for this user.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></div></div>
+<div class="qa"><div class="q">What did they touch?</div><div class="a">No mail, file or send activity attributed to the attacker.</div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-13T15:46:00Z, 6h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></div></div>
+</div>
+<h3>What happened, in order</h3>
+<ol class="story">
+<li class="sev-high"><div class="when">2026-11-13 15:40:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Activity from infrastructure already tied to the attacker</strong><p>1 successful sign-in(s) and 1 other operation(s) from 203.0.113.77, Example Residential ISP (AS64516), US, the attacker&#x27;s infrastructure on morgan.silva@northwind-dental.example.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:96b5f289b865fcad">96b5f289</a> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-13 15:46:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbox rule that hides or diverts mail</strong><p>New-InboxRule &#x27;..&#x27;: moves mail to &#x27;Conversation History&#x27;; targets payment keywords (invoice;payment;bank); meaningless rule name &#x27;..&#x27;; marks mail as read. Created from 203.0.113.77, Example Residential ISP (AS64516), US, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></div></li>
+</ol>
+<h3>Normal for this user vs the attacker</h3>
+<table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>
+<tr class="normal"><td>198.51.100.20, Example Metro Fibre (AS64500), CA</td><td>normal</td><td>8</td><td>67</td><td>2026-11-03 13:46:00 UTC</td><td>2026-11-13 20:59:00 UTC</td></tr>
+<tr class="normal"><td>198.51.100.111, Example Home Broadband (AS64501), CA</td><td>normal</td><td>10</td><td>26</td><td>2026-11-02 14:25:00 UTC</td><td>2026-11-13 21:31:00 UTC</td></tr>
+<tr class="attacker"><td>203.0.113.77, Example Residential ISP (AS64516), US</td><td>attacker</td><td>1</td><td>2</td><td>2026-11-13 15:40:00 UTC</td><td>2026-11-13 15:46:00 UTC</td></tr>
+</tbody></table>
+<table class="grid narrow"><thead><tr><th>Sign-in client</th><th>Status</th><th>Days seen</th><th>Sign-ins</th></tr></thead><tbody>
+<tr class="normal"><td>Outlook desktop</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="normal"><td>Outlook mobile</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="unusual"><td>Chrome</td><td>unusual</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<h3>Do this now</h3>
+<ol class="fixes">
+<li><label><input type="checkbox"> <strong>Revoke all sessions and refresh tokens</strong></label><div class="muted">Stolen tokens survive a password reset.</div><div class="cmd"><code>Revoke-MgUserSignInSession -UserId &#x27;sam.okafor@northwind-dental.example&#x27;</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Reset the password and require MFA re-registration review</strong></label><div class="muted">Remove the attacker&#x27;s known credential.</div><div class="cmd"><code>Update-MgUser -UserId &#x27;sam.okafor@northwind-dental.example&#x27; -PasswordProfile @{ForceChangePasswordNextSignIn=$true; Password=&#x27;&lt;new&gt;&#x27;}</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Remove inbox rule &#x27;..&#x27;</strong></label><div class="muted">It hides or diverts mail.</div><div class="cmd"><code>Get-InboxRule -Mailbox &#x27;sam.okafor@northwind-dental.example&#x27; | Where-Object Name -eq &#x27;..&#x27; | Remove-InboxRule</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Block the attacker IPs with a Conditional Access named location</strong></label><div class="muted">Stops the same infrastructure coming back.</div><div class="cmd"><code># Entra admin center &gt; Protection &gt; Conditional Access &gt; Named locations: 203.0.113.77</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
+</ol>
+</section>
+<section><h2>Blast radius</h2>
+<p>Case Zero took every indicator confirmed on morgan.silva@northwind-dental.example (<code>192[.]0[.]2[.]10</code>, <code>203[.]0[.]113[.]77</code>) and searched every other account in these logs for it.</p>
+<table class="grid"><thead><tr><th>Account</th><th>Relation</th><th>Sign-ins and activity</th><th>Indicators</th><th>Linked to</th><th>Evidence</th></tr></thead><tbody><tr><td>sam.okafor@northwind-dental.example</td><td>Compromised through the same attacker</td><td>1 ok / 0 failed / 1 other</td><td><code>203[.]0[.]113[.]77</code></td><td>morgan.silva@northwind-dental.example</td><td><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:96b5f289b865fcad">96b5f289</a> <a class="ev" href="#ev-ual:984d67c10fb480f6">984d67c1</a></div></td></tr></tbody></table>
+
+<h3>Mail sent by the attacker</h3><ul><li>morgan.silva@northwind-dental.example sent 6 message(s) from attacker infrastructure. Run a message trace to find who received them: <code>Get-MessageTraceV2 -SenderAddress 'morgan.silva@northwind-dental.example' -StartDate (Get-Date).AddDays(-10)</code> <div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:558cef67f5535208">558cef67</a> <a class="ev" href="#ev-ual:d0f959bcd70adfd9">d0f959bc</a> <a class="ev" href="#ev-ual:e7a760a1fb5d4379">e7a760a1</a> <a class="ev" href="#ev-ual:6f9f8523f16698c8">6f9f8523</a> <a class="ev" href="#ev-ual:941c983f21ff4065">941c983f</a> <a class="ev" href="#ev-ual:9968540ed23e8061">9968540e</a></div></li></ul>
+</section>
+<section><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
+
+<section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
+<table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
+<tr><td><code>192[.]0[.]2[.]10</code></td><td>Example Bulletproof Hosting</td><td>AS64510</td><td>NL</td><td>yes</td></tr>
+<tr><td><code>203[.]0[.]113[.]77</code></td><td>Example Residential ISP</td><td>AS64516</td><td>US</td><td>no</td></tr>
+</tbody></table>
+<ul><li>User agent <code>axios/1.7.7</code></li><li>Inbox rule named <code>.</code></li><li>Inbox rule named <code>..</code></li></ul></section>
+<section class="appendix"><h2>Appendix A: evidence records</h2>
+<p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
+<table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Source record</th><th></th></tr></thead><tbody>
+<tr id="ev-entra_audit:29f0d6afdf26ea3c"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_b0cb93a9-5a5f-4ff9-bb43-4c28ce892e18<br>sha256 29f0d6afdf26ea3c&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;additional&quot;: {
+    &quot;Method&quot;: &quot;Microsoft Authenticator&quot;,
+    &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;UserManagement&quot;,
+  &quot;correlation_id&quot;: &quot;491f2111-f7f8-4d1e-92c3-157a8b29092d&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Authentication Methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;08b31684-8654-4f0a-8373-a97673271d77&quot;,
+      &quot;name&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;User&quot;,
+      &quot;upn&quot;: &quot;quinn.larsen@northwind-dental.example&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_audit:54d4600cde517cba"><td>2026-11-08 14:00:00 UTC</td><td>entra_audit</td><td>Add member to role</td><td>avery.chen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:4<br><span class="muted">record Directory_eca0a533-39c1-4308-9c03-170de892cdd2<br>sha256 54d4600cde517cba&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;category&quot;: &quot;RoleManagement&quot;,
+  &quot;correlation_id&quot;: &quot;3e144120-19c3-4fda-a997-4a6fe183bca6&quot;,
+  &quot;initiated_by_user&quot;: &quot;avery.chen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Core Directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;cd68494d-e8c1-4f96-b7d9-54f5de0861c0&quot;,
+      &quot;type&quot;: &quot;User&quot;,
+      &quot;upn&quot;: &quot;sam.okafor@northwind-dental.example&quot;
+    },
+    {
+      &quot;id&quot;: &quot;65d02605-8ddd-4416-86c1-815f0bbffbcf&quot;,
+      &quot;name&quot;: &quot;Helpdesk Administrator&quot;,
+      &quot;type&quot;: &quot;Role&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_audit:bea15682d0c765f7"><td>2026-11-07 16:00:00 UTC</td><td>entra_audit</td><td>Update application – Certificates and secrets management</td><td>avery.chen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:3<br><span class="muted">record Directory_67742681-e629-4c5f-bff6-df348b31f724<br>sha256 bea15682d0c765f7&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;category&quot;: &quot;ApplicationManagement&quot;,
+  &quot;correlation_id&quot;: &quot;c8c184e8-44f7-4d10-a0e8-f03049c6688c&quot;,
+  &quot;initiated_by_user&quot;: &quot;avery.chen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Core Directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;d3ec3da8-a22a-4009-8d97-39939b088e22&quot;,
+      &quot;name&quot;: &quot;Clinic Scheduling Connector&quot;,
+      &quot;type&quot;: &quot;Application&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:50b1d02200b107da"><td>2026-11-11 02:13:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>SignInLogs/SignInLogs.json</code> index:112<br><span class="muted">record 3e8391fb-8971-4770-9156-befd3517732a<br>sha256 50b1d02200b107da&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64510,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Browser&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;2719a40b-5e19-4cb5-87a7-1ebb30f2f443&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;d14409f4-2abc-420a-8ab4-afdc6a6c0266&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:69df573a6e50d905"><td>2026-11-11 02:17:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>SignInLogs/SignInLogs.json</code> index:113<br><span class="muted">record 8bbbfee4-f04b-4d55-88c7-8b613f5a41ec<br>sha256 69df573a6e50d905&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
+  &quot;asn&quot;: 64510,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Browser&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;5ff1cbfb-999e-4dd0-b98a-a71ce2d473ae&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: false,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;d14409f4-2abc-420a-8ab4-afdc6a6c0266&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:96b5f289b865fcad"><td>2026-11-13 15:40:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>sam.okafor@northwind-dental.example</td><td>203.0.113.77</td><td><code>SignInLogs/SignInLogs.json</code> index:157<br><span class="muted">record c53a73fa-cb3a-49a5-abb7-4874a7c65f56<br>sha256 96b5f289b865fcad&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64516,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Browser&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;d77df467-fbec-4249-834d-e693c69fea89&quot;,
+  &quot;device_browser&quot;: &quot;Chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;bc9488cc-1079-4f6f-8ace-14fb95c4205e&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:b4463d4846a1c435"><td>2026-11-11 02:44:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>SignInLogs/SignInLogs.json</code> index:114<br><span class="muted">record 9b212ee6-19b4-4004-b009-57fa7167b3d1<br>sha256 b4463d4846a1c435&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
+  &quot;asn&quot;: 64510,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Browser&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;f6517ea9-ea4c-4bb1-a358-7da4ffb3d01a&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: false,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;d14409f4-2abc-420a-8ab4-afdc6a6c0266&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:efcc0f0f42beb1db"><td>2026-11-11 03:48:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>SignInLogs/SignInLogs.json</code> index:115<br><span class="muted">record 0e37d6b1-0518-452a-a299-7e7d07525947<br>sha256 efcc0f0f42beb1db&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
+  &quot;asn&quot;: 64510,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Browser&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;792253c6-fe7b-407d-9a2a-9ec4a90a7e5c&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: false,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;d14409f4-2abc-420a-8ab4-afdc6a6c0266&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:07f53095bec3728b"><td>2026-11-11 02:27:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:443<br><span class="muted">record 0cb41e68-3c1b-4032-9254-1612a2fa1904<br>sha256 07f53095bec3728b&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;6d52d268-45ca-44fb-9c85-c29a19fbb5d8@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:2411e02e462babef"><td>2026-11-11 02:24:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:433<br><span class="muted">record bc433e97-9ac1-42fe-b1a8-36ba91c3c39f<br>sha256 2411e02e462babef&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;b400b5b2-9bd1-4ca1-94f9-fdad4015437c@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:2671bcf60f80d5a5"><td>2026-11-11 02:22:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:426<br><span class="muted">record aa9f2587-4a6e-43f0-a099-9b69544ce466<br>sha256 2671bcf60f80d5a5&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;ad113047-da01-44eb-a197-740072bafdc3@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:31b996c3ccd0a85a"><td>2026-11-11 02:23:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:429<br><span class="muted">record 15477fb7-81fb-4333-ac54-4b554bded61c<br>sha256 31b996c3ccd0a85a&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;847870dc-c61b-411c-be9c-f1091debc3f0@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:4e7e06e604ab964a"><td>2026-11-11 02:24:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:432<br><span class="muted">record d684ea2a-e281-4f09-ab7c-07e28541304b<br>sha256 4e7e06e604ab964a&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;b849c71f-65eb-4ad5-bd29-695ca5c57d1f@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:514a8506d2898dfb"><td>2026-11-11 02:26:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:439<br><span class="muted">record 5ecfc5c8-6ee9-408a-91d1-8660b624d7d6<br>sha256 514a8506d2898dfb&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;c97759e6-fcdd-4242-848d-8e432aaa7cf4@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:558cef67f5535208"><td>2026-11-11 02:53:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:444<br><span class="muted">record 45c36313-5cbd-45b8-9058-51801980c587<br>sha256 558cef67f5535208&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Updated banking details for outstanding invoice&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:612f14d34d9b89ab"><td>2026-11-11 02:27:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:441<br><span class="muted">record 5b161cee-49f4-487d-a0e2-0c265fd14ad8<br>sha256 612f14d34d9b89ab&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;2b13c89f-9f00-4776-ad78-b2c4165114a9@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:6f9f8523f16698c8"><td>2026-11-11 03:05:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>203.0.113.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:447<br><span class="muted">record 51faec1e-a790-434b-a579-307d8dc87d27<br>sha256 6f9f8523f16698c8&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Shared with you: Q4 bonus schedule&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:71c4a337611b0a43"><td>2026-11-11 02:20:00 UTC</td><td>ual</td><td>New-InboxRule</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:425<br><span class="muted">record abbf7be9-cbbf-483b-a350-bbddd42010b2<br>sha256 71c4a337611b0a43&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;object_id&quot;: &quot;morgan.silva@northwind-dental.example\\.&quot;,
+  &quot;parameters&quot;: {
+    &quot;MarkAsRead&quot;: &quot;True&quot;,
+    &quot;MoveToFolder&quot;: &quot;RSS Feeds&quot;,
+    &quot;Name&quot;: &quot;.&quot;,
+    &quot;StopProcessingRules&quot;: &quot;True&quot;,
+    &quot;SubjectOrBodyContainsWords&quot;: &quot;invoice;payment;wire;bank&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:748539604f6e6da0"><td>2026-11-11 02:22:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:428<br><span class="muted">record 3f51f6c0-ec7c-4b1d-8e89-566d2ee4c599<br>sha256 748539604f6e6da0&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;5961b2e5-b334-48e6-95d5-69d77b5278f9@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:7a90344d04340a49"><td>2026-11-11 02:23:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:430<br><span class="muted">record f9c6e248-2580-404c-8a69-ff89056366b5<br>sha256 7a90344d04340a49&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;4747d9ed-8bd6-4060-af82-878a22dff5be@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:805650007fa002de"><td>2026-11-11 02:25:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:436<br><span class="muted">record 78f6f934-2690-4bee-b1ef-92920cb854e4<br>sha256 805650007fa002de&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;a8d6abe7-50db-4d8d-b5f9-212ba7f4268c@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:941c983f21ff4065"><td>2026-11-11 03:07:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>203.0.113.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:448<br><span class="muted">record f084241e-ce4b-4726-a22d-66bc38d4926c<br>sha256 941c983f21ff4065&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Shared with you: Q4 bonus schedule&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:984d67c10fb480f6"><td>2026-11-13 15:46:00 UTC</td><td>ual</td><td>New-InboxRule</td><td>sam.okafor@northwind-dental.example</td><td>203.0.113.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:593<br><span class="muted">record 62372f39-c4bd-41bc-a84a-2753cfda7666<br>sha256 984d67c10fb480f6&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;object_id&quot;: &quot;sam.okafor@northwind-dental.example\\..&quot;,
+  &quot;parameters&quot;: {
+    &quot;MarkAsRead&quot;: &quot;True&quot;,
+    &quot;MoveToFolder&quot;: &quot;Conversation History&quot;,
+    &quot;Name&quot;: &quot;..&quot;,
+    &quot;SubjectOrBodyContainsWords&quot;: &quot;invoice;payment;bank&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:9968540ed23e8061"><td>2026-11-11 03:09:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>203.0.113.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:449<br><span class="muted">record 2bac9b05-853f-4b93-af6a-184b164edad7<br>sha256 9968540ed23e8061&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Shared with you: Q4 bonus schedule&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:bb70309b473efca0"><td>2026-11-11 02:25:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:435<br><span class="muted">record d64a1bec-9dad-4a14-8e68-b8eb0a2eb950<br>sha256 bb70309b473efca0&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;aa539706-0a9f-40d4-a037-ccf979869efe@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:bde2fa181d53508c"><td>2026-11-11 02:22:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:427<br><span class="muted">record 122961a3-24e3-4667-afc2-b7923b67146d<br>sha256 bde2fa181d53508c&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;1c9e4329-9435-4ad2-8d40-328475629de5@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:c31c8460ed1599e0"><td>2026-11-11 02:27:20 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:442<br><span class="muted">record 3e538d20-568c-4fd0-a6ad-2a5134f35302<br>sha256 c31c8460ed1599e0&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;8b297dc3-36e9-40b8-a20d-8a5ad70422dd@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:cf0f12fce5758b4d"><td>2026-11-11 02:26:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:440<br><span class="muted">record b6d7482d-2c80-4d10-9597-6946ccc03b31<br>sha256 cf0f12fce5758b4d&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;100c1a2a-d84a-4f02-a91e-ff4f450f456a@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:d0f959bcd70adfd9"><td>2026-11-11 02:56:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:445<br><span class="muted">record 9312cbcb-113c-4842-933c-134264e96e04<br>sha256 d0f959bcd70adfd9&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Updated banking details for outstanding invoice&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:d9455af4bed0fdce"><td>2026-11-11 02:23:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:431<br><span class="muted">record 413dc37f-3786-4334-ab46-52a4689b81a0<br>sha256 d9455af4bed0fdce&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;2948f8b6-dc5d-4923-a001-f0c86e7c4c46@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:e7a760a1fb5d4379"><td>2026-11-11 02:59:00 UTC</td><td>ual</td><td>Send</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:446<br><span class="muted">record 5e0a2c35-8a15-4e9d-be5d-754a7ccb99c8<br>sha256 e7a760a1fb5d4379&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;item&quot;: {
+    &quot;Subject&quot;: &quot;Updated banking details for outstanding invoice&quot;
+  },
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 2,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:e889410ff2e25bc1"><td>2026-11-11 02:25:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:437<br><span class="muted">record 94cc65ea-126a-427c-974d-d309e16c8544<br>sha256 e889410ff2e25bc1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;825d1da1-3785-43be-bffa-ea0a74880449@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:f23e3a7df83d55af"><td>2026-11-11 02:26:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:438<br><span class="muted">record dc9b759f-e7ab-48bb-8db4-baf923ec884a<br>sha256 f23e3a7df83d55af&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;51862caa-f535-46aa-9dd1-1c1d938e1229@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:ff795f13845c9693"><td>2026-11-11 02:24:40 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>morgan.silva@northwind-dental.example</td><td>192.0.2.10</td><td><code>UnifiedAuditLog/UAL.json</code> index:434<br><span class="muted">record 3c51f26e-fa80-4e9f-93a6-eb8855cf2543<br>sha256 ff795f13845c9693&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;client_info&quot;: &quot;Client=OWA&quot;,
+  &quot;folders&quot;: [
+    {
+      &quot;FolderItems&quot;: [
+        {
+          &quot;InternetMessageId&quot;: &quot;&lt;d93c672c-7b19-46b6-b042-9808ed9cb2e3@northwind-dental.example&gt;&quot;
+        }
+      ],
+      &quot;Path&quot;: &quot;\\Inbox&quot;
+    }
+  ],
+  &quot;logon_type&quot;: 0,
+  &quot;mailbox_owner&quot;: &quot;morgan.silva@northwind-dental.example&quot;,
+  &quot;operationProperties&quot;: [
+    {
+      &quot;Name&quot;: &quot;MailAccessType&quot;,
+      &quot;Value&quot;: &quot;Bind&quot;
+    }
+  ],
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+</tbody></table>
+<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-07 16:00:00 UTC avery.chen@northwind-dental.example: Update application – Certificates and secrets management on Clinic Scheduling Connector.</li><li>2026-11-08 14:00:00 UTC avery.chen@northwind-dental.example: Add member to role: sam.okafor@northwind-dental.example, Helpdesk Administrator.</li></ul>
+</section>
+<section class="appendix"><h2>Appendix B: scope and integrity</h2>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>6</td><td>6</td><td><code>01edc69b0a37f3317573ff623684627a5531bb58bf56446f94f96924f7b6baca</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>165</td><td>165</td><td><code>772761bb0d0f92a8eccc2d9e5d59ac8e12eadec909a12e03ab14351083e6a4b0</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>633</td><td>633</td><td><code>a1f42074a4dd023e3d760a57624cf2eb692196d2a4e7cc422ea1f44f8093f844</code></td></tr></tbody></table>
+<p>Produced by case-zero 4.0.0, detection pack <code>d5a598b58e96c66b</code>. Case fingerprint <code>43ec22d5aa074ed3ceea885ad4f2dbad1844bb55e0a5f9d3f0404b2e7a2ecddf</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (20)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+</section>
+</main>
+<script>
+document.querySelectorAll('button.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var text = button.previousElementSibling.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+    });
+  });
+});
+</script>
+</body></html>

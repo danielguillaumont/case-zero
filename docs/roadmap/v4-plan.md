@@ -72,7 +72,7 @@ The output is a pass or fail checklist with evidence, added to the report as **R
 
 ## Order of work
 
-M1 → M2 → M3 → M4 → M5 → M6. M1 first because tuning changes how every later detection is graded. M6 last so it grades the full v4 pack. Each milestone ships as a minor release (`v3.1` … `v3.6`), and the set ships as **v4.0.0**.
+M1 → M2 → M3 → M4 → M5 → M6. M1 first because tuning changes how every later detection is graded. M6 last so it grades the full v4 pack. The milestones were merged one by one and shipped together as **v4.0.0**.
 
 ## Sources for the tradecraft in M2
 

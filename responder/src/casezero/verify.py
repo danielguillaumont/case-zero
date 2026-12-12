@@ -74,7 +74,7 @@ def _about(event: Event, user: str) -> bool:
 
 def verify(case: dict[str, Any], evidence: Path) -> dict[str, Any]:
     if case.get("schema_version") is None:
-        raise ValueError("case.json has no schema_version: re-run the triage with Case Zero 3.1 or later")
+        raise ValueError("case.json has no schema_version: re-run the triage with Case Zero 4.0 or later")
     ingested = ingest(evidence)
     events = ingested.events
     present = {e.source for e in events}

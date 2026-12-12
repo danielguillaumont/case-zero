@@ -11,9 +11,9 @@ Case Zero is a first responder for Microsoft 365 business email compromise (BEC)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen)
 ![Runs](https://img.shields.io/badge/runs-offline-informational)
 
-![Case Zero incident report](docs/screenshots/v3-report.png)
+![Case Zero incident report](docs/screenshots/v4-report.png)
 
-Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) (download and open in a browser).
+Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) (download and open in a browser).
 
 ---
 

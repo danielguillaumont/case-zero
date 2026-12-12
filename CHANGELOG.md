@@ -4,6 +4,10 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-12
+
+v4 closes the gaps found in v3: tuning for known-good activity, current tradecraft, the blast radius across accounts, proof that the cleanup worked, hand-off to other tools, and an honest held-out evaluation. The plan is in [docs/roadmap/v4-plan.md](docs/roadmap/v4-plan.md).
+
 ### Added
 
 - `--allow allow.toml` tuning for known networks, planned travel and sanctioned automation. Suppressed findings stay visible in their own report section, with the rule and reason that matched.
