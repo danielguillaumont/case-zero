@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/danielguillaumont/case-zero/docs/schema/case.schema.json",
+  "title": "Case Zero case file",
+  "description": "case.json written by `case-zero triage`. schema_version changes on any breaking change to this shape.",
+  "type": "object",
+  "required": ["schema_version", "tool", "scope", "verdict", "verdict_text", "accounts", "findings", "suppressed",
+               "allowlist", "cannot_determine", "detections", "skipped_detections", "evidence", "baselines",
+               "ip_context", "case_sha256"],
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version", "detection_pack"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "detection_pack": {"type": "string"}}
+    },
+    "scope": {
+      "type": "object",
+      "required": ["evidence_root", "first_event", "last_event", "events", "by_source", "users", "tenant_domains", "files"],
+      "properties": {
+        "events": {"type": "integer"},
+        "users": {"type": "integer"},
+        "by_source": {"type": "object"},
+        "tenant_domains": {"type": "array", "items": {"type": "string"}},
+        "files": {
+          "type": "array",
+          "items": {"type": "object", "required": ["path", "sha256", "bytes", "records", "parsed"]}
+        }
+      }
+    },
+    "verdict": {"$ref": "#/$defs/verdict"},
+    "verdict_text": {"type": "string"},
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["user", "verdict", "verdict_text", "attacker_ips", "answers", "storyline", "remediation", "finding_counts"],
+        "properties": {
+          "verdict": {"$ref": "#/$defs/verdict"},
+          "attacker_ips": {"type": "array", "items": {"type": "string"}},
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["answer", "evidence"],
+              "properties": {"answer": {"type": "string"}, "evidence": {"type": "array", "items": {"type": "string"}}}
+            }
+          },
+          "storyline": {"type": "array", "items": {"type": "object"}},
+          "remediation": {"type": "array", "items": {"type": "object"}},
+          "finding_counts": {"type": "object"}
+        }
+      }
+    },
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "suppressed": {
+      "type": "array",
+      "items": {
+        "allOf": [{"$ref": "#/$defs/finding"}],
+        "type": "object",
+        "required": ["suppressed_by", "reason"]
+      }
+    },
+    "allowlist": {
+      "type": ["object", "null"],
+      "required": ["file", "sha256", "rules"],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {"type": "object", "required": ["id", "kind", "reason", "scope"],
+                    "properties": {"kind": {"type": "string", "enum": ["network", "travel", "automation"]}}}
+        }
+      }
+    },
+    "cannot_determine": {
+      "type": "array",
+      "items": {"type": "object", "required": ["topic", "detail"]}
+    },
+    "detections": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "title", "phase", "needs", "description"]}
+    },
+    "skipped_detections": {
+      "type": "array",
+      "items": {"type": "object", "required": ["detection", "title", "missing_sources"]}
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["timestamp", "source", "operation", "provenance"],
+        "properties": {
+          "provenance": {"type": "object", "required": ["file", "locator", "record_id", "record_sha256"]}
+        }
+      }
+    },
+    "baselines": {"type": "object"},
+    "ip_context": {"type": "object"},
+    "case_sha256": {"type": "string"}
+  },
+  "$defs": {
+    "verdict": {"type": "string", "enum": ["confirmed", "likely", "possible", "no_evidence"]},
+    "finding": {
+      "type": "object",
+      "required": ["detection", "title", "severity", "phase", "user", "timestamp", "summary", "evidence", "ips", "facts"],
+      "properties": {
+        "severity": {"type": "string", "enum": ["high", "medium", "low", "info"]},
+        "user": {"type": ["string", "null"]},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "ips": {"type": "array", "items": {"type": "string"}},
+        "facts": {"type": "object"}
+      }
+    }
+  }
+}

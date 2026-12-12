@@ -17,6 +17,7 @@ from typing import Any
 
 from casezero import __version__
 from casezero.baseline import Baseline
+from casezero.allowlist import Allowlist, load as load_allowlist
 from casezero.detections import DETECTIONS, PACK_VERSION, SEVERITY_ORDER, Finding, run_all
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.ingest import IngestResult, ingest
@@ -50,6 +51,10 @@ class TriageInput:
     ip_context: Path | None = None
     ip_db: Path | None = None
     tenant_domains: tuple[str, ...] = ()
+    allowlist: Path | None = None
+
+
+SCHEMA_VERSION = "1.0"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -66,7 +71,8 @@ def run(params: TriageInput) -> dict[str, Any]:
     ingested = ingest(params.evidence)
     overrides = load_overrides(params.ip_context) if params.ip_context else None
     ip_db = IpDatabase.load(params.ip_db) if params.ip_db else None
-    return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains))
+    allowlist = load_allowlist(params.allowlist) if params.allowlist else None
+    return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains), allowlist=allowlist)
 
 
 def analyze(
@@ -74,13 +80,22 @@ def analyze(
     overrides: dict[str, dict[str, Any]] | None = None,
     ip_db: IpDatabase | None = None,
     extra_domains: set[str] | None = None,
+    allowlist: Allowlist | None = None,
 ) -> dict[str, Any]:
     events = ingested.events
     enricher = Enricher(events, overrides=overrides, ip_db=ip_db)
     baseline = Baseline(events, enricher)
     domains = tenant_domains_from(events) | (extra_domains or set())
-    findings, skipped = run_all(events, baseline, domains)
+    raw_findings, skipped = run_all(events, baseline, domains)
     by_id = {event.event_id: event for event in events}
+    findings: list[Finding] = []
+    suppressed: list[dict[str, Any]] = []
+    for finding in raw_findings:
+        rule = allowlist.match(finding, by_id, enricher) if allowlist else None
+        if rule is None:
+            findings.append(finding)
+        else:
+            suppressed.append({**finding.to_json(), "suppressed_by": rule.id, "reason": rule.reason})
     log_end = events[-1].timestamp if events else None
 
     accounts = []
@@ -91,10 +106,12 @@ def analyze(
     overall = accounts[0]["verdict"] if accounts else "no_evidence"
     summary = ingested.summary()
     cited = {event_id for f in findings for event_id in f.evidence}
+    cited.update(event_id for s in suppressed for event_id in s["evidence"])
     for account in accounts:
         for answer in account["answers"].values():
             cited.update(answer.get("evidence", []))
     case = {
+        "schema_version": SCHEMA_VERSION,
         "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION},
         "scope": {
             "evidence_root": Path(ingested.root).name,
@@ -115,6 +132,8 @@ def analyze(
         "verdict_text": VERDICT_TEXT[overall],
         "accounts": accounts,
         "findings": [f.to_json() for f in findings],
+        "suppressed": suppressed,
+        "allowlist": allowlist.summary() if allowlist else None,
         "cannot_determine": _limitations(ingested, events, skipped, findings, enricher),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}

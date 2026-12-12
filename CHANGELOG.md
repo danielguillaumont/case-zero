@@ -2,6 +2,17 @@
 
 All notable changes to Case Zero are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `--allow allow.toml` tuning for known networks, planned travel and sanctioned automation. Suppressed findings stay visible in their own report section, with the rule and reason that matched.
+- `case.json` carries `schema_version` and is described by a JSON Schema in `docs/schema/`.
+
+### Fixed
+
+- An IP with an AS number but no network name is labelled `AS64510`, not `AS (AS64510)`.
+
 ## [3.0.0] - 2026-12-12
 
 Case Zero is rebuilt from the ground up as an offline first responder for Microsoft 365 business email compromise. The v2 SOC simulator is archived under [`docs/v2`](docs/v2/README.md) and in the commit history.

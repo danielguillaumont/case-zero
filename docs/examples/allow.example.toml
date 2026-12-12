@@ -1,0 +1,24 @@
+# Case Zero allowlist example. Use it with: case-zero triage .\evidence --allow allow.toml
+# Every rule needs a reason. Matching findings are not deleted: the report lists them
+# under "Suppressed by the allowlist" with the rule and reason, so tuning stays reviewable.
+
+[[network]]
+reason = "Company VPN egress (Contoso GlobalProtect)"
+cidrs = ["203.0.113.0/24"]
+
+[[network]]
+reason = "Managed print vendor, scans to email from their cloud"
+asns = [64500]
+users = ["scanner@contoso.com"]
+
+[[travel]]
+reason = "Sales conference in Lisbon, approved by the manager"
+users = ["maria.silva@contoso.com"]
+countries = ["PT"]
+from = 2026-11-02
+to = 2026-11-06
+
+[[automation]]
+reason = "Nightly mailbox backup service"
+app_ids = ["11111111-2222-3333-4444-555555555555"]
+detections = ["mail.bulk_access_unfamiliar"]

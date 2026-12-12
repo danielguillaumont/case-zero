@@ -99,6 +99,7 @@ def render(case: dict[str, Any]) -> str:
                      'Low severity observations, if any, are listed in the appendix.</p></section>')
 
     parts.append(_limitations(case))
+    parts.append(_suppressed(case))
     parts.append(_indicators(case, affected))
     parts.append(_appendix(case))
     parts.append(_integrity(case))
@@ -182,6 +183,35 @@ def _baseline_split(case: dict[str, Any], account: dict[str, Any]) -> str:
 def _limitations(case: dict[str, Any]) -> str:
     items = "".join(f'<li><strong>{e(n["topic"])}.</strong> {e(n["detail"])}</li>' for n in case["cannot_determine"])
     return f'<section><h2>What these logs cannot tell us</h2><ul class="limits">{items}</ul></section>'
+
+
+def _suppressed(case: dict[str, Any]) -> str:
+    allow = case.get("allowlist")
+    items = case.get("suppressed") or []
+    if not allow:
+        return ""
+    rules = {r["id"]: r for r in allow["rules"]}
+    rows = "".join(
+        f'<tr><td>{_time(s["timestamp"])}</td><td>{e(s["user"])}</td><td><span class="sev {e(s["severity"])}">{e(s["severity"])}</span> '
+        f'{e(s["summary"])}</td><td><code>{e(s["suppressed_by"])}</code> {e(s["reason"])}</td><td>{_evidence_links(s["evidence"])}</td></tr>'
+        for s in items
+    )
+    rule_rows = "".join(
+        f'<li><code>{e(r["id"])}</code> {e(r["reason"])} <span class="muted">({e(r["scope"])})</span></li>' for r in rules.values()
+    )
+    body = (
+        '<table class="grid"><thead><tr><th>Time</th><th>Account</th><th>Finding</th><th>Allowlist rule</th><th>Evidence</th></tr>'
+        f'</thead><tbody>{rows}</tbody></table>' if items else '<p>No finding matched the allowlist.</p>'
+    )
+    return "\n".join([
+        f'<section><h2>Suppressed by the allowlist ({len(items)})</h2>',
+        '<p class="muted">These findings matched a rule the analyst marked as expected, so they do not count toward any verdict. '
+        f'They are listed so the tuning can be reviewed. Allowlist <code>{e(allow.get("file"))}</code>, '
+        f'sha256 <code>{e((allow.get("sha256") or "")[:16])}</code>.</p>',
+        body,
+        f'<details><summary>Rules ({len(rules)})</summary><ul>{rule_rows}</ul></details>',
+        '</section>',
+    ])
 
 
 def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:

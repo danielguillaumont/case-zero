@@ -55,7 +55,7 @@ class IpInfo:
     def label(self) -> str:
         parts = [self.ip]
         if self.org or self.asn:
-            parts.append(f"{self.org or 'AS'}{f' (AS{self.asn})' if self.asn else ''}")
+            parts.append(f"{self.org} (AS{self.asn})" if self.org and self.asn else self.org or f"AS{self.asn}")
         if self.country:
             parts.append(self.country)
         if self.hosting:

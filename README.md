@@ -85,6 +85,25 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
 
 Do it soon: Audit Standard keeps logs for 180 days.
 
+## Tune it to the tenant
+
+A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:
+
+```toml
+[[network]]
+reason = "Company VPN egress"
+cidrs = ["203.0.113.0/24"]
+
+[[travel]]
+reason = "Sales conference in Lisbon"
+users = ["maria.silva@contoso.com"]
+countries = ["PT"]
+from = 2026-11-02
+to = 2026-11-06
+```
+
+Tuning never hides anything. A matching finding stops counting toward the verdict and moves to a **Suppressed by the allowlist** section of the report, together with the rule and the reason you wrote. Every rule must have a reason, and the allowlist's SHA-256 is recorded in the case.
+
 ## What it answers
 
 For every affected account:
@@ -145,7 +164,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-282 tests run in CI on every push.
+301 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
