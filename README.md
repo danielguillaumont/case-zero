@@ -119,6 +119,23 @@ For every affected account:
 
 Plus a timeline of the attacker's steps, the user's normal IPs and clients next to the attacker's, a remediation checklist with the PowerShell and Graph commands to run, defanged indicators, and an explicit list of **what these logs cannot tell you** (no MailItemsAccessed without Audit Premium, missing log sources, short windows).
 
+## Prove the cleanup worked
+
+After remediation, export the logs again and check the closed case against them:
+
+```powershell
+case-zero verify .\report\case.json .\evidence-after --out .\verify
+```
+
+Each check is passed, failed or unknown, with the log record behind it:
+
+* sessions and refresh tokens were revoked, and the password was reset, after the last attacker activity;
+* every persistence item is gone: inbox rules, forwarding, MFA methods, OAuth consents, app credentials, sharing links;
+* none of the attacker's IPs or apps has been seen again, on any account;
+* a fresh triage of the new logs finds nothing new.
+
+"Unknown" means the new logs can't show it, for example because the Entra audit log wasn't exported. It never counts as a pass. The exit code is 0 only when every check passes, so it fits in a script.
+
 ## Who else was hit
 
 BEC rarely stops at one mailbox. After the per-account verdicts, Case Zero takes every IP and OAuth app confirmed on a compromised account and searches every other account in the logs for it. An account that signed in from the attacker's residential proxy two days later is confirmed even when nothing else about the sign-in looks wrong. Accounts that only saw failed attempts are listed as targeted. Mail the attacker sent from the compromised account is listed with the message trace command that finds its recipients. All of this lands in a **Blast radius** section of the report.
@@ -169,7 +186,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-565 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+585 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
