@@ -1,0 +1,128 @@
+"""Normalized event model shared by every parser.
+
+Every event keeps a pointer back to the exact source record it came from, so
+any later finding can cite file, line and a content hash instead of a summary.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import StrEnum
+from typing import Any
+
+
+class Source(StrEnum):
+    UNIFIED_AUDIT_LOG = "ual"
+    ENTRA_SIGNIN = "entra_signin"
+    ENTRA_AUDIT = "entra_audit"
+
+
+@dataclass(frozen=True, slots=True)
+class Provenance:
+    """Where a normalized event came from, precisely enough to re-find it."""
+
+    file: str  # path relative to the evidence folder, forward slashes
+    locator: str  # "line:12" for NDJSON/CSV, "index:3" for JSON arrays
+    record_sha256: str  # hash of the canonical raw record
+    record_id: str | None = None  # the record's own ID when the log has one
+
+
+@dataclass(frozen=True, slots=True)
+class Event:
+    timestamp: datetime  # always UTC
+    source: Source
+    operation: str
+    user: str | None  # lower-cased UPN or object ID
+    ip: str | None
+    user_agent: str | None
+    application: str | None
+    success: bool | None
+    country: str | None
+    provenance: Provenance
+    details: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def event_id(self) -> str:
+        """Stable ID derived from source and record hash."""
+        return f"{self.source.value}:{self.provenance.record_sha256[:16]}"
+
+    def to_json(self) -> dict[str, Any]:
+        data = asdict(self)
+        data["timestamp"] = self.timestamp.isoformat().replace("+00:00", "Z")
+        data["source"] = self.source.value
+        data["event_id"] = self.event_id
+        return data
+
+
+def canonical_hash(record: Any) -> str:
+    """SHA-256 of a record serialized with sorted keys and no whitespace."""
+    payload = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def parse_timestamp(value: Any) -> datetime | None:
+    """Parse the timestamp shapes Microsoft exports use into aware UTC datetimes.
+
+    Naive timestamps are treated as UTC, which is what UAL CreationTime and
+    Graph *DateTime fields are documented to be.
+    """
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    # Graph emits 7 fractional digits; fromisoformat accepts at most 6.
+    if "." in text:
+        head, _, tail = text.partition(".")
+        digits = ""
+        rest = ""
+        for index, char in enumerate(tail):
+            if char.isdigit():
+                digits += char
+            else:
+                rest = tail[index:]
+                break
+        text = f"{head}.{digits[:6]}{rest}" if digits else f"{head}{rest}"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        for fmt in ("%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M"):
+            try:
+                parsed = datetime.strptime(value.strip(), fmt)
+                break
+            except ValueError:
+                continue
+        else:
+            return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def clean_str(value: Any, limit: int = 2048) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    return text[:limit]
+
+
+def clean_user(value: Any) -> str | None:
+    text = clean_str(value, 320)
+    return text.lower() if text else None
+
+
+def clean_ip(value: Any) -> str | None:
+    """Strip ports and brackets that UAL ClientIP values often carry."""
+    text = clean_str(value, 64)
+    if not text:
+        return None
+    if text.startswith("["):  # [2001:db8::1]:443
+        return text[1:].split("]", 1)[0] or None
+    if text.count(":") == 1:  # 203.0.113.5:443
+        return text.split(":", 1)[0] or None
+    return text

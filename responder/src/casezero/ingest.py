@@ -1,0 +1,129 @@
+"""Turn an evidence folder into one ordered, de-duplicated event list.
+
+The folder is treated as untrusted: symlinks are skipped, only known
+extensions are read, every file is hashed into a manifest, and records that
+fail to parse are reported with their location rather than dropped silently.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from collections import Counter
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from casezero.model import Event, Provenance, Source, canonical_hash
+from casezero.parsers import PARSERS
+from casezero.reader import InputLimitError, ReadIssue, iter_records
+
+EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
+MAX_FILES = 10_000
+
+
+@dataclass(slots=True)
+class FileReport:
+    path: str
+    sha256: str
+    bytes: int
+    records: int = 0
+    parsed: int = 0
+    duplicates: int = 0
+    unrecognized: int = 0
+    rejected: int = 0
+    sources: dict[str, int] = field(default_factory=dict)
+    skipped_reason: str | None = None
+
+
+@dataclass(slots=True)
+class IngestResult:
+    root: str
+    events: list[Event]
+    files: list[FileReport]
+    issues: list[ReadIssue]
+
+    def summary(self) -> dict[str, Any]:
+        by_source = Counter(event.source.value for event in self.events)
+        users = sorted({event.user for event in self.events if event.user})
+        first: datetime | None = self.events[0].timestamp if self.events else None
+        last: datetime | None = self.events[-1].timestamp if self.events else None
+        return {
+            "events": len(self.events),
+            "by_source": dict(sorted(by_source.items())),
+            "missing_sources": sorted(source.value for source in Source if source.value not in by_source),
+            "users": len(users),
+            "first_event": first.isoformat().replace("+00:00", "Z") if first else None,
+            "last_event": last.isoformat().replace("+00:00", "Z") if last else None,
+            "files_read": sum(1 for report in self.files if report.skipped_reason is None),
+            "files_skipped": sum(1 for report in self.files if report.skipped_reason is not None),
+            "duplicates_removed": sum(report.duplicates for report in self.files),
+            "unrecognized_records": sum(report.unrecognized for report in self.files),
+            "rejected_records": sum(report.rejected for report in self.files),
+            "issues": len(self.issues),
+        }
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _candidate_files(root: Path) -> list[Path]:
+    files = []
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        if path.suffix.lower() in EXTENSIONS:
+            files.append(path)
+        if len(files) > MAX_FILES:
+            raise InputLimitError(f"Evidence folder has more than {MAX_FILES} log files.")
+    return files
+
+
+def ingest(root: Path) -> IngestResult:
+    root = root.resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(f"{root} is not a folder.")
+
+    events: list[Event] = []
+    reports: list[FileReport] = []
+    issues: list[ReadIssue] = []
+    seen: set[tuple[str, str]] = set()
+
+    for path in _candidate_files(root):
+        name = path.relative_to(root).as_posix()
+        report = FileReport(path=name, sha256=_sha256_file(path), bytes=path.stat().st_size)
+        reports.append(report)
+        sources: Counter[str] = Counter()
+        try:
+            for locator, record in iter_records(path, name, issues):
+                report.records += 1
+                parser = next((candidate for candidate in PARSERS if candidate.matches(record)), None)
+                if parser is None:
+                    report.unrecognized += 1
+                    continue
+                record_hash = canonical_hash(record)
+                key = (parser.SOURCE.value, record_hash)
+                if key in seen:
+                    report.duplicates += 1
+                    continue
+                outcome = parser.parse(record, Provenance(file=name, locator=locator, record_sha256=record_hash))
+                if isinstance(outcome, str):
+                    report.rejected += 1
+                    issues.append(ReadIssue(name, locator, outcome))
+                    continue
+                seen.add(key)
+                events.append(outcome)
+                report.parsed += 1
+                sources[parser.SOURCE.value] += 1
+        except InputLimitError as exc:
+            report.skipped_reason = str(exc)
+            issues.append(ReadIssue(name, "file", str(exc)))
+        report.sources = dict(sorted(sources.items()))
+
+    events.sort(key=lambda event: (event.timestamp, event.source.value, event.provenance.record_sha256))
+    return IngestResult(root=str(root), events=events, files=reports, issues=issues)

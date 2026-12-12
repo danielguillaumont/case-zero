@@ -1,0 +1,111 @@
+"""Microsoft 365 Unified Audit Log.
+
+Accepted shapes:
+
+* Purview / Search-UnifiedAuditLog rows (CSV or JSON) that wrap the event in
+  an ``AuditData`` JSON string, with ``CreationDate`` and ``Operations`` or
+  ``Operation`` columns.
+* Bare AuditData objects, as written by Microsoft-Extractor-Suite and the
+  Management Activity API (``CreationTime``, ``Operation``, ``RecordType``).
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp
+from casezero.parsers._util import bounded, first, name_value_pairs
+
+SOURCE = Source.UNIFIED_AUDIT_LOG
+
+_SUCCESS = {"succeeded", "success", "true", "partiallysucceeded"}
+_FAILURE = {"failed", "failure", "false"}
+
+
+def matches(record: dict[str, Any]) -> bool:
+    if "AuditData" in record and ("CreationDate" in record or "RecordType" in record):
+        return True
+    return "CreationTime" in record and "Operation" in record and "RecordType" in record
+
+
+def _audit_data(record: dict[str, Any]) -> dict[str, Any] | None:
+    if "AuditData" not in record:
+        return record
+    raw = record["AuditData"]
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str):
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            return None
+        return parsed if isinstance(parsed, dict) else None
+    return None
+
+
+def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
+    """Return an Event, or a reason string when the record cannot be used."""
+    audit = _audit_data(record)
+    if audit is None:
+        return "AuditData is not a JSON object"
+
+    timestamp = parse_timestamp(first(audit, "CreationTime")) or parse_timestamp(first(record, "CreationDate"))
+    if timestamp is None:
+        return "no parseable CreationTime"
+    operation = clean_str(first(audit, "Operation") or first(record, "Operations", "Operation"), 256)
+    if not operation:
+        return "no Operation"
+
+    extended = name_value_pairs(audit.get("ExtendedProperties"))
+    device = name_value_pairs(audit.get("DeviceProperties"))
+    parameters = name_value_pairs(audit.get("Parameters"))
+
+    status = clean_str(first(audit, "ResultStatus"), 64)
+    success = None
+    if status:
+        lowered = status.lower()
+        success = True if lowered in _SUCCESS else False if lowered in _FAILURE else None
+
+    user_agent = clean_str(first(audit, "UserAgent") or extended.get("UserAgent") or first(audit, "ClientInfoString"))
+    application = clean_str(first(audit, "Workload", "AppId", "ApplicationId"), 256)
+
+    details: dict[str, Any] = {
+        "workload": clean_str(audit.get("Workload"), 128),
+        "record_type": audit.get("RecordType"),
+        "object_id": clean_str(audit.get("ObjectId")),
+        "client_info": clean_str(audit.get("ClientInfoString")),
+        "session_id": clean_str(first(audit, "SessionId", "AppAccessContext")),
+        "logon_type": audit.get("LogonType"),
+        "mailbox_owner": clean_user(audit.get("MailboxOwnerUPN")),
+        "result_status": status,
+    }
+    if parameters:
+        details["parameters"] = bounded(parameters)
+    if extended:
+        details["extended"] = bounded(extended)
+    if device:
+        details["device"] = bounded(device)
+    for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target"):
+        if key in audit:
+            details[key[0].lower() + key[1:]] = bounded(audit[key])
+    details = {key: value for key, value in details.items() if value not in (None, "", {}, [])}
+
+    return Event(
+        timestamp=timestamp,
+        source=SOURCE,
+        operation=operation,
+        user=clean_user(first(audit, "UserId") or first(record, "UserIds", "UserId")),
+        ip=clean_ip(first(audit, "ClientIP", "ClientIPAddress", "ActorIpAddress")),
+        user_agent=user_agent,
+        application=application,
+        success=success,
+        country=None,
+        provenance=Provenance(
+            file=provenance.file,
+            locator=provenance.locator,
+            record_sha256=provenance.record_sha256,
+            record_id=clean_str(first(audit, "Id") or first(record, "RecordId", "Identity"), 128),
+        ),
+        details=details,
+    )

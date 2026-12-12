@@ -1,0 +1,534 @@
+"""Seeded synthetic Microsoft 365 tenant with a labeled attacker storyline.
+
+There is no openly licensed, realistic BEC dataset, so tests and demos use
+this generator. Output mirrors what Microsoft-Extractor-Suite writes (Graph
+JSON for Entra logs, AuditData JSON or Purview CSV for the UAL). Every
+attacker record is listed in a separate ground-truth file, and the benign
+tenant deliberately contains look-alike activity (a harmless inbox rule, a
+genuine business trip, mistyped passwords) so detections can be graded on
+both misses and false alarms.
+
+All addresses use documentation ranges (RFC 5737) and the ``.example``
+domain, so generated data can never point at a real person or network.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import random
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+DOMAIN = "northwind-dental.example"
+TENANT_ID = "00000000-0000-4000-8000-00000000c0de"
+START = datetime(2026, 11, 2, tzinfo=timezone.utc)  # a Monday
+DAYS = 14
+
+OFFICE_IP = "198.51.100.20"
+HOME_IPS = [f"198.51.100.{n}" for n in range(101, 121)]
+TRIP_IP = "203.0.113.50"  # benign business trip, US hotel network
+
+WINDOWS_CHROME = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+OUTLOOK_IOS = "Outlook-iOS/2.0"
+OUTLOOK_DESKTOP = "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)"
+
+USERS = [
+    ("avery.chen", "Avery Chen"),
+    ("jordan.patel", "Jordan Patel"),
+    ("sam.okafor", "Sam Okafor"),
+    ("riley.martin", "Riley Martin"),
+    ("casey.nguyen", "Casey Nguyen"),
+    ("morgan.silva", "Morgan Silva"),
+    ("taylor.brooks", "Taylor Brooks"),
+    ("quinn.larsen", "Quinn Larsen"),
+]
+
+IP_CONTEXT: dict[str, dict[str, Any]] = {
+    OFFICE_IP: {"asn": 64500, "org": "Example Metro Fibre", "country": "CA", "hosting": False},
+    **{ip: {"asn": 64501, "org": "Example Home Broadband", "country": "CA", "hosting": False} for ip in HOME_IPS},
+    TRIP_IP: {"asn": 64502, "org": "Example Hotel Wi-Fi", "country": "US", "hosting": False},
+    "192.0.2.10": {"asn": 64510, "org": "Example Bulletproof Hosting", "country": "NL", "hosting": True},
+    "192.0.2.44": {"asn": 64511, "org": "Example VPS Cloud", "country": "BR", "hosting": True},
+    "192.0.2.77": {"asn": 64512, "org": "Example Serverless Platform", "country": "US", "hosting": True},
+}
+
+SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
+
+
+def _iso(moment: datetime) -> str:
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
+
+
+@dataclass
+class Tenant:
+    rng: random.Random
+    signins: list[dict[str, Any]] = field(default_factory=list)
+    ual: list[dict[str, Any]] = field(default_factory=list)
+    audit: list[dict[str, Any]] = field(default_factory=list)
+    malicious: dict[str, list[str]] = field(default_factory=lambda: {"entra_signin": [], "ual": [], "entra_audit": []})
+    benign_controls: dict[str, list[str]] = field(
+        default_factory=lambda: {"entra_signin": [], "ual": [], "entra_audit": []}
+    )
+
+    def new_id(self) -> str:
+        return str(uuid.UUID(int=self.rng.getrandbits(128), version=4))
+
+    # ------------------------------------------------------------- records
+
+    def signin(
+        self,
+        when: datetime,
+        upn: str,
+        ip: str,
+        user_agent: str,
+        *,
+        app: str = "Office 365 Exchange Online",
+        error: int = 0,
+        interactive: bool = True,
+        mfa_method: str | None = None,
+        auth_requirement: str = "singleFactorAuthentication",
+        device_id: str | None = None,
+        session_id: str | None = None,
+        label: str | None = None,
+    ) -> str:
+        record_id = self.new_id()
+        context = IP_CONTEXT[ip]
+        reasons = {
+            0: None,
+            50126: "Error validating credentials due to invalid username or password.",
+            500121: "Authentication failed during strong authentication request.",
+            50074: "Strong Authentication is required.",
+        }
+        self.signins.append(
+            {
+                "id": record_id,
+                "createdDateTime": _iso(when),
+                "userPrincipalName": upn,
+                "userDisplayName": upn.split("@")[0].replace(".", " ").title(),
+                "appDisplayName": app,
+                "appId": self._app_id(app),
+                "ipAddress": ip,
+                "clientAppUsed": "Browser" if "Mozilla" in user_agent or "axios" in user_agent else "Mobile Apps and Desktop clients",
+                "userAgent": user_agent,
+                "correlationId": self.new_id(),
+                "isInteractive": interactive,
+                "authenticationRequirement": auth_requirement,
+                "conditionalAccessStatus": "notApplied",
+                "status": {"errorCode": error, "failureReason": reasons.get(error, "Other.")},
+                "location": {"city": "Toronto" if context["country"] == "CA" else None, "countryOrRegion": context["country"]},
+                "autonomousSystemNumber": context["asn"],
+                "deviceDetail": {
+                    "deviceId": device_id or "",
+                    "operatingSystem": "Windows10" if "Windows" in user_agent else "Ios" if "iOS" in user_agent else "",
+                    "browser": "Chrome 131.0.0" if "Chrome" in user_agent else "",
+                    "isCompliant": bool(device_id),
+                },
+                "mfaDetail": {"authMethod": mfa_method} if mfa_method else {},
+                "riskLevelDuringSignIn": "none",
+                "riskState": "none",
+                "uniqueTokenIdentifier": session_id or self.new_id(),
+            }
+        )
+        self._label("entra_signin", record_id, label)
+        return record_id
+
+    def ual_record(
+        self,
+        when: datetime,
+        upn: str,
+        operation: str,
+        *,
+        workload: str = "Exchange",
+        record_type: int = 2,
+        ip: str | None = None,
+        label: str | None = None,
+        **extra: Any,
+    ) -> str:
+        record_id = self.new_id()
+        record = {
+            "CreationTime": when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S"),
+            "Id": record_id,
+            "Operation": operation,
+            "OrganizationId": TENANT_ID,
+            "RecordType": record_type,
+            "ResultStatus": "Succeeded",
+            "UserKey": upn,
+            "UserType": 0,
+            "Version": 1,
+            "Workload": workload,
+            "UserId": upn,
+        }
+        if ip:
+            record["ClientIP"] = ip
+        record.update(extra)
+        self.ual.append(record)
+        self._label("ual", record_id, label)
+        return record_id
+
+    def audit_record(
+        self,
+        when: datetime,
+        activity: str,
+        category: str,
+        *,
+        actor: str | None,
+        ip: str | None = None,
+        targets: list[dict[str, Any]],
+        service: str = "Core Directory",
+        additional: dict[str, str] | None = None,
+        label: str | None = None,
+    ) -> str:
+        record_id = f"Directory_{self.new_id()}"
+        self.audit.append(
+            {
+                "id": record_id,
+                "category": category,
+                "correlationId": self.new_id(),
+                "result": "success",
+                "resultReason": "",
+                "activityDisplayName": activity,
+                "activityDateTime": _iso(when),
+                "loggedByService": service,
+                "operationType": "Add",
+                "initiatedBy": {
+                    "app": None,
+                    "user": {"id": self.new_id(), "userPrincipalName": actor, "ipAddress": ip or ""} if actor else None,
+                },
+                "targetResources": targets,
+                "additionalDetails": [{"key": key, "value": value} for key, value in (additional or {}).items()],
+            }
+        )
+        self._label("entra_audit", record_id, label)
+        return record_id
+
+    def _label(self, source: str, record_id: str, label: str | None) -> None:
+        if label == "malicious":
+            self.malicious[source].append(record_id)
+        elif label == "benign_control":
+            self.benign_controls[source].append(record_id)
+
+    @staticmethod
+    def _app_id(app: str) -> str:
+        return {
+            "Office 365 Exchange Online": "00000002-0000-0ff1-ce00-000000000000",
+            "OfficeHome": "4765445b-32c6-49b0-83e6-1d93765276ca",
+            "Microsoft Office": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+            "Outlook Mobile": "27922004-5251-4030-b22d-91ecd9a37ea4",
+        }.get(app, "00000000-0000-0000-0000-000000000000")
+
+
+# ------------------------------------------------------------------ benign
+
+
+def _benign_tenant(tenant: Tenant) -> dict[str, Any]:
+    rng = tenant.rng
+    profiles = {}
+    for handle, _ in USERS:
+        upn = f"{handle}@{DOMAIN}"
+        profiles[upn] = {
+            "home_ip": rng.choice(HOME_IPS),
+            "device": tenant.new_id(),
+            "phone": rng.random() < 0.6,
+        }
+
+    traveller = f"{USERS[3][0]}@{DOMAIN}"
+    trip_days = {7, 8}
+
+    for day in range(DAYS):
+        date = START + timedelta(days=day)
+        if date.weekday() >= 5:
+            continue
+        for upn, profile in profiles.items():
+            on_trip = upn == traveller and day in trip_days
+            ip = TRIP_IP if on_trip else OFFICE_IP if rng.random() < 0.7 else profile["home_ip"]
+            start = date + timedelta(hours=13, minutes=rng.randint(0, 90))  # ~8-9:30 Toronto
+            session = tenant.new_id()
+
+            if rng.random() < 0.08:  # mistyped password before a good sign-in
+                tenant.signin(
+                    start - timedelta(minutes=2), upn, ip, WINDOWS_CHROME, app="Microsoft Office",
+                    error=50126, device_id=profile["device"], label="benign_control",
+                )
+            tenant.signin(
+                start, upn, ip, OUTLOOK_DESKTOP, app="Microsoft Office", device_id=profile["device"],
+                session_id=session, label="benign_control" if on_trip else None,
+            )
+            tenant.ual_record(
+                start, upn, "UserLoggedIn", workload="AzureActiveDirectory", record_type=15, ip=ip,
+                ExtendedProperties=[{"Name": "UserAgent", "Value": OUTLOOK_DESKTOP}],
+                label="benign_control" if on_trip else None,
+            )
+            if profile["phone"]:
+                tenant.signin(
+                    start + timedelta(hours=rng.randint(3, 8)), upn, profile["home_ip"], OUTLOOK_IOS,
+                    app="Outlook Mobile", interactive=False,
+                )
+
+            for _ in range(rng.randint(2, 5)):
+                tenant.ual_record(
+                    start + timedelta(minutes=rng.randint(1, 480)), upn, "MailItemsAccessed", record_type=50,
+                    ip=ip, ClientInfoString="Client=MSExchangeRPC", MailboxOwnerUPN=upn, LogonType=0,
+                    OperationProperties=[{"Name": "MailAccessType", "Value": "Sync"}],
+                    Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+                )
+            for _ in range(rng.randint(1, 4)):
+                tenant.ual_record(
+                    start + timedelta(minutes=rng.randint(1, 480)), upn, "Send", ip=ip,
+                    ClientInfoString="Client=MSExchangeRPC", MailboxOwnerUPN=upn, LogonType=0,
+                    Item={"Subject": rng.choice(["Patient schedule", "Re: supplies order", "Lunch Friday?", "Lab results ready"])},
+                )
+            if rng.random() < 0.5:
+                tenant.ual_record(
+                    start + timedelta(minutes=rng.randint(1, 480)), upn, "FileAccessed", workload="SharePoint",
+                    record_type=6, ip=ip, UserAgent=WINDOWS_CHROME,
+                    SiteUrl=f"https://northwind.sharepoint.example/sites/clinic/", SourceFileName="schedule.xlsx",
+                )
+
+    # A harmless rule that looks like the attacker's: same cmdlet, different intent.
+    rule_owner = f"{USERS[1][0]}@{DOMAIN}"
+    tenant.ual_record(
+        START + timedelta(days=2, hours=15), rule_owner, "New-InboxRule", record_type=1, ip=OFFICE_IP,
+        ClientInfoString="Client=OWA", ObjectId=f"{rule_owner}\\Newsletters",
+        Parameters=[
+            {"Name": "Name", "Value": "Newsletters"},
+            {"Name": "From", "Value": "news@dental-supplies.example"},
+            {"Name": "MoveToFolder", "Value": "Newsletters"},
+            {"Name": "StopProcessingRules", "Value": "False"},
+        ],
+        label="benign_control",
+    )
+    return {"profiles": profiles, "traveller": traveller}
+
+
+# ---------------------------------------------------------------- attackers
+
+
+def _aitm(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Adversary-in-the-middle phishing: stolen session, hidden rule, fraud email."""
+    ip = "192.0.2.10"
+    ua = "axios/1.7.7"
+    t0 = START + timedelta(days=9, hours=2, minutes=13)  # 21:13 Toronto, after hours
+    session = tenant.new_id()
+    first = tenant.signin(
+        t0, victim, ip, ua, app="OfficeHome", auth_requirement="multiFactorAuthentication",
+        mfa_method="Previously satisfied", session_id=session, label="malicious",
+    )
+    tenant.ual_record(
+        t0, victim, "UserLoggedIn", workload="AzureActiveDirectory", record_type=15, ip=ip,
+        ExtendedProperties=[{"Name": "UserAgent", "Value": ua}], label="malicious",
+    )
+    for minutes in (4, 31, 95):
+        tenant.signin(
+            t0 + timedelta(minutes=minutes), victim, ip, ua, interactive=False,
+            auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied",
+            session_id=session, label="malicious",
+        )
+    rule = tenant.ual_record(
+        t0 + timedelta(minutes=7), victim, "New-InboxRule", record_type=1, ip=ip, ClientInfoString="Client=OWA",
+        ObjectId=f"{victim}\\.",
+        Parameters=[
+            {"Name": "Name", "Value": "."},
+            {"Name": "SubjectOrBodyContainsWords", "Value": "invoice;payment;wire;bank"},
+            {"Name": "MoveToFolder", "Value": "RSS Feeds"},
+            {"Name": "MarkAsRead", "Value": "True"},
+            {"Name": "StopProcessingRules", "Value": "True"},
+        ],
+        label="malicious",
+    )
+    for offset in range(18):
+        tenant.ual_record(
+            t0 + timedelta(minutes=9, seconds=20 * offset), victim, "MailItemsAccessed", record_type=50, ip=ip,
+            ClientInfoString="Client=OWA", MailboxOwnerUPN=victim, LogonType=0,
+            OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+            Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+            label="malicious",
+        )
+    sends = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=40 + 3 * n), victim, "Send", ip=ip, ClientInfoString="Client=OWA",
+            MailboxOwnerUPN=victim, LogonType=0, Item={"Subject": "Updated banking details for outstanding invoice"},
+            label="malicious",
+        )
+        for n in range(3)
+    ]
+    return {
+        "technique": "Adversary-in-the-middle session theft",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "stolen session token (MFA previously satisfied)",
+        "persistence": [{"type": "inbox_rule", "record_id": rule, "detail": "move invoice/payment mail to RSS Feeds"}],
+        "actions": [{"type": "fraud_email", "record_ids": sends}],
+        "start": _iso(t0),
+    }
+
+
+def _mfa_fatigue(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Password spray success followed by push bombing, new MFA method, forwarding."""
+    ip = "192.0.2.44"
+    t0 = START + timedelta(days=10, hours=7, minutes=2)  # 02:02 Toronto
+    for n in range(9):
+        tenant.signin(
+            t0 + timedelta(minutes=n * 2), victim, ip, WINDOWS_CHROME, app="OfficeHome",
+            error=500121 if n else 50074, auth_requirement="multiFactorAuthentication", label="malicious",
+        )
+    first = tenant.signin(
+        t0 + timedelta(minutes=19), victim, ip, WINDOWS_CHROME, app="OfficeHome",
+        auth_requirement="multiFactorAuthentication", mfa_method="Mobile app notification", label="malicious",
+    )
+    method = tenant.audit_record(
+        t0 + timedelta(minutes=26), "User registered security info", "UserManagement", actor=victim, ip=ip,
+        service="Authentication Methods",
+        targets=[{"id": tenant.new_id(), "type": "User", "displayName": victim, "userPrincipalName": victim}],
+        additional={"User-Agent": WINDOWS_CHROME, "Method": "Microsoft Authenticator"},
+        label="malicious",
+    )
+    forward = tenant.ual_record(
+        t0 + timedelta(minutes=33), victim, "Set-Mailbox", record_type=1, ip=ip, ClientInfoString="Client=OWA",
+        ObjectId=victim,
+        Parameters=[
+            {"Name": "Identity", "Value": victim},
+            {"Name": "ForwardingSmtpAddress", "Value": "smtp:records-archive@mailbox.example"},
+            {"Name": "DeliverToMailboxAndForward", "Value": "True"},
+        ],
+        label="malicious",
+    )
+    return {
+        "technique": "MFA fatigue (push bombing)",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "user approved a push after repeated prompts",
+        "persistence": [
+            {"type": "mfa_method_added", "record_id": method, "detail": "Microsoft Authenticator registered"},
+            {"type": "external_forwarding", "record_id": forward, "detail": "records-archive@mailbox.example"},
+        ],
+        "actions": [],
+        "start": _iso(t0),
+    }
+
+
+def _oauth_consent(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Illicit consent grant: no attacker sign-in, mail read through an app."""
+    app_name = "Mail Sync Pro"
+    app_id = "6c5f1e2a-0000-4000-8000-00000000a99e"
+    ip = "192.0.2.77"
+    t0 = START + timedelta(days=8, hours=16, minutes=40)  # 11:40 Toronto, user clicks a link at work
+    consent = tenant.audit_record(
+        t0, "Consent to application", "ApplicationManagement", actor=victim, ip=OFFICE_IP,
+        targets=[
+            {
+                "id": tenant.new_id(),
+                "type": "ServicePrincipal",
+                "displayName": app_name,
+                "modifiedProperties": [
+                    {"displayName": "ConsentContext.IsAdminConsent", "oldValue": None, "newValue": "\"False\""},
+                    {"displayName": "ConsentAction.Permissions", "oldValue": None,
+                     "newValue": "\"Scope: Mail.Read Mail.Send offline_access User.Read\""},
+                    {"displayName": "TargetId.ServicePrincipalNames", "oldValue": None, "newValue": f"\"{app_id}\""},
+                ],
+            }
+        ],
+        additional={"User-Agent": WINDOWS_CHROME, "AppId": app_id},
+        label="malicious",
+    )
+    reads = []
+    for offset in range(25):
+        reads.append(
+            tenant.ual_record(
+                t0 + timedelta(hours=3, minutes=offset), victim, "MailItemsAccessed", record_type=50, ip=ip,
+                ClientInfoString="Client=REST;Client=RESTSystem;", MailboxOwnerUPN=victim, LogonType=0,
+                AppId=app_id, ClientAppId=app_id,
+                OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+                Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+                label="malicious",
+            )
+        )
+    return {
+        "technique": "Illicit OAuth consent grant",
+        "first_malicious_signin": None,
+        "attacker_ips": [ip],
+        "mfa_bypass": "not needed: delegated app token",
+        "persistence": [{"type": "oauth_consent", "record_id": consent, "detail": f"{app_name} granted Mail.Read Mail.Send"}],
+        "actions": [{"type": "mail_collection", "record_ids": reads}],
+        "start": _iso(t0),
+    }
+
+
+ATTACKS = {"aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent}
+
+
+# ------------------------------------------------------------------ output
+
+
+def generate(scenario: str, seed: int, out: Path, ual_format: str = "json") -> dict[str, Any]:
+    """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth."""
+    if scenario not in SCENARIOS:
+        raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
+    if ual_format not in {"json", "csv"}:
+        raise ValueError("ual_format must be 'json' or 'csv'.")
+
+    tenant = Tenant(rng=random.Random(f"{scenario}:{seed}"))
+    context = _benign_tenant(tenant)
+    victims = [upn for upn in context["profiles"] if upn != context["traveller"]]
+    victim = tenant.rng.choice(victims)
+
+    attack = ATTACKS[scenario](tenant, victim) if scenario != "clean" else None
+    for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime")):
+        records.sort(key=lambda record, key=key: (record[key], record.get("id", record.get("Id"))))
+
+    evidence = out / "evidence"
+    for folder in ("SignInLogs", "AuditLogs", "UnifiedAuditLog"):
+        (evidence / folder).mkdir(parents=True, exist_ok=True)
+    _write_json(evidence / "SignInLogs" / "SignInLogs.json", tenant.signins)
+    _write_json(evidence / "AuditLogs" / "AuditLogs.json", tenant.audit)
+    if ual_format == "json":
+        _write_json(evidence / "UnifiedAuditLog" / "UAL.json", tenant.ual)
+    else:
+        (evidence / "UnifiedAuditLog" / "UAL.csv").write_text(_purview_csv(tenant.ual), encoding="utf-8-sig", newline="")
+
+    truth = {
+        "generator": "case-zero-synth/v1",
+        "scenario": scenario,
+        "seed": seed,
+        "tenant_domain": DOMAIN,
+        "window": {"start": _iso(START), "end": _iso(START + timedelta(days=DAYS))},
+        "compromised": attack is not None,
+        "victim": victim if attack else None,
+        "attack": attack,
+        "malicious_record_ids": tenant.malicious,
+        "benign_control_record_ids": tenant.benign_controls,
+        "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
+        "ip_context": IP_CONTEXT,
+    }
+    _write_json(out / "ground_truth.json", truth)
+    return truth
+
+
+def _write_json(path: Path, data: Any) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _purview_csv(records: list[dict[str, Any]]) -> str:
+    """Render AuditData records the way a Purview audit search export does."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\r\n")
+    writer.writerow(["RecordId", "CreationDate", "RecordType", "Operation", "UserId", "AuditData", "AssociatedAdminUnits"])
+    for record in records:
+        writer.writerow(
+            [
+                record["Id"],
+                record["CreationTime"] + ".0000000Z",
+                record["RecordType"],
+                record["Operation"],
+                record["UserId"],
+                json.dumps(record, separators=(",", ":")),
+                "",
+            ]
+        )
+    return buffer.getvalue()

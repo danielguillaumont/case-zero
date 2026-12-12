@@ -21,6 +21,37 @@ concurrency:
 
 jobs:
 
+  responder-tests:
+    name: Responder Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install responder
+        working-directory: responder
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run responder tests
+        working-directory: responder
+        run: python -m pytest -v
+
+      - name: Generate and ingest every synthetic scenario
+        working-directory: responder
+        shell: bash
+        run: |
+          for scenario in clean aitm mfa_fatigue oauth_consent; do
+            out="$RUNNER_TEMP/synth-$scenario"
+            case-zero generate --scenario "$scenario" --seed 7 --out "$out"
+            case-zero ingest "$out/evidence"
+          done
+
   backend-tests:
     name: Backend Tests
     runs-on: ubuntu-latest
