@@ -79,6 +79,7 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         "logon_type": audit.get("LogonType"),
         "mailbox_owner": clean_user(audit.get("MailboxOwnerUPN")),
         "result_status": status,
+        "app_id": clean_str(first(audit, "AppId", "ClientAppId"), 64),
     }
     if parameters:
         details["parameters"] = bounded(parameters)

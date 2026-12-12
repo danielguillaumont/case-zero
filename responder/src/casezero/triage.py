@@ -1,0 +1,378 @@
+"""From findings to answers: per-account verdicts, storyline and next steps.
+
+The verdict logic is deliberately simple and inspectable. Every answer lists
+the event IDs it rests on, and anything the logs cannot show is said
+explicitly instead of being left out.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from casezero import __version__
+from casezero.baseline import Baseline
+from casezero.detections import DETECTIONS, PACK_VERSION, SEVERITY_ORDER, Finding, run_all
+from casezero.enrich import Enricher, IpDatabase, load_overrides
+from casezero.ingest import IngestResult, ingest
+from casezero.model import Event, Source
+
+VERDICTS = ("confirmed", "likely", "possible", "no_evidence")
+VERDICT_TEXT = {
+    "confirmed": "Compromised (confirmed)",
+    "likely": "Likely compromised",
+    "possible": "Possible compromise, needs review",
+    "no_evidence": "No evidence of compromise in these logs",
+}
+POST_PHASES = {"persistence", "defense_evasion", "collection", "exfiltration", "impact"}
+REMEDIATION_OPERATIONS = {
+    "reset password", "reset user password", "change user password", "update user password",
+    "remove-inboxrule", "disable-inboxrule", "revoke-mgusersigninsession", "invalidate all refresh tokens for a user",
+    "user started security info registration", "delete user",
+}
+
+
+def _iso(moment: datetime | None) -> str | None:
+    return moment.isoformat().replace("+00:00", "Z") if moment else None
+
+
+@dataclass
+class TriageInput:
+    evidence: Path
+    ip_context: Path | None = None
+    ip_db: Path | None = None
+    tenant_domains: tuple[str, ...] = ()
+
+
+def tenant_domains_from(events: list[Event]) -> set[str]:
+    """Domains that own mailboxes in this tenant: the UPN domains of active users."""
+    counts: Counter[str] = Counter()
+    for event in events:
+        if event.user and "@" in event.user:
+            counts[event.user.rsplit("@", 1)[1]] += 1
+    total = sum(counts.values())
+    return {domain for domain, count in counts.items() if count >= max(5, total * 0.01)}
+
+
+def run(params: TriageInput) -> dict[str, Any]:
+    ingested = ingest(params.evidence)
+    overrides = load_overrides(params.ip_context) if params.ip_context else None
+    ip_db = IpDatabase.load(params.ip_db) if params.ip_db else None
+    return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains))
+
+
+def analyze(
+    ingested: IngestResult,
+    overrides: dict[str, dict[str, Any]] | None = None,
+    ip_db: IpDatabase | None = None,
+    extra_domains: set[str] | None = None,
+) -> dict[str, Any]:
+    events = ingested.events
+    enricher = Enricher(events, overrides=overrides, ip_db=ip_db)
+    baseline = Baseline(events, enricher)
+    domains = tenant_domains_from(events) | (extra_domains or set())
+    findings, skipped = run_all(events, baseline, domains)
+    by_id = {event.event_id: event for event in events}
+    log_end = events[-1].timestamp if events else None
+
+    accounts = []
+    for user, user_findings in _by_user(findings).items():
+        accounts.append(_account(user, user_findings, events, by_id, baseline, log_end))
+    accounts.sort(key=lambda a: (VERDICTS.index(a["verdict"]), a["user"] or ""))
+
+    overall = accounts[0]["verdict"] if accounts else "no_evidence"
+    summary = ingested.summary()
+    cited = {event_id for f in findings for event_id in f.evidence}
+    for account in accounts:
+        for answer in account["answers"].values():
+            cited.update(answer.get("evidence", []))
+    case = {
+        "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION},
+        "scope": {
+            "evidence_root": Path(ingested.root).name,
+            "first_event": summary["first_event"],
+            "last_event": summary["last_event"],
+            "events": summary["events"],
+            "by_source": summary["by_source"],
+            "users": summary["users"],
+            "tenant_domains": sorted(domains),
+            "files": [
+                {"path": f.path, "sha256": f.sha256, "bytes": f.bytes, "records": f.records, "parsed": f.parsed,
+                 "duplicates": f.duplicates, "unrecognized": f.unrecognized, "rejected": f.rejected,
+                 "skipped": f.skipped_reason}
+                for f in ingested.files
+            ],
+        },
+        "verdict": overall,
+        "verdict_text": VERDICT_TEXT[overall],
+        "accounts": accounts,
+        "findings": [f.to_json() for f in findings],
+        "cannot_determine": _limitations(ingested, events, skipped, findings, enricher),
+        "detections": [
+            {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
+            for d in DETECTIONS
+        ],
+        "skipped_detections": skipped,
+        "evidence": {event_id: by_id[event_id].to_json() for event_id in sorted(cited) if event_id in by_id},
+        "baselines": {a["user"]: baseline.profile(a["user"]) for a in accounts if a["user"]},
+        "ip_context": {
+            ip: vars_of(enricher.info(ip))
+            for ip in sorted({ip for f in findings for ip in f.ips} | {ip for a in accounts for ip in a["attacker_ips"]})
+        },
+    }
+    case["case_sha256"] = hashlib.sha256(
+        json.dumps(case, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    ).hexdigest()
+    return case
+
+
+def vars_of(info) -> dict[str, Any] | None:
+    if info is None:
+        return None
+    return {name: getattr(info, name) for name in info.__slots__} | {"label": info.label()}
+
+
+def _by_user(findings: list[Finding]) -> dict[str | None, list[Finding]]:
+    grouped: dict[str | None, list[Finding]] = defaultdict(list)
+    for finding in findings:
+        grouped[finding.user].append(finding)
+    return grouped
+
+
+def _account(
+    user: str | None,
+    findings: list[Finding],
+    events: list[Event],
+    by_id: dict[str, Event],
+    baseline: Baseline,
+    log_end: datetime | None,
+) -> dict[str, Any]:
+    serious = [f for f in findings if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER["medium"]]
+    high = [f for f in findings if f.severity == "high"]
+    high_initial = [f for f in high if f.phase == "initial_access"]
+    high_post = [f for f in high if f.phase in POST_PHASES]
+    distinct_high = {f.detection for f in high}
+
+    if high_initial and high_post or (len(distinct_high) >= 2 and high_post):
+        verdict = "confirmed"
+    elif high:
+        verdict = "likely"
+    elif serious:
+        verdict = "possible"
+    else:
+        verdict = "no_evidence"
+
+    attacker_ips = sorted({ip for f in high for ip in f.ips})
+    user_events = [e for e in events if e.user == user]
+    attributed = [e for e in user_events if e.ip and e.ip in attacker_ips]
+    cited = {event_id for f in serious for event_id in f.evidence}
+    attributed_ids = {e.event_id for e in attributed} | cited
+    activity = sorted((by_id[i] for i in attributed_ids if i in by_id), key=lambda e: e.timestamp)
+
+    answers = {
+        "compromised": {
+            "answer": VERDICT_TEXT[verdict],
+            "evidence": sorted({i for f in (high or serious) for i in f.evidence[:5]}),
+        },
+        "first_access": _first_access(user_events, attacker_ips, high_initial, findings),
+        "mfa_bypass": _mfa_bypass(findings),
+        "persistence": _persistence(findings),
+        "touched": _touched(activity, findings),
+        "still_active": _still_active(activity, user_events, events, log_end, verdict),
+    }
+    storyline = [
+        {"timestamp": _iso(f.timestamp), "phase": f.phase, "severity": f.severity, "title": f.title,
+         "summary": f.summary, "evidence": f.evidence[:25], "detection": f.detection}
+        for f in sorted(findings, key=lambda f: f.timestamp)
+        if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER["low"]
+    ]
+    return {
+        "user": user,
+        "verdict": verdict,
+        "verdict_text": VERDICT_TEXT[verdict],
+        "attacker_ips": attacker_ips,
+        "first_attacker_activity": _iso(activity[0].timestamp) if activity else None,
+        "last_attacker_activity": _iso(activity[-1].timestamp) if activity else None,
+        "answers": answers,
+        "storyline": storyline,
+        "remediation": _remediation(user, findings, attacker_ips) if verdict != "no_evidence" else [],
+        "finding_counts": dict(Counter(f.severity for f in findings)),
+    }
+
+
+def _first_access(user_events, attacker_ips, high_initial, findings) -> dict[str, Any]:
+    signins = [e for e in user_events if e.source is Source.ENTRA_SIGNIN and e.success and e.ip in attacker_ips]
+    if signins:
+        first = signins[0]
+        return {
+            "answer": f"{_iso(first.timestamp)} from {first.ip} ({first.application or 'unknown app'}, "
+                      f"user agent '{first.user_agent or 'unknown'}')",
+            "timestamp": _iso(first.timestamp),
+            "evidence": [first.event_id],
+        }
+    consent = [f for f in findings if f.detection == "identity.oauth_consent"]
+    if consent:
+        return {
+            "answer": f"No attacker sign-in. Access came through the app consent at {_iso(consent[0].timestamp)}, "
+                      "which lets the app read mail with its own token.",
+            "timestamp": _iso(consent[0].timestamp),
+            "evidence": consent[0].evidence,
+        }
+    if high_initial:
+        return {"answer": f"{_iso(high_initial[0].timestamp)}: {high_initial[0].summary}",
+                "timestamp": _iso(high_initial[0].timestamp), "evidence": high_initial[0].evidence[:5]}
+    return {"answer": "No attacker sign-in identified in these logs.", "evidence": []}
+
+
+def _mfa_bypass(findings) -> dict[str, Any]:
+    ids = {f.detection: f for f in findings if f.severity in ("high", "medium")}
+    if "signin.mfa_fatigue" in ids:
+        f = ids["signin.mfa_fatigue"]
+        return {"answer": f"MFA fatigue: the user approved a push after {f.facts['failed_prompts']} failed prompts.",
+                "evidence": f.evidence}
+    scripted = ids.get("signin.scripted_client")
+    if scripted and scripted.facts.get("token_replay"):
+        return {"answer": "Adversary-in-the-middle phishing: MFA was satisfied by a stolen session token, "
+                          "so a password reset alone will not remove the attacker.", "evidence": scripted.evidence[:5]}
+    if "signin.legacy_auth" in ids:
+        return {"answer": "Legacy authentication, which does not enforce MFA.", "evidence": ids["signin.legacy_auth"].evidence[:5]}
+    if "identity.oauth_consent" in ids:
+        return {"answer": "Not needed: the user granted an app delegated access, so the app reads mail without MFA.",
+                "evidence": ids["identity.oauth_consent"].evidence}
+    if any(f.phase == "initial_access" and f.severity == "high" for f in findings):
+        return {"answer": "Cannot tell from these logs how MFA was satisfied. Check the sign-in's authentication details in Entra.",
+                "evidence": []}
+    return {"answer": "Not applicable: no attacker sign-in identified.", "evidence": []}
+
+
+def _persistence(findings) -> dict[str, Any]:
+    items = [f for f in findings if f.phase == "persistence" and f.severity in ("high", "medium")]
+    if not items:
+        return {"answer": "None found in these logs.", "items": [], "evidence": []}
+    return {
+        "answer": "; ".join(f"{f.title}: {f.summary}" for f in items),
+        "items": [{"detection": f.detection, "summary": f.summary, "timestamp": _iso(f.timestamp), "facts": f.facts,
+                   "evidence": f.evidence} for f in items],
+        "evidence": [i for f in items for i in f.evidence],
+    }
+
+
+def _touched(activity: list[Event], findings) -> dict[str, Any]:
+    counts = Counter(e.operation for e in activity if e.source is Source.UNIFIED_AUDIT_LOG)
+    reads = counts.get("MailItemsAccessed", 0)
+    sent = counts.get("Send", 0) + counts.get("SendAs", 0) + counts.get("SendOnBehalf", 0)
+    files = sum(counts.get(op, 0) for op in ("FileDownloaded", "FileAccessed", "FileSyncDownloadedFull"))
+    parts = []
+    if reads:
+        parts.append(f"{reads} mailbox read operation(s)")
+    if sent:
+        subjects = sorted({s for f in findings if f.detection == "mail.send_from_unfamiliar" for s in f.facts.get("payment_subjects", [])})
+        parts.append(f"{sent} email(s) sent" + (f" (payment-related: {'; '.join(subjects[:2])})" if subjects else ""))
+    if files:
+        parts.append(f"{files} file operation(s)")
+    return {
+        "answer": ", ".join(parts) + "." if parts else "No mail, file or send activity attributed to the attacker.",
+        "mail_reads": reads, "emails_sent": sent, "file_operations": files,
+        "evidence": [e.event_id for e in activity if e.operation in ("MailItemsAccessed", "Send", "SendAs", "FileDownloaded")][:50],
+    }
+
+
+def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, Any]:
+    if verdict == "no_evidence" or not activity or log_end is None:
+        return {"answer": "Not applicable.", "evidence": []}
+    last = activity[-1]
+    remediation = [
+        e for e in events
+        if e.timestamp > last.timestamp and e.operation.lower() in REMEDIATION_OPERATIONS
+        and (e.user == last.user or last.user in str(e.details.get("targets", "")))
+    ]
+    if remediation:
+        first_fix = remediation[0]
+        return {"answer": f"Remediation seen after the last attacker activity: {first_fix.operation} at "
+                          f"{_iso(first_fix.timestamp)}. Confirm sessions were revoked as well.",
+                "evidence": [last.event_id, first_fix.event_id]}
+    gap = log_end - last.timestamp
+    hours = int(gap.total_seconds() // 3600)
+    return {
+        "answer": (f"Assume yes. Last attacker activity was {_iso(last.timestamp)}, {hours}h before the end of these logs, "
+                   "and no password reset, session revocation or rule removal appears after it.")
+        if gap <= timedelta(days=7) else
+        (f"Unknown. Last attacker activity was {_iso(last.timestamp)}, more than a week before the logs end, "
+         "and no remediation appears. Treat access as live until sessions are revoked."),
+        "evidence": [last.event_id],
+    }
+
+
+def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[str]) -> list[dict[str, str]]:
+    who = user or "<user>"
+    steps = [
+        {"step": "Revoke all sessions and refresh tokens", "why": "Stolen tokens survive a password reset.",
+         "command": f"Revoke-MgUserSignInSession -UserId '{who}'"},
+        {"step": "Reset the password and require MFA re-registration review", "why": "Remove the attacker's known credential.",
+         "command": f"Update-MgUser -UserId '{who}' -PasswordProfile @{{ForceChangePasswordNextSignIn=$true; Password='<new>'}}"},
+    ]
+    detections = {f.detection: f for f in findings if f.severity in ("high", "medium")}
+    for f in findings:
+        if f.detection == "mailbox.suspicious_inbox_rule" and f.severity in ("high", "medium"):
+            steps.append({"step": f"Remove inbox rule '{f.facts.get('rule_name')}'", "why": "It hides or diverts mail.",
+                          "command": f"Get-InboxRule -Mailbox '{who}' | Where-Object Name -eq '{f.facts.get('rule_name')}' | Remove-InboxRule"})
+    if "mailbox.external_forwarding" in detections:
+        steps.append({"step": "Turn off external forwarding", "why": f"Mail is copied to {detections['mailbox.external_forwarding'].facts.get('forward_to')}.",
+                      "command": f"Set-Mailbox -Identity '{who}' -ForwardingSmtpAddress $null -ForwardingAddress $null -DeliverToMailboxAndForward $false"})
+    if "identity.mfa_method_added" in detections:
+        steps.append({"step": "Remove the MFA method the attacker registered", "why": "It lets them pass MFA after the reset.",
+                      "command": f"Get-MgUserAuthenticationMethod -UserId '{who}'  # delete the method added during the incident"})
+    if "identity.oauth_consent" in detections:
+        app = detections["identity.oauth_consent"].facts.get("app")
+        steps.append({"step": f"Remove the consent grant and disable '{app}'", "why": "The app keeps mail access without the user's password.",
+                      "command": f"Get-MgServicePrincipal -Filter \"displayName eq '{app}'\" | ForEach-Object {{ Get-MgServicePrincipalOauth2PermissionGrant -ServicePrincipalId $_.Id | Remove-MgOauth2PermissionGrant; Update-MgServicePrincipal -ServicePrincipalId $_.Id -AccountEnabled:$false }}"})
+    if "mailbox.permission_granted" in detections:
+        steps.append({"step": "Review and remove unexpected mailbox permissions", "why": "Delegated access is a second way back in.",
+                      "command": f"Get-MailboxPermission -Identity '{who}' | Where-Object {{ -not $_.IsInherited }}"})
+    if "mail.send_from_unfamiliar" in detections:
+        steps.append({"step": "Warn everyone who received mail from the attacker", "why": "Payment-change emails are the actual fraud.",
+                      "command": f"Get-MessageTraceV2 -SenderAddress '{who}' -StartDate (Get-Date).AddDays(-10)"})
+    if attacker_ips:
+        steps.append({"step": "Block the attacker IPs with a Conditional Access named location", "why": "Stops the same infrastructure coming back.",
+                      "command": "# Entra admin center > Protection > Conditional Access > Named locations: " + ", ".join(attacker_ips)})
+    steps.append({"step": "Search the other mailboxes for the same IPs and rules", "why": "BEC actors often take more than one account.",
+                  "command": "case-zero triage <evidence> covers every user in the export; widen the export if it was scoped to one user."})
+    return steps
+
+
+def _limitations(ingested: IngestResult, events, skipped, findings, enricher) -> list[dict[str, str]]:
+    notes = []
+    summary = ingested.summary()
+    for source in summary["missing_sources"]:
+        label = {"ual": "Unified Audit Log", "entra_signin": "Entra sign-in logs", "entra_audit": "Entra audit logs"}[source]
+        affected = [s["title"] for s in skipped if source in s["missing_sources"]]
+        notes.append({"topic": f"No {label} provided",
+                      "detail": "These checks could not run: " + "; ".join(affected) + "." if affected else f"No {label} in the evidence."})
+    if not any(e.operation == "MailItemsAccessed" for e in events if e.source is Source.UNIFIED_AUDIT_LOG):
+        notes.append({"topic": "Which emails were read",
+                      "detail": "No MailItemsAccessed records. They require Audit Premium (E5) or the expanded audit logging "
+                                "Microsoft rolled out to E3. Without them nobody can say which messages the attacker opened."})
+    if summary["first_event"] and summary["last_event"]:
+        first = datetime.fromisoformat(summary["first_event"].replace("Z", "+00:00"))
+        last = datetime.fromisoformat(summary["last_event"].replace("Z", "+00:00"))
+        if last - first < timedelta(days=7):
+            notes.append({"topic": "Short time window",
+                          "detail": f"The logs cover {(last - first).days} day(s). Normal behavior needs about a week, "
+                                    "so some unfamiliar-source checks may over- or under-report."})
+    if summary["unrecognized_records"] or summary["rejected_records"]:
+        notes.append({"topic": "Records that could not be read",
+                      "detail": f"{summary['unrecognized_records']} unrecognized and {summary['rejected_records']} rejected records "
+                                "were left out. The ingest report lists each one."})
+    unknown = sorted({ip for f in findings for ip in f.ips if (info := enricher.info(ip)) and info.hosting is None})
+    if unknown:
+        notes.append({"topic": "IP ownership unknown",
+                      "detail": "No ASN data for " + ", ".join(unknown[:10]) + ". Supply --ip-db with an iptoasn.com "
+                                "file to tell hosting from residential."})
+    notes.append({"topic": "Retention",
+                  "detail": "Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here."})
+    return notes
