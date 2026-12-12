@@ -273,8 +273,14 @@ def _account(
     high_initial = [f for f in high if f.phase == "initial_access"]
     high_post = [f for f in high if f.phase in POST_PHASES]
     distinct_high = {(f.detection, f.title) for f in high}
+    # Same-source chain: a serious post-access action came from an address the
+    # user never uses, and a sign-in from that same address was already flagged.
+    # Residential proxies keep the sign-in itself below high, so the chain is
+    # what ties the access to the action.
+    initial_ips = {ip for f in findings if f.phase == "initial_access" for ip in f.ips}
+    chained = any(ip in initial_ips and not baseline.familiar_source(user, ip) for f in high_post for ip in f.ips)
 
-    if high_initial and high_post or (len(distinct_high) >= 2 and high_post):
+    if high_post and (high_initial or len(distinct_high) >= 2 or chained):
         verdict = "confirmed"
     elif high:
         verdict = "likely"

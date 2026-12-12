@@ -149,9 +149,56 @@ def _cmd_dataset(args: argparse.Namespace) -> int:
             print(f"  ! {problem}")
         print("Dataset verified." if not problems else f"{len(problems)} problem(s).")
         return 0 if not problems else 1
-    manifest = build(root, list(range(1, args.seeds + 1)))
+    if args.edition == "v2":
+        from casezero.synth.tenant import SCENARIOS as ALL
+
+        manifest = build(root, list(range(1, args.seeds + 1)), scenarios=ALL, randomize=True, version="2.0")
+    else:
+        manifest = build(root, list(range(1, args.seeds + 1)))
     print(f"Wrote {manifest['cases']} cases ({len(manifest['files'])} files) to {root}")
     return 0
+
+
+def _seeds(text: str) -> list[int]:
+    seeds: list[int] = []
+    for part in text.split(","):
+        if "-" in part:
+            low, high = (int(x) for x in part.split("-", 1))
+            seeds.extend(range(low, high + 1))
+        elif part.strip():
+            seeds.append(int(part))
+    if not seeds or len(seeds) > 10_000:
+        raise ValueError("give between 1 and 10000 seeds")
+    return seeds
+
+
+def _cmd_evaluate(args: argparse.Namespace) -> int:
+    from casezero.evaluate import evaluate, markdown
+
+    try:
+        seeds = _seeds(args.seeds)
+    except ValueError as exc:
+        print(f"error: --seeds: {exc}", file=sys.stderr)
+        return 2
+    result = evaluate(seeds, randomize=not args.fixed)
+    text = markdown(result)
+    print(text, end="")
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        out.with_suffix(".json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    summary = result["summary"]
+    failures = []
+    if (summary["detection_rate"] or 0) < args.min_detection:
+        failures.append(f"detection rate {summary['detection_rate']:.3f} < {args.min_detection}")
+    if (summary["precision"] or 0) < args.min_precision:
+        failures.append(f"precision {summary['precision']:.3f} < {args.min_precision}")
+    if args.max_false_accounts is not None and summary["false_accounts"] > args.max_false_accounts:
+        failures.append(f"{summary['false_accounts']} innocent accounts flagged > {args.max_false_accounts}")
+    for failure in failures:
+        print(f"FAIL: {failure}", file=sys.stderr)
+    return 1 if failures else 0
 
 
 def _cmd_demo(args: argparse.Namespace) -> int:
@@ -168,7 +215,8 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:
-    truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint)
+    truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint,
+                     randomize=args.randomize)
     counts = truth["counts"]
     print(
         f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
@@ -219,7 +267,19 @@ def build_parser() -> argparse.ArgumentParser:
     data_cmd.add_argument("--out", required=True, help="Dataset folder.")
     data_cmd.add_argument("--seeds", type=int, default=5, help="Seeds per scenario (default 5).")
     data_cmd.add_argument("--verify", action="store_true", help="Check an existing dataset against its manifest.")
+    data_cmd.add_argument("--edition", choices=("v1", "v2"), default="v1",
+                          help="v1: the original four scenarios with fixed attacker values. v2: every scenario, "
+                               "with attacker infrastructure, tooling, timing and naming redrawn per seed.")
     data_cmd.set_defaults(func=_cmd_dataset)
+
+    eval_cmd = commands.add_parser("evaluate", help="Grade the detection pack on held-out synthetic incidents.")
+    eval_cmd.add_argument("--seeds", default="1001-1100", help="Seed range or list, e.g. 1001-1100 or 5,9,12.")
+    eval_cmd.add_argument("--fixed", action="store_true", help="Use the fixed attacker values the tests use.")
+    eval_cmd.add_argument("--out", help="Write the scoreboard as Markdown, plus a .json beside it.")
+    eval_cmd.add_argument("--min-detection", type=float, default=0.0, help="Fail below this victim detection rate (0-1).")
+    eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")
+    eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
+    eval_cmd.set_defaults(func=_cmd_evaluate)
 
     demo_cmd = commands.add_parser("demo", help="Generate a synthetic incident and write its report.")
     demo_cmd.add_argument("--scenario", choices=[s for s in SCENARIOS if s != "clean"], default="aitm")
@@ -233,6 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_cmd.add_argument("--out", required=True, help="Output folder (evidence/ and ground_truth.json).")
     gen_cmd.add_argument("--ual-format", choices=("json", "csv"), default="json")
     gen_cmd.add_argument("--endpoint", choices=("benign", "ransomware"), help="Also write a Hayabusa timeline.")
+    gen_cmd.add_argument("--randomize", action="store_true", help="Redraw the attacker's infrastructure, tooling, timing and naming.")
     gen_cmd.set_defaults(func=_cmd_generate)
     return parser
 

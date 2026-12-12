@@ -67,6 +67,15 @@ jobs:
           case-zero dataset --out datasets/bec-synth-v1 --verify
           case-zero dataset --out "$RUNNER_TEMP/rebuild" --seeds 3
           python -c "import json,sys; a=json.load(open('datasets/bec-synth-v1/manifest.json'))['files']; b=json.load(open(sys.argv[1]))['files']; sys.exit(0 if a==b else 'Dataset no longer reproduces: regenerate it or bump its version.')" "$RUNNER_TEMP/rebuild/manifest.json"
+          case-zero dataset --out datasets/bec-synth-v2 --verify
+          case-zero dataset --edition v2 --out "$RUNNER_TEMP/rebuild-v2" --seeds 3
+          python -c "import json,sys; a=json.load(open('datasets/bec-synth-v2/manifest.json'))['files']; b=json.load(open(sys.argv[1]))['files']; sys.exit(0 if a==b else 'Dataset v2 no longer reproduces: regenerate it or bump its version.')" "$RUNNER_TEMP/rebuild-v2/manifest.json"
+
+      - name: Held-out scoreboard (100 randomized seeds per scenario)
+        shell: bash
+        run: |
+          case-zero evaluate --seeds 1001-1100 --out "$RUNNER_TEMP/scoreboard.md" --min-detection 0.95 --min-precision 0.95 --max-false-accounts 0
+          cat "$RUNNER_TEMP/scoreboard.md" >> "$GITHUB_STEP_SUMMARY"
 
   backend-tests:
     name: Backend Tests

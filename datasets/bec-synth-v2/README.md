@@ -1,0 +1,85 @@
+# Case Zero synthetic BEC dataset v2.0
+
+Twenty-four labeled Microsoft 365 incident cases: every Case Zero scenario on seeds 1 to 3. Unlike [v1](../bec-synth-v1/README.md), the attacker's side of each case is **redrawn per seed**, so a detector can't pass by memorising one IP, user agent or rule name. Everything is synthetic, and the dataset is released under **CC0-1.0**. v1 stays published unchanged.
+
+## What's in a case
+
+The layout and label format match v1: `evidence/` in Extractor-Suite shape, `ground_truth.json` with every attacker and benign look-alike record ID, and `index.csv` with one row per case. `ground_truth.json` → `attack.variant` records what was redrawn.
+
+| Scenario | What the attacker does |
+|---|---|
+| `clean` | Nothing. Use these cases to measure false positives. |
+| `aitm` | Adversary-in-the-middle phishing: replayed session token, hidden inbox rule, bulk mail reading, invoice-fraud emails |
+| `mfa_fatigue` | MFA push bombing, one approval, a new Authenticator registration, external forwarding |
+| `oauth_consent` | Consent to a malicious app with mail scopes; the app reads mail with no attacker sign-in |
+| `device_code` | Device code phishing through the Microsoft Authentication Broker, then mail collection and an anonymous sharing link |
+| `spray` | Password spray across the tenant, one success, then fraud email from the account |
+| `app_persistence` | A scripted client adds a credential and an owner to an app registration |
+| `aitm_spread` | AiTM on one account, internal phishing, and a second account taken over behind a residential proxy |
+
+## What is redrawn per seed
+
+| Property | How |
+|---|---|
+| Infrastructure | Every attacker IP gets a new address in `198.18.0.0/15` with a new network name, private-use ASN and country. A third of hosting addresses become residential broadband, as kits that rent residential proxies do. Some draws land in the victims' own country. |
+| Tooling | The attacker's user agent comes from a pool of HTTP libraries (axios, python-requests, Go, node-fetch, okhttp, httpx, curl) and real browser strings, since an AiTM proxy can relay the victim's own browser. |
+| Timing | The whole intrusion moves by up to two and a half days, keeping its own order, so it can land in office hours, at night or on a weekend. |
+| Naming | Inbox rules get a name from a pool that includes both meaningless names (`.`, `;`, `_`) and plausible ones (`Archive`, `Conversation sync`). |
+
+Benign activity, including the look-alikes, is not touched.
+
+## Integrity and reproducibility
+
+```powershell
+case-zero dataset --out datasets/bec-synth-v2 --verify
+case-zero dataset --edition v2 --out <folder> --seeds 3   # rebuilds it byte for byte
+```
+
+## Safety
+
+Tenant addresses are in the RFC 5737 documentation ranges, attacker addresses in the RFC 2544 benchmarking range, ASNs in the private-use range, and every domain ends in `.example`. No real person, organization or network appears in the data.
+
+## Held-out scoreboard
+
+`case-zero evaluate` generates fresh cases on seeds that no test uses, with every property above redrawn, triages them and grades the result against the ground truth. CI runs it on every change and fails below 95% detection, below 95% finding precision, or on any innocent account flagged.
+
+- *Victim caught*: the victim's verdict is confirmed or likely.
+- *Precision*: the share of medium-or-higher findings that rest on at least one attacker record.
+- *Attacker records cited*: the share of the attacker's records that some medium-or-higher finding cites. Spray is low by design: the failed attempts against other accounts are summarised, not cited one by one.
+
+Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and naming redrawn per seed.
+
+| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited |
+|---|---:|---:|---:|---:|---:|
+| `clean` | 100 | n/a | n/a | 0 | n/a |
+| `aitm` | 100 | 100.0% | 100.0% | 0 | 96.1% |
+| `mfa_fatigue` | 100 | 100.0% | 100.0% | 0 | 100.0% |
+| `oauth_consent` | 100 | 100.0% | 100.0% | 0 | 100.0% |
+| `device_code` | 100 | 100.0% | 100.0% | 0 | 99.5% |
+| `spray` | 100 | 100.0% | 100.0% | 0 | 46.2% |
+| `app_persistence` | 100 | 100.0% | 100.0% | 0 | 99.3% |
+| `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 95.2% |
+
+| Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
+|---|---:|---:|---:|---:|
+| `files.anonymous_sharing` | 100 | 100 | 100.0% | 100 |
+| `identity.app_credential_added` | 200 | 200 | 100.0% | 100 |
+| `identity.mfa_method_added` | 100 | 100 | 100.0% | 100 |
+| `identity.oauth_consent` | 100 | 100 | 100.0% | 100 |
+| `mail.bulk_access_unfamiliar` | 399 | 399 | 100.0% | 399 |
+| `mail.send_from_unfamiliar` | 399 | 399 | 100.0% | 300 |
+| `mailbox.external_forwarding` | 100 | 100 | 100.0% | 100 |
+| `mailbox.suspicious_inbox_rule` | 300 | 300 | 100.0% | 200 |
+| `pivot.shared_infrastructure` | 16 | 16 | 100.0% | 16 |
+| `signin.device_code_phish` | 100 | 100 | 100.0% | 100 |
+| `signin.mfa_fatigue` | 100 | 100 | 100.0% | 100 |
+| `signin.new_country` | 229 | 229 | 100.0% | 208 |
+| `signin.scripted_client` | 223 | 223 | 100.0% | 223 |
+| `signin.spray_success` | 100 | 100 | 100.0% | 100 |
+| `signin.unfamiliar_infrastructure` | 413 | 413 | 100.0% | 413 |
+
+Overall: victims caught 100.0%, finding precision 100.0%, 0 innocent account(s) flagged.
+
+Running this scoreboard found a real gap, which v4 fixes. When an AiTM kit used a residential proxy, the sign-in was no longer flagged as hosting, and some victims stayed at *likely*. v4 adds a same-source chain to the verdict: a high-severity action from an address the user has never used, which also carried a flagged sign-in, confirms the account.
+
+The same caveat as v1 applies. The generator and the detections share an author, so this measures robustness to variation, not real-world accuracy.

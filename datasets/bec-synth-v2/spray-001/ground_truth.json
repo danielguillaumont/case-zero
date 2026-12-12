@@ -1,0 +1,275 @@
+{
+  "generator": "case-zero-synth/v1",
+  "scenario": "spray",
+  "seed": 1,
+  "tenant_domain": "northwind-dental.example",
+  "window": {
+    "start": "2026-11-02T00:00:00Z",
+    "end": "2026-11-16T00:00:00Z"
+  },
+  "compromised": true,
+  "victim": "taylor.brooks@northwind-dental.example",
+  "attack": {
+    "technique": "Password spray",
+    "first_malicious_signin": "006ed09f-ef46-4f7b-b80a-fb92825ffc0b",
+    "attacker_ips": [
+      "198.19.51.70"
+    ],
+    "mfa_bypass": "single-factor sign-in: the account had no MFA requirement",
+    "persistence": [],
+    "actions": [
+      {
+        "type": "fraud_email",
+        "record_ids": [
+          "a96ce002-54d1-433b-a56a-b8b9593452e3",
+          "359525ee-392f-4c75-9dd6-58d361187ca4",
+          "33744b0d-1625-41e0-ade1-771df5ca7219",
+          "ae2b4cfb-8ce6-4e62-aa83-b9b675dcc1f5"
+        ]
+      }
+    ],
+    "start": "2026-11-11T21:35:00Z",
+    "variant": {
+      "ip_map": {
+        "192.0.2.120": "198.19.51.70"
+      },
+      "user_agents": {},
+      "rule_names": {},
+      "time_shift_minutes": 810
+    }
+  },
+  "malicious_record_ids": {
+    "entra_signin": [
+      "45cbe3a9-952d-4c43-8309-f55813cf4dec",
+      "4c09c25d-5d28-41af-96d7-3419f8b48b76",
+      "0846d7a4-a976-48f3-bc89-863287414e80",
+      "9103fed3-8c0d-4e1a-942d-a3cb6ced170f",
+      "c857644f-aa33-4018-8112-390c83b97ecb",
+      "863d7327-a1b0-4c95-bea9-f8f74387d16a",
+      "2d25c2cd-edfb-41f6-ab78-19335eadc694",
+      "beea4695-a22f-458b-9ffb-6165665fa39d",
+      "006ed09f-ef46-4f7b-b80a-fb92825ffc0b"
+    ],
+    "ual": [
+      "a96ce002-54d1-433b-a56a-b8b9593452e3",
+      "359525ee-392f-4c75-9dd6-58d361187ca4",
+      "33744b0d-1625-41e0-ade1-771df5ca7219",
+      "ae2b4cfb-8ce6-4e62-aa83-b9b675dcc1f5"
+    ],
+    "entra_audit": []
+  },
+  "benign_control_record_ids": {
+    "entra_signin": [
+      "13b6b1e7-ff1f-4d8b-a931-c0e61ef66361",
+      "4aa5ca72-d04b-4164-b685-40696b84d731",
+      "b4441e74-8255-4fd1-a968-057c587272a8",
+      "23824227-af60-46be-9c94-5101e10e154d",
+      "ff5eacbb-0b0c-45cc-8e15-3c84bec99dbb",
+      "6f6e5803-b1a1-4edb-8652-a30837cf98c6",
+      "4a1a29d7-c747-4fde-bc10-e8186ab58518",
+      "9746b669-9d46-4d01-9e29-6bc0ed075c15",
+      "34d413c8-9a2f-4355-9458-98ee37f7aec3",
+      "0090bc24-2790-4680-b0d8-ae8cd1633f32",
+      "d63e04ea-cda3-4725-849a-11052e37fa0c",
+      "04889300-9574-4aa1-a2ce-2a3b8d3fa2ce"
+    ],
+    "ual": [
+      "685ecf23-46a5-43ed-a32c-812fdc3e49db",
+      "0265aff1-ec8b-48c8-ba20-c81d6b20ccee",
+      "d52aa367-bf32-45cf-a14a-fc67eab4834b",
+      "92f183f3-3b66-41d0-a08d-207cf65547c1"
+    ],
+    "entra_audit": [
+      "Directory_01db9536-4abf-4063-9e08-f11496ba5958",
+      "Directory_4630beea-e0bd-4b84-9dff-77bbdaf3fa9d",
+      "Directory_b091bbb5-fb9a-4e3f-abe8-7c2e35198db4"
+    ]
+  },
+  "counts": {
+    "entra_signin": 159,
+    "entra_audit": 6,
+    "ual": 611
+  },
+  "ip_context": {
+    "198.51.100.20": {
+      "asn": 64500,
+      "org": "Example Metro Fibre",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.101": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.102": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.103": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.104": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.105": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.106": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.107": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.108": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.109": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.110": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.111": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.112": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.113": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.114": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.115": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.116": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.117": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.118": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.119": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.120": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "203.0.113.50": {
+      "asn": 64502,
+      "org": "Example Hotel Wi-Fi",
+      "country": "US",
+      "hosting": false
+    },
+    "192.0.2.10": {
+      "asn": 64510,
+      "org": "Example Bulletproof Hosting",
+      "country": "NL",
+      "hosting": true
+    },
+    "192.0.2.44": {
+      "asn": 64511,
+      "org": "Example VPS Cloud",
+      "country": "BR",
+      "hosting": true
+    },
+    "192.0.2.77": {
+      "asn": 64512,
+      "org": "Example Serverless Platform",
+      "country": "US",
+      "hosting": true
+    },
+    "192.0.2.91": {
+      "asn": 64513,
+      "org": "Example Residential Proxy",
+      "country": "US",
+      "hosting": true
+    },
+    "192.0.2.120": {
+      "asn": 64514,
+      "org": "Example Anonymous VPN",
+      "country": "DE",
+      "hosting": true
+    },
+    "192.0.2.150": {
+      "asn": 64515,
+      "org": "Example GPU Cloud",
+      "country": "SG",
+      "hosting": true
+    },
+    "203.0.113.77": {
+      "asn": 64516,
+      "org": "Example Residential ISP",
+      "country": "US",
+      "hosting": false
+    },
+    "198.19.51.70": {
+      "asn": 65177,
+      "org": "Example Privacy VPN",
+      "country": "VN",
+      "hosting": true
+    }
+  }
+}

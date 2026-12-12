@@ -198,11 +198,13 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-585 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+Those tests use fixed attacker values, so they can't catch a detection that memorised them. **`case-zero evaluate`** grades on held-out seeds instead. It redraws the attacker's IPs and networks, user agents, timing and inbox rule names on every seed. A third of the draws use residential proxies, and some relay a real browser user agent. It then reports, per scenario and per detection, how often the victim is caught, how precise the findings are and how many innocent accounts get flagged. CI runs it on 100 seeds per scenario and fails below 95% detection or precision, or on any false account. The current scoreboard is in the [v2 datasheet](datasets/bec-synth-v2/README.md#held-out-scoreboard).
+
+625 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
-The labeled cases are published as [**Case Zero synthetic BEC dataset v1.0**](datasets/bec-synth-v1/README.md) under CC0. It holds 12 cases across all scenarios, some with Windows endpoint timelines, plus a SHA-256 manifest. CI checks that it rebuilds byte for byte. Anyone building BEC detections can test against it and compare results.
+The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/README.md) has 24 cases covering all eight scenarios, with the attacker's side redrawn per seed. [**v1.0**](datasets/bec-synth-v1/README.md) has the original 12 cases, some with Windows endpoint timelines. Both come with a SHA-256 manifest, and CI checks that each rebuilds byte for byte. Anyone building BEC detections can test against it and compare results.
 
 ## Repository layout
 
@@ -210,7 +212,8 @@ The labeled cases are published as [**Case Zero synthetic BEC dataset v1.0**](da
 |---|---|
 | [`responder/`](responder/README.md) | Case Zero: ingestion, enrichment, detections, verdicts, report, CLI and tests |
 | [`docs/adr/`](docs/adr/0001-bec-first-responder.md) | Architecture decisions, starting with why Case Zero was rebuilt |
-| [`datasets/bec-synth-v1/`](datasets/bec-synth-v1/README.md) | The open synthetic BEC dataset |
+| [`datasets/bec-synth-v2/`](datasets/bec-synth-v2/README.md) | The open synthetic BEC dataset, randomized edition, with the held-out scoreboard |
+| [`datasets/bec-synth-v1/`](datasets/bec-synth-v1/README.md) | The original synthetic BEC dataset |
 | [`docs/sample-reports/`](docs/sample-reports/) | Reports generated from the synthetic scenarios |
 | `backend/`, `frontend/` | Case Zero v2, the SOC simulator this project started as ([v2 README](docs/v2/README.md)) |
 
@@ -224,4 +227,4 @@ Case Zero treats every log line as hostile input. To report a vulnerability, see
 
 ## License
 
-Code: [MIT](LICENSE). Synthetic dataset: [CC0](datasets/bec-synth-v1/README.md).
+Code: [MIT](LICENSE). Synthetic datasets: [CC0](datasets/bec-synth-v2/README.md).

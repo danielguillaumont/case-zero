@@ -1,0 +1,285 @@
+{
+  "generator": "case-zero-synth/v1",
+  "scenario": "oauth_consent",
+  "seed": 3,
+  "tenant_domain": "northwind-dental.example",
+  "window": {
+    "start": "2026-11-02T00:00:00Z",
+    "end": "2026-11-16T00:00:00Z"
+  },
+  "compromised": true,
+  "victim": "quinn.larsen@northwind-dental.example",
+  "attack": {
+    "technique": "Illicit OAuth consent grant",
+    "first_malicious_signin": null,
+    "attacker_ips": [
+      "198.19.50.48"
+    ],
+    "mfa_bypass": "not needed: delegated app token",
+    "persistence": [
+      {
+        "type": "oauth_consent",
+        "record_id": "Directory_1460b3c5-c288-4ef9-bf62-4e172150b18b",
+        "detail": "Mail Sync Pro granted Mail.Read Mail.Send"
+      }
+    ],
+    "actions": [
+      {
+        "type": "mail_collection",
+        "record_ids": [
+          "4f3210ca-0a34-4f1f-bc2b-0ba49171d2d8",
+          "d2ccd81b-3829-45c5-a9d3-6187996cfb08",
+          "4e4168d3-c835-4d68-afb0-1898af4b8a36",
+          "9a07c466-ef05-47f7-9a13-dc1fb6fa9db4",
+          "01575d85-15c3-433e-be93-50ead1fcc680",
+          "2004dc4d-0b84-458b-856c-d97a88572979",
+          "6a7a675d-1168-49b9-939b-87c5303bc92c",
+          "7192e845-4527-4240-b18c-2a3bc951d19c",
+          "b1cd45ce-e18b-4a3f-b378-e6f1cc15f8f3",
+          "ca0f93c0-1296-45e9-bea0-63ae954a0be2",
+          "a9cc85cc-a7eb-449f-88b0-aeb0834e1075",
+          "1c6e38c5-8290-4216-a1bb-62eede42bd40",
+          "66c364bb-351b-434b-ade9-c37121d9bc89",
+          "0389ede5-7dd1-4521-ac37-1806f14ffc0d",
+          "4d0cba12-224e-4ec6-8abe-a71157060ae2",
+          "ddad1463-2292-4aff-a1a3-a5321794e584",
+          "e41fafd4-128f-463a-9792-4f246ddfdd30",
+          "84739a8b-6e5a-445c-84a9-18c89a596cc8",
+          "4223f61a-9e3b-457d-8c29-f9d30c7cb228",
+          "93d9b5fc-1b0f-47d9-b672-12a1dbb2d3ba",
+          "ca291c1d-15f0-4d56-8972-0093a22d7c24",
+          "2d70b7a8-18de-4b46-9b3c-78a36829ed53",
+          "b3278cf7-1386-4641-a305-172ad24a0b05",
+          "b032a106-bb95-44f6-a03c-90364f54c883",
+          "a32a0948-c10a-443c-ba6b-0b6f60ca0461"
+        ]
+      }
+    ],
+    "start": "2026-11-12T16:15:00Z",
+    "variant": {
+      "ip_map": {
+        "192.0.2.77": "198.19.50.48"
+      },
+      "user_agents": {},
+      "rule_names": {},
+      "time_shift_minutes": 2855
+    }
+  },
+  "malicious_record_ids": {
+    "entra_signin": [],
+    "ual": [
+      "4f3210ca-0a34-4f1f-bc2b-0ba49171d2d8",
+      "d2ccd81b-3829-45c5-a9d3-6187996cfb08",
+      "4e4168d3-c835-4d68-afb0-1898af4b8a36",
+      "9a07c466-ef05-47f7-9a13-dc1fb6fa9db4",
+      "01575d85-15c3-433e-be93-50ead1fcc680",
+      "2004dc4d-0b84-458b-856c-d97a88572979",
+      "6a7a675d-1168-49b9-939b-87c5303bc92c",
+      "7192e845-4527-4240-b18c-2a3bc951d19c",
+      "b1cd45ce-e18b-4a3f-b378-e6f1cc15f8f3",
+      "ca0f93c0-1296-45e9-bea0-63ae954a0be2",
+      "a9cc85cc-a7eb-449f-88b0-aeb0834e1075",
+      "1c6e38c5-8290-4216-a1bb-62eede42bd40",
+      "66c364bb-351b-434b-ade9-c37121d9bc89",
+      "0389ede5-7dd1-4521-ac37-1806f14ffc0d",
+      "4d0cba12-224e-4ec6-8abe-a71157060ae2",
+      "ddad1463-2292-4aff-a1a3-a5321794e584",
+      "e41fafd4-128f-463a-9792-4f246ddfdd30",
+      "84739a8b-6e5a-445c-84a9-18c89a596cc8",
+      "4223f61a-9e3b-457d-8c29-f9d30c7cb228",
+      "93d9b5fc-1b0f-47d9-b672-12a1dbb2d3ba",
+      "ca291c1d-15f0-4d56-8972-0093a22d7c24",
+      "2d70b7a8-18de-4b46-9b3c-78a36829ed53",
+      "b3278cf7-1386-4641-a305-172ad24a0b05",
+      "b032a106-bb95-44f6-a03c-90364f54c883",
+      "a32a0948-c10a-443c-ba6b-0b6f60ca0461"
+    ],
+    "entra_audit": [
+      "Directory_1460b3c5-c288-4ef9-bf62-4e172150b18b"
+    ]
+  },
+  "benign_control_record_ids": {
+    "entra_signin": [
+      "60011987-953c-4ba0-872b-515a1d1b66f1",
+      "32fc978d-9f61-4791-a8b8-1dd229a19fd6",
+      "ad8ddce9-4fd2-4526-9d41-10897e803290",
+      "930249c9-13f5-4b3f-9365-1c4479da39ae",
+      "94e5f3fe-7e4e-4be2-bef8-d716065f110d",
+      "ac40ab40-817b-4303-9a0c-c24dce924c56",
+      "357e7e48-3c57-46e7-9c45-df88afbf0acd",
+      "dce79786-374d-4e16-9194-4cbfb7d6dd2f",
+      "b560b7d2-afdc-455c-8ce8-68adf16ecbe3"
+    ],
+    "ual": [
+      "336997ea-2963-4c68-88ca-cd30e3ac3857",
+      "c5fd6553-dcd6-4eac-aa51-7e2eea3f5d1e",
+      "1d03572d-6b90-4c65-aec4-c2824a473fdc"
+    ],
+    "entra_audit": [
+      "Directory_fb324f93-8449-472c-99d4-c659112d3b0e"
+    ]
+  },
+  "counts": {
+    "entra_signin": 147,
+    "entra_audit": 5,
+    "ual": 632
+  },
+  "ip_context": {
+    "198.51.100.20": {
+      "asn": 64500,
+      "org": "Example Metro Fibre",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.101": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.102": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.103": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.104": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.105": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.106": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.107": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.108": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.109": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.110": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.111": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.112": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.113": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.114": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.115": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.116": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.117": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.118": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.119": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "198.51.100.120": {
+      "asn": 64501,
+      "org": "Example Home Broadband",
+      "country": "CA",
+      "hosting": false
+    },
+    "203.0.113.50": {
+      "asn": 64502,
+      "org": "Example Hotel Wi-Fi",
+      "country": "US",
+      "hosting": false
+    },
+    "192.0.2.10": {
+      "asn": 64510,
+      "org": "Example Bulletproof Hosting",
+      "country": "NL",
+      "hosting": true
+    },
+    "192.0.2.44": {
+      "asn": 64511,
+      "org": "Example VPS Cloud",
+      "country": "BR",
+      "hosting": true
+    },
+    "192.0.2.77": {
+      "asn": 64512,
+      "org": "Example Serverless Platform",
+      "country": "US",
+      "hosting": true
+    },
+    "198.19.50.48": {
+      "asn": 65084,
+      "org": "Example Dedicated Servers",
+      "country": "RU",
+      "hosting": true
+    }
+  }
+}

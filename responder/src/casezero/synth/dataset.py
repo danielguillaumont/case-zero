@@ -23,7 +23,8 @@ DATASET_VERSION = "1.0"
 UNHASHED = {"manifest.json", "README.md"}  # documentation sits beside the data, outside the manifest
 
 
-def build(out: Path, seeds: list[int], endpoint: bool = True, scenarios: tuple[str, ...] = V1_SCENARIOS) -> dict[str, Any]:
+def build(out: Path, seeds: list[int], endpoint: bool = True, scenarios: tuple[str, ...] = V1_SCENARIOS,
+          randomize: bool = False, version: str = DATASET_VERSION) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
     for scenario in scenarios:
@@ -35,7 +36,7 @@ def build(out: Path, seeds: list[int], endpoint: bool = True, scenarios: tuple[s
             if endpoint:
                 variant = "benign" if scenario == "clean" and seed % 2 == 0 else "ransomware" if scenario != "clean" and seed % 2 == 0 else None
             case_id = f"{scenario}-{seed:03d}"
-            truth = generate(scenario, seed, out / case_id, endpoint=variant)
+            truth = generate(scenario, seed, out / case_id, endpoint=variant, randomize=randomize)
             rows.append(
                 {
                     "case_id": case_id,
@@ -63,10 +64,11 @@ def build(out: Path, seeds: list[int], endpoint: bool = True, scenarios: tuple[s
                       "bytes": path.stat().st_size})
     manifest = {
         "name": DATASET_NAME,
-        "version": DATASET_VERSION,
+        "version": version,
         "generator": f"case-zero {__version__} (casezero.synth)",
         "license": "CC0-1.0",
         "seeds": seeds,
+        **({"randomized": True} if randomize else {}),
         "scenarios": list(scenarios),
         "cases": len(rows),
         "files": files,
