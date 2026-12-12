@@ -124,12 +124,13 @@ Plus a timeline of the attacker's steps, the user's normal IPs and clients next 
 
 ## Hand off to other tools
 
-Every triage also writes three files next to the report:
+Every triage also writes these files next to the report:
 
 | File | For |
 |---|---|
 | `timeline.csv` | Import into [Timesketch](https://timesketch.org/) (or any spreadsheet). One row per cited log record, with the findings that cite it and the file, locator and SHA-256 it came from. |
 | `indicators.csv` | Attacker IPs, user agents, forwarding addresses, inbox rule names and OAuth app IDs, with first-seen times and the accounts they touched. |
+| `exposure.csv` | Every message the attacker opened (by InternetMessageId) and every folder they downloaded whole, for the breach-notification review. |
 | `indicators.stix.json` | A STIX 2.1 bundle of the IP and email indicators, ready for a TIP, MISP or a blocklist. |
 
 The exports are deterministic, so the same case always produces the same bytes.

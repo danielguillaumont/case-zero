@@ -8,6 +8,7 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 - **`case-zero doctor`** checks an export before triage. It shows each log source's time span, record count and gaps over three days, flags missing fields (`MailItemsAccessed`, sent mail, sign-in ASN and protocol), and names the checks each gap disables. It exits 1 when a log source is missing.
 - **Coverage in every report and case.** The report has a new "What the evidence covers" section, and `case.json` has a `coverage` object (schema 1.1). When an attacker's activity starts within a day of the first record of a source, or sits next to a gap, the limitations say so.
+- **What did they read?** A new first-hour answer per account, built from `MailItemsAccessed`. Bind records become an exact list of messages (InternetMessageId, folder, size, first read, IP and client), and Sync records become folders downloaded whole. Throttled auditing is called out, because Exchange stops logging reads for a day once it throttles. The report lists the messages, the executive summary counts them, and `exposure.csv` hands the list to counsel for the breach-notification review.
 - **ZIP evidence.** `triage`, `verify`, `ingest` and `doctor` read a `.zip` directly. Extraction refuses paths that escape the archive, skips symlinks, and caps entry count, total size and compression ratio.
 
 ## [4.0.0] - 2026-12-12
