@@ -241,7 +241,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v5, laid out in the [v5 plan](docs/roadmap/v5-plan.md): honest coverage reporting, what the attacker read, who received the fraud mail, real tenant sizes and an interactive report.
+See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v6, laid out in the [v6 plan](docs/roadmap/v6-plan.md): footholds older than the logs, sweeping many tenants at once, what changed since the last run, hunting queries for Defender, Sentinel and Purview, and a guided mode for non-specialists.
 
 ## Security
 
