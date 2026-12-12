@@ -5,6 +5,8 @@
 Case Zero is a first responder for Microsoft 365 business email compromise (BEC). Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. Every answer links to the exact log records it rests on, and the result is a single report file you can hand to the business owner, the insurer or an IR firm.
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen)
 ![Runs](https://img.shields.io/badge/runs-offline-informational)
@@ -109,7 +111,7 @@ flowchart LR
     A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
     B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
     C --> D["Per-user baseline<br/>what is normal"]
-    D --> E["Detection pack<br/>13 deterministic checks"]
+    D --> E["Detection pack<br/>14 deterministic checks"]
     E --> F["Verdict engine<br/>first-hour answers"]
     F --> G["report.html + case.json"]
 ```
@@ -122,6 +124,7 @@ flowchart LR
 | Persistence | inbox rule that hides or diverts mail · external forwarding · mailbox permission grant · new MFA method from an unfamiliar IP · OAuth consent with mail or file scopes |
 | Collection | bulk mailbox access from an unfamiliar source · bulk file download |
 | Impact | email sent from an unfamiliar source, flagging payment-change subjects |
+| Endpoint | Hayabusa alerts per Windows host, placed on the ATT&CK phase they reached |
 
 **Design rules:**
 
@@ -160,4 +163,12 @@ The labeled cases are published as [**Case Zero synthetic BEC dataset v1.0**](da
 
 ## Roadmap
 
-* Optional narrative writing by an LLM, limited to citing evidence IDs and never deciding the verdict.
+See the [changelog](CHANGELOG.md) for what shipped in each release. Planned next: an optional narrative writer that may only cite evidence IDs and never decides the verdict.
+
+## Security
+
+Case Zero treats every log line as hostile input. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+Code: [MIT](LICENSE). Synthetic dataset: [CC0](datasets/bec-synth-v1/README.md).

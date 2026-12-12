@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,8 +8,26 @@ description = "Offline first responder for Microsoft 365 business email compromi
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [{ name = "Daniel Guillaumont" }]
+license = "MIT"
+keywords = ["incident-response", "microsoft-365", "business-email-compromise", "dfir", "entra-id", "forensics"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+
 dynamic = ["version"]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/danielguillaumont/case-zero"
+Changelog = "https://github.com/danielguillaumont/case-zero/blob/main/CHANGELOG.md"
+Issues = "https://github.com/danielguillaumont/case-zero/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

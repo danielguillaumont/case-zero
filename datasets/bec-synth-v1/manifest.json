@@ -1,7 +1,7 @@
 {
   "name": "case-zero-bec-synth",
   "version": "1.0",
-  "generator": "case-zero 3.0.0.dev1 (casezero.synth)",
+  "generator": "case-zero 3.0.0 (casezero.synth)",
   "license": "CC0-1.0",
   "seeds": [
     1,
