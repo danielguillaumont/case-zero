@@ -125,7 +125,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 
 def _cmd_generate(args: argparse.Namespace) -> int:
-    truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format)
+    truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint)
     counts = truth["counts"]
     print(
         f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
@@ -175,6 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_cmd.add_argument("--seed", type=int, default=1)
     gen_cmd.add_argument("--out", required=True, help="Output folder (evidence/ and ground_truth.json).")
     gen_cmd.add_argument("--ual-format", choices=("json", "csv"), default="json")
+    gen_cmd.add_argument("--endpoint", choices=("benign", "ransomware"), help="Also write a Hayabusa timeline.")
     gen_cmd.set_defaults(func=_cmd_generate)
     return parser
 

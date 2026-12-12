@@ -25,7 +25,11 @@ from casezero.model import Event, Source
 PACK_VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 SEVERITY_ORDER = {"high": 3, "medium": 2, "low": 1, "info": 0}
-PHASES = ("initial_access", "persistence", "defense_evasion", "collection", "exfiltration", "impact")
+PHASES = (
+    "reconnaissance", "resource_development", "initial_access", "execution", "persistence", "privilege_escalation",
+    "defense_evasion", "credential_access", "discovery", "lateral_movement", "collection", "command_and_control",
+    "exfiltration", "impact",
+)
 
 
 @dataclass(frozen=True)
@@ -441,6 +445,35 @@ def _send(ctx: Context):
             f"{len(events)} message(s) sent from {_ip_label(ctx, ip)}"
             + (f", including payment-related subjects: {'; '.join(fraud[:3])}." if fraud else "."),
             [e.event_id for e in events], [ip], {"messages": len(events), "payment_subjects": fraud},
+        )
+
+
+# ------------------------------------------------------------------- endpoint
+
+_ENDPOINT_SEVERITY = {"critical": "high", "high": "high", "medium": "medium", "low": "low", "informational": "info"}
+
+
+@detection(
+    "endpoint.hayabusa", "Windows event log detection (Hayabusa)", "execution", (Source.ENDPOINT,),
+    "Hayabusa Sigma alerts from a host's event logs, grouped per host and rule. Critical and high become high, "
+    "medium stays medium; informational alerts are kept as context only.",
+)
+def _hayabusa(ctx: Context):
+    alerts = [e for e in ctx.by_source(Source.ENDPOINT) if e.details.get("level") in ("critical", "high", "medium", "low")]
+    for (host, title), events in _group(alerts, lambda e: (e.details.get("host"), e.operation)).items():
+        level = max((e.details.get("level") for e in events), key=lambda lv: ["low", "medium", "high", "critical"].index(lv))
+        tactics = sorted({t for e in events for t in e.details.get("tactics", [])},
+                         key=lambda t: PHASES.index(t) if t in PHASES else len(PHASES))
+        known = [t for t in tactics if t in PHASES]
+        phase = known[-1] if known else "execution"  # the furthest kill-chain stage the alert shows
+        users = sorted({e.user for e in events if e.user})
+        yield Finding(
+            "endpoint.hayabusa", title, _ENDPOINT_SEVERITY[level], phase, f"host:{host}", events[0].timestamp,
+            f"{len(events)} {level} alert(s) '{title}' on {host}"
+            + (f" involving {', '.join(users[:3])}" if users else "")
+            + (f" ({', '.join(tactics)})" if tactics else "") + ".",
+            [e.event_id for e in events][:200], sorted({e.ip for e in events if e.ip}),
+            {"host": host, "level": level, "tactics": tactics, "users": users, "rule_file": events[0].details.get("rule_file")},
         )
 
 

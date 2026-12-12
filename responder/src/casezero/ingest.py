@@ -51,7 +51,9 @@ class IngestResult:
         return {
             "events": len(self.events),
             "by_source": dict(sorted(by_source.items())),
-            "missing_sources": sorted(source.value for source in Source if source.value not in by_source),
+            "missing_sources": sorted(
+                source.value for source in Source if source is not Source.ENDPOINT and source.value not in by_source
+            ),
             "users": len(users),
             "first_event": first.isoformat().replace("+00:00", "Z") if first else None,
             "last_event": last.isoformat().replace("+00:00", "Z") if last else None,
