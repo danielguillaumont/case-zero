@@ -35,7 +35,7 @@ h1 { font-size:28px; margin:4px 0; } h2 { font-size:20px; margin:0 0 12px; } h3 
 section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }
 .top { padding:8px 0 4px; } .brand { font-weight:800; letter-spacing:.08em; font-size:13px; } .brand span { font-weight:500; color:var(--muted); letter-spacing:0; }
 .muted { color:var(--muted); font-size:13px; }
-.verdict { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.verdict, .since { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
 .vtext { font-size:26px; font-weight:750; margin:2px 0 8px; }
 .v-red { border-color:var(--red); } .v-red .vtext, .pill.v-red { color:var(--red); }
 .v-orange { border-color:var(--orange); } .v-orange .vtext, .pill.v-orange { color:var(--orange); }
@@ -66,25 +66,27 @@ button.copy { border:1px solid var(--line); background:var(--card); color:var(--
 code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
 pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
 .limits li { margin-bottom:6px; }
+details.hunt { border-top:1px solid var(--line); padding:10px 0; } details.hunt summary { cursor:pointer; font-weight:600; }
 table.evidence tr:target td { background:var(--hit); }
 @media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
 @media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
   nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
   body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
-  details { display:none; } a.ev { background:none; } }
+  details { display:none; } #hunt { display:none; } a.ev { background:none; } }
 </style></head><body>
-<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">morgan.silva</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">morgan.silva</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main>
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 13:22:00 UTC to 2026-11-15 17:41:00 UTC &middot; 1,181 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 13:22:00 UTC to 2026-11-15 17:41:00 UTC &middot; 1,194 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
 <p>1 account(s) affected: morgan.silva@northwind-dental.example. Earliest attacker activity: 2026-11-10 18:22:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
 </section>
+
 <section class="exec" id="summary"><h2>Executive summary</h2>
 <table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-10 18:22:00 UTC to 2026-11-10 19:09:00 UTC</td></tr><tr><th>Accounts compromised</th><td>morgan.silva@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>22 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th>Mail exposed</th><td>22 message(s) opened. Listed in exposure.csv for the breach-notification review.</td></tr><tr><th>Footholds left behind</th><td>0 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>morgan.silva@northwind-dental.example</td></tr></tbody></table>
 <h3>Open actions</h3>
@@ -95,7 +97,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section class="coverage" id="coverage"><h2>What the evidence covers</h2>
 <p class="muted">Every log source and key field is present.</p>
 <table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
-<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>132 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>642 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>6 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>293 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>212 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>401 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>132 of 132 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-green">OK</span></td><td>2 sign-ins carry authenticationProtocol.</td></tr></tbody></table>
+<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>132 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>642 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>6 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>293 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>212 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>401 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>5 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>132 of 132 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-green">OK</span></td><td>2 sign-ins carry authenticationProtocol.</td></tr></tbody></table>
 
 </section>
 <section id="timeline"><h2>Attack timeline</h2>
@@ -173,6 +175,47 @@ table.evidence tr:target td { background:var(--hit); }
 <tr><td><code>192[.]0[.]2[.]91</code></td><td>Example Residential Proxy</td><td>AS64513</td><td>US</td><td>yes</td></tr>
 </tbody></table>
 <ul></ul></section>
+<section id="hunt"><h2>Hunt past the export</h2>
+<p class="muted">Ready-to-run queries built from this case's indicators, for Defender XDR advanced hunting, Sentinel and the Purview audit log. They reach before and after this export and into other tenants. The same queries are in hunting.md.</p>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Every sign-in from the attacker&#x27;s addresses</summary><p class="muted">Finds accounts and times the export didn&#x27;t cover, in every tenant you run it in.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.91&#x27;);
+EntraIdSignInEvents
+| where Timestamp &gt; ago(30d) and IPAddress in (AttackerIPs)
+| summarize Signins = count(), Succeeded = countif(ErrorCode == 0), First = min(Timestamp), Last = max(Timestamp),
+    Apps = make_set(Application, 10), Agents = make_set(UserAgent, 5) by AccountUpn, IPAddress
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Cloud activity from the attacker&#x27;s addresses</summary><p class="muted">Mailbox, SharePoint and admin actions from the same infrastructure.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.91&#x27;);
+CloudAppEvents
+| where Timestamp &gt; ago(30d) and IPAddress in (AttackerIPs)
+| summarize Actions = count(), First = min(Timestamp), Last = max(Timestamp), Types = make_set(ActionType, 25)
+    by AccountDisplayName, AccountObjectId, IPAddress, Application
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Sentinel</span> Interactive and token sign-ins from the attacker&#x27;s addresses</summary><p class="muted">Reaches as far back as your workspace keeps sign-in logs.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.91&#x27;);
+union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated &gt; ago(90d) and IPAddress in (AttackerIPs)
+| summarize Signins = count(), Succeeded = countif(ResultType == &quot;0&quot;), First = min(TimeGenerated), Last = max(TimeGenerated),
+    Apps = make_set(AppDisplayName, 10) by UserPrincipalName, IPAddress, Type
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Sentinel</span> Office 365 activity from the attacker&#x27;s addresses</summary><p class="muted">Exchange, SharePoint and Teams operations.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.91&#x27;);
+OfficeActivity
+| where TimeGenerated &gt; ago(90d) and ClientIP has_any (AttackerIPs)
+| summarize Operations = count(), First = min(TimeGenerated), Last = max(TimeGenerated), Ops = make_set(Operation, 25)
+    by UserId, ClientIP, OfficeWorkload
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Purview</span> Audit log records from the attacker&#x27;s addresses</summary><p class="muted">Runs in Exchange Online PowerShell; reaches the full audit retention.</p><div class="cmd"><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date) `
+  -IPAddresses &#x27;192.0.2.91&#x27; -ResultSize 5000 -SessionCommand ReturnLarge |
+  Select-Object CreationDate, UserIds, Operations, AuditData |
+  Export-Csv .\hunt-attacker-ips.csv -NoTypeInformation</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Mail the compromised accounts sent, past the trace window</summary><p class="muted">Recipients to warn beyond the message trace you exported.</p><div class="cmd"><code>let Compromised = pack_array(@&#x27;morgan.silva@northwind-dental.example&#x27;);
+EmailEvents
+| where Timestamp &gt; ago(30d) and SenderFromAddress in~ (Compromised)
+| summarize Messages = count(), Subjects = make_set(Subject, 10), First = min(Timestamp)
+    by SenderFromAddress, RecipientEmailAddress, DeliveryAction
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Purview</span> Everything the compromised accounts did across the full retention</summary><p class="muted">The attacker may have been in earlier than this export starts.</p><div class="cmd"><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date) `
+  -UserIds &#x27;morgan.silva@northwind-dental.example&#x27; -ResultSize 5000 -SessionCommand ReturnLarge |
+  Select-Object CreationDate, UserIds, Operations, AuditData |
+  Export-Csv .\hunt-compromised-users.csv -NoTypeInformation</code><button class="copy" type="button">Copy</button></div></details>
+</section>
 <section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
 <p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
 <table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Source record</th><th></th></tr></thead><tbody>
@@ -1257,9 +1300,9 @@ table.evidence tr:target td { background:var(--hit); }
 <h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-07 16:00:00 UTC avery.chen@northwind-dental.example: Update application – Certificates and secrets management on Clinic Scheduling Connector.</li><li>2026-11-08 14:00:00 UTC avery.chen@northwind-dental.example: Add member to role: sam.okafor@northwind-dental.example, Helpdesk Administrator.</li></ul>
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>6</td><td>6</td><td><code>352f020f347ef4b5630fe1cf1cf6255f46cef6f8be3be69b70953ffce5b68ea4</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>401</td><td>401</td><td><code>0628c2a89cc6b39196dbe2c8e5249f6c1875d2c1076ba33c56cbd1541e654b7e</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>132</td><td>132</td><td><code>a776f221379b21cfb7cfa9ba918532275b1fd54b008ead0d6ebd9e499a2ac714</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>642</td><td>642</td><td><code>cc7993b6248283b0e52a71948513cd6ad4f1af82f583503ed623f62cb7a8df7c</code></td></tr></tbody></table>
-<p>Produced by case-zero 5.0.0, detection pack <code>810191b14acba10d</code>. Case fingerprint <code>c20210d66ba276654a96758d441833d6100220a19c67c3da7b67b2e81615ac52</code>. Running the same version on the same files produces the same fingerprint.</p>
-<details><summary>Checks that ran (20)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>6</td><td>6</td><td><code>352f020f347ef4b5630fe1cf1cf6255f46cef6f8be3be69b70953ffce5b68ea4</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>5</td><td>5</td><td><code>027b9d43fe0e7afcc5534aa7689ba9cddeca5e6d833fb35a97eda4780326c2c1</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>401</td><td>401</td><td><code>0628c2a89cc6b39196dbe2c8e5249f6c1875d2c1076ba33c56cbd1541e654b7e</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>132</td><td>132</td><td><code>a776f221379b21cfb7cfa9ba918532275b1fd54b008ead0d6ebd9e499a2ac714</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>642</td><td>642</td><td><code>cc7993b6248283b0e52a71948513cd6ad4f1af82f583503ed623f62cb7a8df7c</code></td></tr></tbody></table>
+<p>Produced by case-zero 6.0.0, detection pack <code>e12d1c0dc436ed1a</code>. Case fingerprint <code>68a87307642fc3fb3ec2cb1ff7e752ddc1ffb1724a5994016035b738b398984c</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (22)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>

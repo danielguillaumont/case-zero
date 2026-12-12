@@ -13,7 +13,7 @@ Case Zero is a first responder for Microsoft 365 business email compromise (BEC)
 
 ![Case Zero incident report](docs/screenshots/v5-report.png)
 
-Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) (download and open in a browser).
+Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) · [forwarding rule older than the logs](docs/sample-reports/dormant_rule.html) (download and open in a browser).
 
 ---
 
@@ -291,7 +291,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v6, laid out in the [v6 plan](docs/roadmap/v6-plan.md): footholds older than the logs, sweeping many tenants at once, what changed since the last run, hunting queries for Defender, Sentinel and Purview, and a guided mode for non-specialists.
+See the [changelog](CHANGELOG.md) for what shipped in each release. v6 added footholds older than the logs, multi-tenant sweeps, run-to-run diffs, hunting queries and the guided mode ([v6 plan](docs/roadmap/v6-plan.md)). v7 is next.
 
 ## Security
 

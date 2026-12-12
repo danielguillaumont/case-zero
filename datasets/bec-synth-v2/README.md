@@ -60,6 +60,7 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `spray` | 100 | 100.0% | 100.0% | 0 | 46.2% | 100.0% |
 | `app_persistence` | 100 | 100.0% | 100.0% | 0 | 99.3% | 100.0% |
 | `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 95.9% | 100.0% |
+| `dormant_rule` | 100 | 100.0% | 0.0% | 0 | 100.0% | n/a |
 
 | Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
 |---|---:|---:|---:|---:|
@@ -70,6 +71,7 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `mail.bulk_access_unfamiliar` | 400 | 400 | 100.0% | 400 |
 | `mail.send_from_unfamiliar` | 400 | 400 | 100.0% | 300 |
 | `mailbox.external_forwarding` | 100 | 100 | 100.0% | 100 |
+| `mailbox.rule_in_place` | 100 | 100 | 100.0% | 100 |
 | `mailbox.suspicious_inbox_rule` | 300 | 300 | 100.0% | 200 |
 | `pivot.shared_infrastructure` | 15 | 15 | 100.0% | 15 |
 | `signin.device_code_phish` | 100 | 100 | 100.0% | 100 |
@@ -80,6 +82,8 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `signin.unfamiliar_infrastructure` | 413 | 413 | 100.0% | 413 |
 
 Overall: victims caught 100.0%, finding precision 100.0%, attacker IPs found 100.0%, 0 innocent account(s) flagged.
+
+`dormant_rule` stays at *likely* by design. The only evidence is a forwarding rule in the configuration export with no sign-in or creation record behind it, so Case Zero says the account was compromised at some point before the logs begin and doesn't claim more. It runs from v6 on, with message trace and configuration exports supplied for every scenario. The published dataset files are unchanged.
 
 Running this scoreboard found a real gap, which v4 fixes. When an AiTM kit used a residential proxy, the sign-in was no longer flagged as hosting, and some victims stayed at *likely*. v4 adds a same-source chain to the verdict: a high-severity action from an address the user has never used, which also carried a flagged sign-in, confirms the account.
 
