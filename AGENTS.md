@@ -2,11 +2,7 @@
 
 ## Mission and source of truth
 
-CASE//ZERO is evolving from the documented v2.0.1 SOC application into the v3 Detection Proof Engine. The product promise is: **Replay the attack. Find the gaps. Prove the fix.**
-
-Read `docs/roadmap/CASE_ZERO_V3_MASTER_BUILD_PLAN.md` before proposing a milestone change. That file is the detailed product contract. Treat its proposed architecture as a plan, **not** proof of existing implementation. Verify all assumptions against current source and tests. Keep the roadmap updated only in an explicitly approved documentation task.
-
-The release order is: v2.1 baseline -> v2.2 isolated replay -> v2.3 rule versions and grading -> v2.4 external rule/data compatibility -> v2.5 evidence and UX -> v2.6 reliability and CI -> optional v2.7 AI -> v3.0 verified release.
+CASE//ZERO is being rebuilt as an offline first responder for Microsoft 365 business email compromise. The decision and its reasons are in `docs/adr/0001-bec-first-responder.md`. New work goes in `responder/` (Python 3.12+, standard library first, local only). The v2 SOC application in `backend/` and `frontend/` is kept unchanged until the responder replaces it, and `docs/roadmap/CASE_ZERO_V3_MASTER_BUILD_PLAN.md` is historical context for v2 only.
 
 ## Working agreement
 

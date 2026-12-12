@@ -1,0 +1,100 @@
+"""Command line entry point: ``case-zero``."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from casezero import __version__
+from casezero.ingest import ingest
+from casezero.reader import InputLimitError
+from casezero.synth import SCENARIOS, generate
+
+
+def _cmd_ingest(args: argparse.Namespace) -> int:
+    try:
+        result = ingest(Path(args.evidence))
+    except (NotADirectoryError, InputLimitError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", encoding="utf-8") as handle:
+            for event in result.events:
+                handle.write(json.dumps(event.to_json(), ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    report = {
+        "summary": result.summary(),
+        "files": [_slots(file) for file in result.files],
+        "issues": [_slots(issue) for issue in result.issues[: args.max_issues]],
+    }
+    if args.json:
+        print(json.dumps(report, indent=2))
+    else:
+        _print_summary(report)
+    return 0 if result.events else 1
+
+
+def _slots(obj: object) -> dict:
+    return {name: getattr(obj, name) for name in obj.__slots__}  # type: ignore[attr-defined]
+
+
+def _print_summary(report: dict) -> None:
+    summary = report["summary"]
+    print(f"Events:        {summary['events']}")
+    for source, count in summary["by_source"].items():
+        print(f"  {source:<13}{count}")
+    if summary["missing_sources"]:
+        print(f"Missing:       {', '.join(summary['missing_sources'])} (findings that need them will say so)")
+    print(f"Users:         {summary['users']}")
+    print(f"Window:        {summary['first_event']} -> {summary['last_event']}")
+    print(f"Files:         {summary['files_read']} read, {summary['files_skipped']} skipped")
+    print(f"Duplicates:    {summary['duplicates_removed']} removed")
+    print(f"Unrecognized:  {summary['unrecognized_records']} records")
+    print(f"Rejected:      {summary['rejected_records']} records")
+    for issue in report["issues"]:
+        print(f"  ! {issue['file']} {issue['locator']}: {issue['reason']}")
+
+
+def _cmd_generate(args: argparse.Namespace) -> int:
+    truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format)
+    counts = truth["counts"]
+    print(
+        f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
+        f"{counts['entra_signin']} sign-ins, {counts['entra_audit']} audit, {counts['ual']} UAL records."
+    )
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="case-zero", description="Offline Microsoft 365 BEC first responder.")
+    parser.add_argument("--version", action="version", version=f"case-zero {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    ingest_cmd = commands.add_parser("ingest", help="Parse an evidence folder into normalized events.")
+    ingest_cmd.add_argument("evidence", help="Folder with UAL, Entra sign-in and Entra audit exports.")
+    ingest_cmd.add_argument("--out", help="Write normalized events as NDJSON to this file.")
+    ingest_cmd.add_argument("--json", action="store_true", help="Print the full report as JSON.")
+    ingest_cmd.add_argument("--max-issues", type=int, default=50, help="Issues to show (default 50).")
+    ingest_cmd.set_defaults(func=_cmd_ingest)
+
+    gen_cmd = commands.add_parser("generate", help="Write a synthetic tenant with a labeled attack.")
+    gen_cmd.add_argument("--scenario", choices=SCENARIOS, required=True)
+    gen_cmd.add_argument("--seed", type=int, default=1)
+    gen_cmd.add_argument("--out", required=True, help="Output folder (evidence/ and ground_truth.json).")
+    gen_cmd.add_argument("--ual-format", choices=("json", "csv"), default="json")
+    gen_cmd.set_defaults(func=_cmd_generate)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

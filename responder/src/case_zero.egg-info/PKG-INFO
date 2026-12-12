@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: case-zero
+Version: 3.0.0.dev1
+Summary: Offline first responder for Microsoft 365 business email compromise.
+Author: Daniel Guillaumont
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
