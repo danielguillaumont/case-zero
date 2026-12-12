@@ -1,0 +1,115 @@
+"""Grade the detection pack and verdicts against labeled synthetic incidents.
+
+This is the regression gate for detection logic: every seed of every attack
+scenario must be found and attributed to the right account, every attacker
+action must be cited as evidence, and no benign look-alike may produce a
+medium or high finding.
+"""
+
+from pathlib import Path
+
+import pytest
+
+from casezero.detections import SEVERITY_ORDER
+from casezero.ingest import ingest
+from casezero.synth import generate
+from casezero.triage import TriageInput, analyze, run
+
+SEEDS = range(1, 21)
+ATTACKS = ("aitm", "mfa_fatigue", "oauth_consent")
+
+
+def _triage(tmp_path: Path, scenario: str, seed: int, with_context: bool = True):
+    out = tmp_path / f"{scenario}-{seed}"
+    truth = generate(scenario, seed, out)
+    case = run(TriageInput(out / "evidence", ip_context=out / "ground_truth.json" if with_context else None))
+    return truth, case
+
+
+def _record_ids(case, event_ids):
+    return {case["evidence"][i]["provenance"]["record_id"] for i in event_ids if i in case["evidence"]}
+
+
+def _serious(case):
+    return [f for f in case["findings"] if SEVERITY_ORDER[f["severity"]] >= SEVERITY_ORDER["medium"]]
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_clean_tenant_has_no_serious_findings(tmp_path, seed):
+    _, case = _triage(tmp_path, "clean", seed)
+    assert case["verdict"] == "no_evidence"
+    assert _serious(case) == []
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("scenario", ATTACKS)
+def test_attack_is_confirmed_on_the_right_account_only(tmp_path, scenario, seed):
+    truth, case = _triage(tmp_path, scenario, seed)
+    accounts = {a["user"]: a for a in case["accounts"]}
+    assert case["verdict"] == "confirmed"
+    assert accounts[truth["victim"]]["verdict"] == "confirmed"
+    others = [a for user, a in accounts.items() if user != truth["victim"] and a["verdict"] != "no_evidence"]
+    assert others == [], f"false positives on {[(a['user'], a['verdict']) for a in others]}"
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("scenario", ATTACKS)
+def test_key_attacker_records_are_cited(tmp_path, scenario, seed):
+    truth, case = _triage(tmp_path, scenario, seed)
+    account = next(a for a in case["accounts"] if a["user"] == truth["victim"])
+    attack = truth["attack"]
+    cited = _record_ids(case, [i for f in case["findings"] for i in f["evidence"]])
+
+    for item in attack["persistence"]:
+        assert item["record_id"] in cited, f"persistence {item['type']} not cited"
+    for action in attack["actions"]:
+        assert set(action["record_ids"]) <= cited, f"action {action['type']} not fully cited"
+    if attack["first_malicious_signin"]:
+        first = account["answers"]["first_access"]
+        assert _record_ids(case, first["evidence"]) == {attack["first_malicious_signin"]}
+    assert set(attack["attacker_ips"]) <= set(account["attacker_ips"]) or not attack["first_malicious_signin"]
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("scenario", ("clean",) + ATTACKS)
+def test_benign_lookalikes_never_raise_serious_findings(tmp_path, scenario, seed):
+    truth, case = _triage(tmp_path, scenario, seed)
+    controls = {rid for ids in truth["benign_control_record_ids"].values() for rid in ids}
+    flagged = _record_ids(case, [i for f in _serious(case) for i in f["evidence"]])
+    assert not (controls & flagged)
+
+
+def test_answers_name_the_technique(tmp_path):
+    _, aitm = _triage(tmp_path, "aitm", 1)
+    _, fatigue = _triage(tmp_path, "mfa_fatigue", 1)
+    _, consent = _triage(tmp_path, "oauth_consent", 1)
+    assert "stolen session token" in aitm["accounts"][0]["answers"]["mfa_bypass"]["answer"]
+    assert "MFA fatigue" in fatigue["accounts"][0]["answers"]["mfa_bypass"]["answer"]
+    assert "No attacker sign-in" in consent["accounts"][0]["answers"]["first_access"]["answer"]
+    assert "Assume yes" in aitm["accounts"][0]["answers"]["still_active"]["answer"]
+    steps = " ".join(s["step"] for s in fatigue["accounts"][0]["remediation"])
+    assert "external forwarding" in steps and "MFA method" in steps
+
+
+@pytest.mark.parametrize("scenario", ATTACKS)
+def test_attacks_are_still_caught_without_ip_context(tmp_path, scenario):
+    """With only what the logs carry (country and ASN from sign-ins), verdicts hold."""
+    truth, case = _triage(tmp_path, scenario, 3, with_context=False)
+    victim = next(a for a in case["accounts"] if a["user"] == truth["victim"])
+    assert victim["verdict"] in ("confirmed", "likely")
+
+
+def test_missing_sources_are_stated(tmp_path):
+    generate("oauth_consent", 2, tmp_path)
+    (tmp_path / "evidence" / "AuditLogs" / "AuditLogs.json").unlink()
+    case = analyze(ingest(tmp_path / "evidence"))
+    topics = [note["topic"] for note in case["cannot_determine"]]
+    assert "No Entra audit logs provided" in topics
+    assert {s["detection"] for s in case["skipped_detections"]} >= {"identity.oauth_consent", "identity.mfa_method_added"}
+
+
+def test_case_hash_is_reproducible(tmp_path):
+    generate("aitm", 9, tmp_path)
+    first = run(TriageInput(tmp_path / "evidence", ip_context=tmp_path / "ground_truth.json"))
+    second = run(TriageInput(tmp_path / "evidence", ip_context=tmp_path / "ground_truth.json"))
+    assert first["case_sha256"] == second["case_sha256"]

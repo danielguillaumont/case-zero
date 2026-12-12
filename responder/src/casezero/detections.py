@@ -1,0 +1,492 @@
+"""The detection pack: deterministic checks for M365 business email compromise.
+
+Every detection is a plain function with declared metadata. The pack version
+is the SHA-256 of this file, so a report always names the exact logic that
+produced it, and any change to a check changes that identity.
+
+Detections cite events, they never summarize them away: each finding carries
+the event IDs it rests on, and those resolve to file, line and record hash.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import defaultdict
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+from casezero.baseline import Baseline, is_scripted, ua_family
+from casezero.model import Event, Source
+
+PACK_VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+SEVERITY_ORDER = {"high": 3, "medium": 2, "low": 1, "info": 0}
+PHASES = ("initial_access", "persistence", "defense_evasion", "collection", "exfiltration", "impact")
+
+
+@dataclass(frozen=True)
+class Detection:
+    id: str
+    title: str
+    phase: str
+    needs: tuple[Source, ...]
+    run: Callable[["Context"], Iterable["Finding"]]
+    description: str
+
+
+@dataclass
+class Finding:
+    detection: str
+    title: str
+    severity: str
+    phase: str
+    user: str | None
+    timestamp: datetime
+    summary: str
+    evidence: list[str]
+    ips: list[str] = field(default_factory=list)
+    facts: dict[str, Any] = field(default_factory=dict)
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            "detection": self.detection,
+            "title": self.title,
+            "severity": self.severity,
+            "phase": self.phase,
+            "user": self.user,
+            "timestamp": self.timestamp.isoformat().replace("+00:00", "Z"),
+            "summary": self.summary,
+            "evidence": self.evidence,
+            "ips": self.ips,
+            "facts": self.facts,
+        }
+
+
+@dataclass
+class Context:
+    events: list[Event]
+    baseline: Baseline
+    tenant_domains: set[str]
+
+    def by_source(self, source: Source) -> list[Event]:
+        return [event for event in self.events if event.source is source]
+
+    def is_external(self, address: str | None) -> bool:
+        if not address:
+            return False
+        domain = address.lower().removeprefix("smtp:").rsplit("@", 1)[-1].strip(" >\"'")
+        return bool(domain) and domain not in self.tenant_domains
+
+
+DETECTIONS: list[Detection] = []
+
+
+def detection(id: str, title: str, phase: str, needs: tuple[Source, ...], description: str):
+    def register(func: Callable[[Context], Iterable[Finding]]):
+        DETECTIONS.append(Detection(id, title, phase, needs, func, description))
+        return func
+
+    return register
+
+
+def _ip_label(ctx: Context, ip: str | None) -> str:
+    info = ctx.baseline.enricher.info(ip)
+    return info.label() if info else (ip or "unknown IP")
+
+
+def _successful_signins(ctx: Context) -> list[Event]:
+    return [event for event in ctx.by_source(Source.ENTRA_SIGNIN) if event.success]
+
+
+# ------------------------------------------------------------ initial access
+
+
+@detection(
+    "signin.unfamiliar_infrastructure", "Sign-in from unfamiliar hosting or VPN infrastructure", "initial_access",
+    (Source.ENTRA_SIGNIN,),
+    "Successful sign-in from a cloud, VPS or VPN network that is not part of this user's normal.",
+)
+def _signin_hosting(ctx: Context):
+    for (user, ip), events in _group(_successful_signins(ctx), lambda e: (e.user, e.ip)).items():
+        info = ctx.baseline.enricher.info(ip)
+        if not info or not info.hosting or ctx.baseline.familiar_source(user, ip):
+            continue
+        first = events[0]
+        yield Finding(
+            "signin.unfamiliar_infrastructure", "Sign-in from unfamiliar hosting or VPN infrastructure", "high",
+            "initial_access", user, first.timestamp,
+            f"{len(events)} successful sign-in(s) from {info.label()}, which this user has not used before.",
+            [event.event_id for event in events], [ip],
+            {"asn": info.asn, "org": info.org, "country": info.country, "apps": sorted({e.application or "?" for e in events})},
+        )
+
+
+@detection(
+    "signin.scripted_client", "Sign-in by a scripted HTTP client", "initial_access", (Source.ENTRA_SIGNIN,),
+    "Successful sign-in whose user agent is an HTTP library (axios, python-requests, Go). "
+    "Phishing kits that relay a victim's MFA (adversary-in-the-middle) commonly show this.",
+)
+def _signin_scripted(ctx: Context):
+    for (user, ip, ua), events in _group(
+        [e for e in _successful_signins(ctx) if is_scripted(e.user_agent)], lambda e: (e.user, e.ip, e.user_agent)
+    ).items():
+        if ctx.baseline.established(user, "ua_family", ua_family(ua)):
+            continue
+        first = events[0]
+        replayed = any((e.details.get("mfa_method") or "").lower() == "previously satisfied" for e in events)
+        yield Finding(
+            "signin.scripted_client", "Sign-in by a scripted HTTP client", "high", "initial_access", user,
+            first.timestamp,
+            f"{len(events)} successful sign-in(s) with user agent '{ua}' from {_ip_label(ctx, ip)}"
+            + (", MFA satisfied by an existing token (session replay)." if replayed else "."),
+            [event.event_id for event in events], [ip] if ip else [],
+            {"user_agent": ua, "token_replay": replayed, "apps": sorted({e.application or "?" for e in events})},
+        )
+
+
+@detection(
+    "signin.mfa_fatigue", "MFA push fatigue followed by success", "initial_access", (Source.ENTRA_SIGNIN,),
+    "Five or more MFA failures or timeouts within 30 minutes, then a successful sign-in from the same IP.",
+)
+def _mfa_fatigue(ctx: Context):
+    mfa_errors = {500121, 50074, 50076, 50158}
+    for (user, ip), events in _group(ctx.by_source(Source.ENTRA_SIGNIN), lambda e: (e.user, e.ip)).items():
+        failures: list[Event] = []
+        for event in events:
+            if event.success is False and event.details.get("error_code") in mfa_errors:
+                failures = [f for f in failures if event.timestamp - f.timestamp <= timedelta(minutes=30)] + [event]
+            elif event.success and len(failures) >= 5 and event.timestamp - failures[0].timestamp <= timedelta(minutes=45):
+                yield Finding(
+                    "signin.mfa_fatigue", "MFA push fatigue followed by success", "high", "initial_access", user,
+                    event.timestamp,
+                    f"{len(failures)} MFA prompts failed in {_minutes(failures[0].timestamp, failures[-1].timestamp)} "
+                    f"minutes from {_ip_label(ctx, ip)}, then the user approved one.",
+                    [f.event_id for f in failures] + [event.event_id], [ip] if ip else [],
+                    {"failed_prompts": len(failures), "approved_with": event.details.get("mfa_method")},
+                )
+                failures = []
+
+
+@detection(
+    "signin.new_country", "Sign-in from a new country", "initial_access", (Source.ENTRA_SIGNIN,),
+    "Successful sign-in from a country this user and tenant have not used. Medium when the device and app "
+    "are also new; low when the user's own device or client is recognized (likely travel).",
+)
+def _new_country(ctx: Context):
+    for (user, country), events in _group(
+        [e for e in _successful_signins(ctx) if e.country], lambda e: (e.user, e.country)
+    ).items():
+        if ctx.baseline.established(user, "country", country):
+            continue
+        hosting = any((ctx.baseline.enricher.info(e.ip) or None) and ctx.baseline.enricher.info(e.ip).hosting for e in events)
+        if hosting:
+            continue  # already reported by signin.unfamiliar_infrastructure
+        known_device = any(
+            ctx.baseline.established(user, "device", e.details.get("device_id"))
+            or ctx.baseline.established(user, "ua_family", ua_family(e.user_agent))
+            for e in events
+        )
+        first = events[0]
+        yield Finding(
+            "signin.new_country", "Sign-in from a new country", "low" if known_device else "medium", "initial_access",
+            user, first.timestamp,
+            f"{len(events)} successful sign-in(s) from {country} via {_ip_label(ctx, first.ip)}"
+            + (" using the user's usual device or client, consistent with travel." if known_device else
+               " from a device and client this user has not used."),
+            [event.event_id for event in events], sorted({e.ip for e in events if e.ip}),
+            {"country": country, "known_device": known_device},
+        )
+
+
+@detection(
+    "signin.legacy_auth", "Successful legacy authentication", "initial_access", (Source.ENTRA_SIGNIN,),
+    "IMAP, POP, SMTP AUTH, ActiveSync or other legacy protocols cannot enforce MFA.",
+)
+def _legacy_auth(ctx: Context):
+    legacy = re.compile(r"imap|pop3?|smtp|exchange activesync|other clients|exchange web services|autodiscover|mapi", re.I)
+    for (user, ip), events in _group(
+        [e for e in _successful_signins(ctx) if legacy.search(e.details.get("client_app") or "")], lambda e: (e.user, e.ip)
+    ).items():
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        yield Finding(
+            "signin.legacy_auth", "Successful legacy authentication", "medium", "initial_access", user,
+            events[0].timestamp,
+            f"{len(events)} successful legacy-protocol sign-in(s) ({events[0].details.get('client_app')}) "
+            f"from {_ip_label(ctx, ip)}. Legacy protocols bypass MFA.",
+            [e.event_id for e in events], [ip] if ip else [], {"client_app": events[0].details.get("client_app")},
+        )
+
+
+# ---------------------------------------------------------------- persistence
+
+_HIDING_FOLDERS = re.compile(r"^(rss feeds|rss subscriptions|conversation history|archive|junk email|deleted items|notes)$", re.I)
+_FRAUD_WORDS = re.compile(r"invoice|payment|wire|bank|remit|ach|transfer|payroll|w-?2|swift|iban|statement", re.I)
+
+
+@detection(
+    "mailbox.suspicious_inbox_rule", "Inbox rule that hides or diverts mail", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "Inbox rule that moves mail to a folder nobody reads (RSS Feeds, Conversation History, Archive), deletes it, "
+    "forwards it externally, targets payment keywords, or has a meaningless name.",
+)
+def _inbox_rule(ctx: Context):
+    operations = {"new-inboxrule", "set-inboxrule", "updateinboxrules"}
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in operations:
+            continue
+        params = {str(k).lower(): str(v) for k, v in (event.details.get("parameters") or {}).items()}
+        signals = []
+        folder = params.get("movetofolder", "").strip("\\/ ").split("\\")[-1]
+        if folder and _HIDING_FOLDERS.match(folder):
+            signals.append(f"moves mail to '{folder}'")
+        if params.get("deletemessage", "").lower() == "true" or params.get("softdeletemessage", "").lower() == "true":
+            signals.append("deletes matching mail")
+        for key in ("forwardto", "redirectto", "forwardasattachmentto"):
+            targets = [t for t in re.split(r"[;,]", params.get(key, "")) if t.strip()]
+            if any(ctx.is_external(t) for t in targets):
+                signals.append(f"{key} external address")
+        words = " ".join(params.get(k, "") for k in ("subjectcontainswords", "subjectorbodycontainswords", "bodycontainswords"))
+        if _FRAUD_WORDS.search(words):
+            signals.append(f"targets payment keywords ({words.strip()[:80]})")
+        name = params.get("name", "")
+        if name and len(re.sub(r"[\W_]", "", name)) <= 1:
+            signals.append(f"meaningless rule name '{name}'")
+        if params.get("markasread", "").lower() == "true" and signals:
+            signals.append("marks mail as read")
+        if not signals:
+            continue
+        novel_ip = event.ip and not ctx.baseline.familiar_source(event.user, event.ip)
+        severity = "high" if len(signals) >= 2 or (folder and _HIDING_FOLDERS.match(folder)) else "medium"
+        yield Finding(
+            "mailbox.suspicious_inbox_rule", "Inbox rule that hides or diverts mail", severity, "persistence",
+            event.user, event.timestamp,
+            f"{event.operation} '{name or '?'}': " + "; ".join(signals)
+            + (f". Created from {_ip_label(ctx, event.ip)}, which is unusual for this user." if novel_ip else "."),
+            [event.event_id], [event.ip] if novel_ip and event.ip else [],
+            {"rule_name": name, "signals": signals, "parameters": params},
+        )
+
+
+@detection(
+    "mailbox.external_forwarding", "Mailbox forwarding to an external address", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "Set-Mailbox with ForwardingSmtpAddress or ForwardingAddress pointing outside the tenant.",
+)
+def _forwarding(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() != "set-mailbox":
+            continue
+        params = {str(k).lower(): str(v) for k, v in (event.details.get("parameters") or {}).items()}
+        target = params.get("forwardingsmtpaddress") or params.get("forwardingaddress")
+        if not target or not ctx.is_external(target):
+            continue
+        address = target.removeprefix("smtp:").removeprefix("SMTP:")
+        yield Finding(
+            "mailbox.external_forwarding", "Mailbox forwarding to an external address", "high", "persistence",
+            event.user, event.timestamp,
+            f"All mail for {params.get('identity', event.user)} is forwarded to {address}"
+            + (" while keeping a copy in the mailbox, so the user won't notice." if params.get("delivertomailboxandforward", "").lower() == "true" else "."),
+            [event.event_id], [event.ip] if event.ip and not ctx.baseline.familiar_source(event.user, event.ip) else [],
+            {"forward_to": address},
+        )
+
+
+@detection(
+    "mailbox.permission_granted", "Mailbox access granted to another account", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "Full access, send-as or delegate permissions added to a mailbox.",
+)
+def _mailbox_permission(ctx: Context):
+    operations = {"add-mailboxpermission", "add-recipientpermission", "add-mailboxfolderpermission", "addfolderpermissions"}
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in operations:
+            continue
+        params = event.details.get("parameters") or {}
+        yield Finding(
+            "mailbox.permission_granted", "Mailbox access granted to another account", "medium", "persistence",
+            event.user, event.timestamp,
+            f"{event.operation}: {params.get('User') or params.get('Trustee') or '?'} given "
+            f"{params.get('AccessRights') or 'access'} on {params.get('Identity') or event.details.get('object_id') or '?'}.",
+            [event.event_id], [], {"parameters": params},
+        )
+
+
+@detection(
+    "identity.mfa_method_added", "New MFA method registered", "persistence", (Source.ENTRA_AUDIT,),
+    "A new authentication method lets an attacker come back after a password reset. High when it comes from "
+    "an unfamiliar IP or follows a suspicious sign-in.",
+)
+def _mfa_method(ctx: Context):
+    names = re.compile(r"registered security info|registered all required security info|user registered|"
+                       r"admin registered security info|update user.*strongauthentication", re.I)
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        if not names.search(event.operation):
+            continue
+        novel_ip = bool(event.ip) and not ctx.baseline.familiar_source(event.user, event.ip)
+        method = (event.details.get("additional") or {}).get("Method")
+        yield Finding(
+            "identity.mfa_method_added", "New MFA method registered", "high" if novel_ip else "low", "persistence",
+            event.user, event.timestamp,
+            f"{event.operation}{f' ({method})' if method else ''}"
+            + (f" from {_ip_label(ctx, event.ip)}, which is unusual for this user." if novel_ip else "."),
+            [event.event_id], [event.ip] if novel_ip and event.ip else [], {"method": method, "novel_ip": novel_ip},
+        )
+
+
+_RISKY_SCOPES = re.compile(
+    r"\b(mail\.read|mail\.readwrite|mail\.send|mailboxsettings\.readwrite|files\.read(write)?\.all|"
+    r"full_access_as_user|ews\.accessasuser\.all|sites\.read(write)?\.all|directory\.readwrite\.all)\b", re.I
+)
+
+
+@detection(
+    "identity.oauth_consent", "User consented to an app that can read mail or files", "persistence",
+    (Source.ENTRA_AUDIT,),
+    "Illicit consent grant: a user approves a third-party app with mail or file scopes. The app keeps access "
+    "after password resets and needs no further sign-in.",
+)
+def _oauth_consent(ctx: Context):
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        if event.operation.lower() != "consent to application":
+            continue
+        scopes, app, admin = "", None, False
+        for target in event.details.get("targets") or []:
+            app = app or target.get("name")
+            for prop in target.get("modified") or []:
+                name = (prop.get("name") or "").lower()
+                if "permissions" in name:
+                    scopes += " " + (prop.get("new") or "")
+                if "isadminconsent" in name:
+                    admin = "true" in (prop.get("new") or "").lower()
+        risky = sorted({match.group(0) for match in _RISKY_SCOPES.finditer(scopes)}, key=str.lower)
+        if not risky:
+            continue
+        yield Finding(
+            "identity.oauth_consent", "User consented to an app that can read mail or files",
+            "high" if not admin else "medium", "persistence", event.user, event.timestamp,
+            f"{'Admin' if admin else 'User'} consent to '{app or '?'}' with {', '.join(risky)}"
+            + (" and offline access, so it keeps working after a password reset." if "offline_access" in scopes else "."),
+            [event.event_id], [], {"app": app, "scopes": risky, "admin_consent": admin,
+                                   "app_id": (event.details.get("additional") or {}).get("AppId")},
+        )
+
+
+# ----------------------------------------------------------------- collection
+
+
+@detection(
+    "mail.bulk_access_unfamiliar", "Bulk mailbox access from an unfamiliar source", "collection",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "Ten or more MailItemsAccessed operations within 15 minutes from an IP or app this user has not used. "
+    "Needs MailItemsAccessed auditing (Audit Premium or E5).",
+)
+def _mail_access(ctx: Context):
+    accesses = [e for e in ctx.by_source(Source.UNIFIED_AUDIT_LOG) if e.operation == "MailItemsAccessed"]
+    for (user, ip), events in _group(accesses, lambda e: (e.user, e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        for window in _bursts(events, timedelta(minutes=15), 10):
+            apps = sorted({str(e.details.get("app_id") or e.application) for e in window})
+            yield Finding(
+                "mail.bulk_access_unfamiliar", "Bulk mailbox access from an unfamiliar source", "high", "collection",
+                user, window[0].timestamp,
+                f"{len(window)} mailbox read operations in {_minutes(window[0].timestamp, window[-1].timestamp)} minutes "
+                f"from {_ip_label(ctx, ip)}" + (f" via {window[0].details.get('client_info')}" if window[0].details.get("client_info") else "") + ".",
+                [e.event_id for e in window], [ip] if ip else [], {"operations": len(window), "apps": apps},
+            )
+
+
+@detection(
+    "files.bulk_download_unfamiliar", "Bulk file download from an unfamiliar source", "collection",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "Twenty or more SharePoint or OneDrive downloads within 15 minutes from an IP this user has not used.",
+)
+def _file_download(ctx: Context):
+    downloads = [e for e in ctx.by_source(Source.UNIFIED_AUDIT_LOG) if e.operation in ("FileDownloaded", "FileSyncDownloadedFull")]
+    for (user, ip), events in _group(downloads, lambda e: (e.user, e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        for window in _bursts(events, timedelta(minutes=15), 20):
+            yield Finding(
+                "files.bulk_download_unfamiliar", "Bulk file download from an unfamiliar source", "high", "collection",
+                user, window[0].timestamp,
+                f"{len(window)} files downloaded in {_minutes(window[0].timestamp, window[-1].timestamp)} minutes from {_ip_label(ctx, ip)}.",
+                [e.event_id for e in window], [ip] if ip else [], {"files": len(window)},
+            )
+
+
+# --------------------------------------------------------------------- impact
+
+
+@detection(
+    "mail.send_from_unfamiliar", "Email sent from an unfamiliar source", "impact", (Source.UNIFIED_AUDIT_LOG,),
+    "Messages sent from an IP this user has not used. Flags payment-related subjects, the hallmark of invoice "
+    "and payroll fraud.",
+)
+def _send(ctx: Context):
+    sends = [e for e in ctx.by_source(Source.UNIFIED_AUDIT_LOG) if e.operation in ("Send", "SendAs", "SendOnBehalf")]
+    for (user, ip), events in _group(sends, lambda e: (e.user, e.ip)).items():
+        if not ip or ctx.baseline.familiar_source(user, ip):
+            continue
+        subjects = [str((e.details.get("item") or {}).get("Subject") or "") for e in events]
+        fraud = sorted({s for s in subjects if _FRAUD_WORDS.search(s)})
+        yield Finding(
+            "mail.send_from_unfamiliar", "Email sent from an unfamiliar source", "high" if fraud else "medium", "impact",
+            user, events[0].timestamp,
+            f"{len(events)} message(s) sent from {_ip_label(ctx, ip)}"
+            + (f", including payment-related subjects: {'; '.join(fraud[:3])}." if fraud else "."),
+            [e.event_id for e in events], [ip], {"messages": len(events), "payment_subjects": fraud},
+        )
+
+
+# -------------------------------------------------------------------- helpers
+
+
+def _group(events: Iterable[Event], key: Callable[[Event], Any]) -> dict[Any, list[Event]]:
+    groups: dict[Any, list[Event]] = defaultdict(list)
+    for event in events:
+        groups[key(event)].append(event)
+    return {k: sorted(v, key=lambda e: e.timestamp) for k, v in groups.items()}
+
+
+def _bursts(events: list[Event], window: timedelta, threshold: int) -> list[list[Event]]:
+    """Non-overlapping maximal runs where ``threshold`` events fit inside ``window``."""
+    result, start = [], 0
+    while start < len(events):
+        end = start
+        while end + 1 < len(events) and events[end + 1].timestamp - events[start].timestamp <= window:
+            end += 1
+        if end - start + 1 >= threshold:
+            # extend the run while events keep arriving within the window of the previous one
+            while end + 1 < len(events) and events[end + 1].timestamp - events[end].timestamp <= window:
+                end += 1
+            result.append(events[start : end + 1])
+            start = end + 1
+        else:
+            start += 1
+    return result
+
+
+def _minutes(start: datetime, end: datetime) -> int:
+    return max(1, round((end - start).total_seconds() / 60))
+
+
+def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
+    """Run every detection. Returns findings and the detections that could not run."""
+    ctx = Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in tenant_domains})
+    present = {event.source for event in events}
+    findings: list[Finding] = []
+    skipped = []
+    for item in DETECTIONS:
+        missing = [source.value for source in item.needs if source not in present]
+        if missing:
+            skipped.append({"detection": item.id, "title": item.title, "missing_sources": missing})
+            continue
+        findings.extend(item.run(ctx))
+    findings.sort(key=lambda f: (f.timestamp, -SEVERITY_ORDER[f.severity], f.detection))
+    return findings, skipped
