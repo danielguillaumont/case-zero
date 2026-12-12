@@ -75,6 +75,10 @@ jobs:
         shell: bash
         run: |
           case-zero evaluate --seeds 1001-1100 --out "$RUNNER_TEMP/scoreboard.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0
+      - name: Scale regression check (150-mailbox month)
+        shell: bash
+        run: |
+          case-zero bench --seats 150 --min-rate 4000 --max-memory-mb 600
           cat "$RUNNER_TEMP/scoreboard.md" >> "$GITHUB_STEP_SUMMARY"
 
   backend-tests:

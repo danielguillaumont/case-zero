@@ -12,6 +12,7 @@ Accepted shapes:
 from __future__ import annotations
 
 import json
+import sys
 from typing import Any
 
 from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp
@@ -92,6 +93,7 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
             details[key[0].lower() + key[1:]] = bounded(audit[key])
     if operation == "MailItemsAccessed":
         details.pop("folders", None)  # replaced by the compact, uncapped fields below
+        details.pop("operationProperties", None)
         details.update(_mail_access(audit))
     details = {key: value for key, value in details.items() if value not in (None, "", {}, [])}
 
@@ -130,15 +132,17 @@ def _mail_access(audit: dict[str, Any]) -> dict[str, Any]:
     for folder in audit.get("Folders") or []:
         if not isinstance(folder, dict):
             continue
-        path = clean_str(folder.get("Path"), 512) or "?"
+        path = sys.intern(clean_str(folder.get("Path"), 512) or "?")
         folders.append(path)
         for item in folder.get("FolderItems") or []:
             if not isinstance(item, dict):
                 continue
             total += 1
             if len(items) < MAX_MAIL_ITEMS:
-                items.append({"folder": path, "id": clean_str(item.get("InternetMessageId"), 998),
-                              "size": item.get("SizeInBytes") if isinstance(item.get("SizeInBytes"), int) else None})
+                entry = {"folder": path, "id": clean_str(item.get("InternetMessageId"), 998)}
+                if isinstance(item.get("SizeInBytes"), int):
+                    entry["size"] = item["SizeInBytes"]
+                items.append(entry)
     props = name_value_pairs(audit.get("OperationProperties"))
     access = clean_str(props.get("MailAccessType"), 16)
     return {

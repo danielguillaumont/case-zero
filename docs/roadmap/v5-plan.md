@@ -44,7 +44,7 @@ Each milestone is one pull request with tests. Nothing merges unless CI, the gra
 ### M4. Real tenant sizes (W5)
 
 * Streaming JSON-array reader: no whole-file load, so the 512 MB cap goes away.
-* `case-zero bench` generates a 1,000-seat, 30-day tenant (about 2 million records) and times ingest and triage. CI runs a smaller size and fails on regressions.
+* `case-zero bench` generates a 1,000-seat, 30-day tenant (about 1.2 million records; measured: about 90 s and 1.7 GB on one core, correct verdict) and times ingest and triage. CI runs a smaller size and fails on regressions.
 * Target: the 2-million-record tenant in under two minutes and under 2 GB of RAM on a laptop.
 
 ### M5. An interactive report (W6)

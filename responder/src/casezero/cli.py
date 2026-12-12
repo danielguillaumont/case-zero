@@ -235,6 +235,43 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _cmd_bench(args: argparse.Namespace) -> int:
+    """Time triage on a tenant-sized synthetic month and grade its verdict."""
+    import tempfile
+
+    from casezero.synth.bench import run as bench
+
+    if not 8 <= args.seats <= 20_000:
+        print("error: --seats must be between 8 and 20000", file=sys.stderr)
+        return 2
+    if args.out:
+        result = bench(Path(args.out), args.seats, args.seed)
+    else:
+        with tempfile.TemporaryDirectory(prefix="case-zero-bench-") as scratch:
+            result = bench(Path(scratch), args.seats, args.seed)
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        memory = f"{result['peak_rss_mb']} MB" if result["peak_rss_mb"] else "not reported on this OS"
+        print(f"Tenant:   {result['seats']} mailboxes, {result['days']} days, {result['records']:,} records "
+              f"({result['evidence_mb']} MB of exports)")
+        print(f"Triage:   {result['triage_seconds']} s (ingest {result['ingest_seconds']} s, "
+              f"analysis {result['analyze_seconds']} s), {result['events_per_second']:,} events/s")
+        print(f"Memory:   peak {memory}")
+        print(f"Verdict:  {'correct' if result['correct'] else 'WRONG'}: flagged {', '.join(result['flagged']) or 'nobody'}"
+              f" (victim {result['victim']})")
+    failures = []
+    if not result["correct"]:
+        failures.append("the verdict did not land on the victim alone")
+    if args.min_rate and (result["events_per_second"] or 0) < args.min_rate:
+        failures.append(f"{result['events_per_second']} events/s < {args.min_rate}")
+    if args.max_memory_mb and result["peak_rss_mb"] and result["peak_rss_mb"] > args.max_memory_mb:
+        failures.append(f"peak memory {result['peak_rss_mb']} MB > {args.max_memory_mb} MB")
+    for failure in failures:
+        print(f"FAIL: {failure}", file=sys.stderr)
+    return 1 if failures else 0
+
+
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
@@ -321,6 +358,15 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Fail below this share of true attacker IPs found (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
+
+    bench_cmd = commands.add_parser("bench", help="Time triage on a tenant-sized synthetic month (default 1,000 mailboxes).")
+    bench_cmd.add_argument("--seats", type=int, default=1000, help="Mailboxes in the tenant (8-20000).")
+    bench_cmd.add_argument("--seed", type=int, default=1)
+    bench_cmd.add_argument("--out", help="Keep the generated tenant here (default: a temporary folder, deleted after).")
+    bench_cmd.add_argument("--json", action="store_true", help="Print the measurements as JSON.")
+    bench_cmd.add_argument("--min-rate", type=int, default=0, help="Fail below this many events per second.")
+    bench_cmd.add_argument("--max-memory-mb", type=int, default=0, help="Fail above this peak memory.")
+    bench_cmd.set_defaults(func=_cmd_bench)
 
     demo_cmd = commands.add_parser("demo", help="Generate a synthetic incident and write its report.")
     demo_cmd.add_argument("--scenario", choices=[s for s in SCENARIOS if s != "clean"], default="aitm")
