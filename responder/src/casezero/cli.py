@@ -248,6 +248,19 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _cmd_guide(args: argparse.Namespace) -> int:
+    from casezero.guide import Guide
+
+    try:
+        return Guide(yes=args.yes).run(args.evidence, args.out)
+    except (NotADirectoryError, InputLimitError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped.")
+        return 130
+
+
 def _cmd_diff(args: argparse.Namespace) -> int:
     """Compare two case.json files from the same tenant."""
     from casezero.diff import compare, markdown
@@ -407,6 +420,12 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Fail below this share of true attacker IPs found (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
+
+    guide_cmd = commands.add_parser("guide", help="Step-by-step walkthrough for non-specialists: check, triage, next steps.")
+    guide_cmd.add_argument("evidence", nargs="?", help="Folder or .zip of exports, or 'demo'. Asked for when omitted.")
+    guide_cmd.add_argument("--out", default="case-zero-report", help="Output folder for the report.")
+    guide_cmd.add_argument("--yes", action="store_true", help="Don't ask: carry on past gaps and don't open a browser.")
+    guide_cmd.set_defaults(func=_cmd_guide)
 
     diff_cmd = commands.add_parser("diff", help="What changed between two triages of the same tenant.")
     diff_cmd.add_argument("old", help="The earlier case.json.")

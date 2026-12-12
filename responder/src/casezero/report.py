@@ -110,6 +110,7 @@ def render(case: dict[str, Any]) -> str:
     parts.append(_limitations(case))
     parts.append(_suppressed(case))
     parts.append(_indicators(case, affected))
+    parts.append(_hunting(case))
     parts.append(_appendix(case))
     parts.append(_integrity(case))
     parts.append('</main>')
@@ -233,7 +234,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"),
+    links += [("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -533,6 +534,29 @@ def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
     ])
 
 
+def _hunting(case: dict[str, Any]) -> str:
+    from casezero.hunt import queries
+
+    found = queries(case)
+    if not found:
+        return ""
+    items = []
+    for q in found:
+        items.append(
+            f'<details class="hunt"><summary><span class="phase">{e(q["platform"])}</span> {e(q["title"])}</summary>'
+            f'<p class="muted">{e(q["why"])}</p>'
+            f'<div class="cmd"><code>{e(q["query"].rstrip())}</code><button class="copy" type="button">Copy</button></div></details>'
+        )
+    return "\n".join([
+        '<section id="hunt"><h2>Hunt past the export</h2>',
+        '<p class="muted">Ready-to-run queries built from this case\'s indicators, for Defender XDR advanced hunting, '
+        'Sentinel and the Purview audit log. They reach before and after this export and into other tenants. '
+        'The same queries are in hunting.md.</p>',
+        *items,
+        '</section>',
+    ])
+
+
 def _appendix(case: dict[str, Any]) -> str:
     rows = []
     for event_id, event in case["evidence"].items():
@@ -648,13 +672,14 @@ button.copy {{ border:1px solid var(--line); background:var(--card); color:var(-
 code {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }}
 pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
 .limits li {{ margin-bottom:6px; }}
+details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
 table.evidence tr:target td {{ background:var(--hit); }}
 @media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
 @media print {{ :root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }}
   nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
   body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
   .exec {{ break-after:page; }} .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
-  details {{ display:none; }} a.ev {{ background:none; }} }}
+  details {{ display:none; }} #hunt {{ display:none; }} a.ev {{ background:none; }} }}
 </style></head><body>"""
 
 

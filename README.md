@@ -61,6 +61,14 @@ Verdict: Compromised (confirmed)
 
 The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
+### Not a forensics specialist? Use the guide
+
+```powershell
+.\case-zero.exe guide        # asks for the export folder or ZIP, or type 'demo'
+```
+
+`case-zero guide` walks through the first hour in five plain steps: find the evidence, check what it covers (each log explained in one line, with what a gap means), work out what happened, open the report, and the next three things to do for the worst account, with the exact commands. Each step prints the command it runs, so the guided run teaches the expert path. `--yes` runs it without questions.
+
 ## Use it on a real tenant
 
 **Fastest: collect straight from Microsoft Graph.** Read-only, signs in with a device code (MFA works), no app registration needed:
@@ -170,6 +178,10 @@ case-zero diff .\report-9am\case.json .\report-2pm\case.json      # Markdown for
 ```
 
 `diff` exits 1 when things got worse, so it can gate an alert.
+
+## Hunt past the export
+
+Every report ends with ready-to-run queries built from the case's indicators: KQL for Defender XDR advanced hunting (`EntraIdSignInEvents`, `CloudAppEvents`, `EmailEvents`) and Sentinel (`SigninLogs`, `OfficeActivity`, `AuditLogs`), plus `Search-UnifiedAuditLog` and `Get-InboxRule` PowerShell for Purview. They look for the attacker's addresses, kit user agent, rule names, drop boxes and OAuth apps before and after the export window, and in the other tenants you manage. The same queries are written to `hunting.md`. Values are validated and quoted for each language, so a hostile rule name can't turn into query code.
 
 ## Many tenants at once
 
