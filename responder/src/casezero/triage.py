@@ -21,6 +21,7 @@ from casezero.allowlist import Allowlist, load as load_allowlist
 from casezero.detections import DETECTIONS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
+from casezero import exposure
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import Event, Source
@@ -313,6 +314,7 @@ def _account(
         "mfa_bypass": _mfa_bypass(findings),
         "persistence": _persistence(findings),
         "touched": _touched(activity, findings),
+        "read": exposure.analyze(activity),
         "still_active": _still_active(activity, user_events, events, log_end, verdict),
     }
     storyline = [

@@ -90,6 +90,9 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
     for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target"):
         if key in audit:
             details[key[0].lower() + key[1:]] = bounded(audit[key])
+    if operation == "MailItemsAccessed":
+        details.pop("folders", None)  # replaced by the compact, uncapped fields below
+        details.update(_mail_access(audit))
     details = {key: value for key, value in details.items() if value not in (None, "", {}, [])}
 
     return Event(
@@ -110,3 +113,39 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         ),
         details=details,
     )
+
+
+MAX_MAIL_ITEMS = 5000
+
+
+def _mail_access(audit: dict[str, Any]) -> dict[str, Any]:
+    """The messages and folders one MailItemsAccessed record covers, kept compact and complete.
+
+    ``Folders`` can exceed the generic detail cap on a busy mailbox, so the
+    message IDs are pulled out here rather than kept as raw structure.
+    """
+    items: list[dict[str, Any]] = []
+    folders: list[str] = []
+    total = 0
+    for folder in audit.get("Folders") or []:
+        if not isinstance(folder, dict):
+            continue
+        path = clean_str(folder.get("Path"), 512) or "?"
+        folders.append(path)
+        for item in folder.get("FolderItems") or []:
+            if not isinstance(item, dict):
+                continue
+            total += 1
+            if len(items) < MAX_MAIL_ITEMS:
+                items.append({"folder": path, "id": clean_str(item.get("InternetMessageId"), 998),
+                              "size": item.get("SizeInBytes") if isinstance(item.get("SizeInBytes"), int) else None})
+    props = name_value_pairs(audit.get("OperationProperties"))
+    access = clean_str(props.get("MailAccessType"), 16)
+    return {
+        "mail_access": access.lower() if access else None,
+        "mail_folders": folders[:500],
+        "mail_items": items,
+        "mail_items_total": total,
+        "throttled": str(props.get("IsThrottled", "")).lower() == "true" or None,
+        "operation_count": audit.get("OperationCount") if isinstance(audit.get("OperationCount"), int) else None,
+    }

@@ -158,6 +158,9 @@ def write_all(case: dict[str, Any], out) -> list[str]:
         "indicators.csv": indicators_csv(case),
         "indicators.stix.json": json.dumps(stix_bundle(case), indent=2) + "\n",
     }
+    from casezero.exposure import exposure_csv
+
+    files["exposure.csv"] = exposure_csv(case)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8", newline="")
     return list(files)

@@ -42,6 +42,7 @@ QUESTIONS = (
     ("mfa_bypass", "How did they get past MFA?"),
     ("persistence", "What did they set up to keep access?"),
     ("touched", "What did they touch?"),
+    ("read", "What did they read?"),
     ("still_active", "Are they still in?"),
 )
 
@@ -136,6 +137,11 @@ def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
     if exposed:
         facts.append(("Other accounts touched by the same attacker", ", ".join(exposed)))
     facts.append(("What the attacker did", f"{reads} mailbox read(s), {sent} email(s) sent, {files} file operation(s)"))
+    exposed = sum(len(a["answers"].get("read", {}).get("messages", [])) for a in affected)
+    synced = sum(len(a["answers"].get("read", {}).get("folders_synced", [])) for a in affected)
+    if exposed or synced:
+        facts.append(("Mail exposed", f"{exposed} message(s) opened" + (f", {synced} folder(s) downloaded whole" if synced else "")
+                      + ". Listed in exposure.csv for the breach-notification review."))
     facts.append(("Footholds left behind", f"{persistence} (inbox rules, forwarding, app consents, MFA methods and similar)"))
     facts.append(("Attacker may still have access", ", ".join(still) if still else "No sign of it after the last cleanup step in the logs"))
 
@@ -227,9 +233,30 @@ def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
         f'{e(account["verdict_text"])}</span></h2>',
         '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
         '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
+        "" if is_host else _reading_list(account),
         "" if is_host else _baseline_split(case, account),
         '<h3>Do this now</h3>', '<ol class="fixes">', *fixes, '</ol>',
         '</section>',
+    ])
+
+
+def _reading_list(account: dict[str, Any], limit: int = 25) -> str:
+    read = account["answers"].get("read")
+    if not read or not (read["messages"] or read["folders_synced"]):
+        return ""
+    rows = [f'<tr><td>{_time(f["first"])}</td><td>{e(f["folder"])}</td><td><strong>Whole folder downloaded</strong></td>'
+            f'<td>{e(f["ip"] or "")}</td></tr>' for f in read["folders_synced"]]
+    rows += [f'<tr><td>{_time(m["first"])}</td><td>{e(m["folder"] or "")}</td><td><code>{e(m["id"])}</code></td>'
+             f'<td>{e(m["ip"] or "")}</td></tr>' for m in read["messages"][:limit]]
+    total = len(read["messages"]) + len(read["folders_synced"])
+    more = (f'<p class="muted">Showing {limit} of {len(read["messages"])} messages. The full list is in exposure.csv.</p>'
+            if len(read["messages"]) > limit else '<p class="muted">Also in exposure.csv.</p>')
+    warn = ('<p><strong>Auditing was throttled during the attack, so this list is incomplete.</strong></p>'
+            if read["throttled"] else "")
+    return "\n".join([
+        f'<h3>What they read ({total})</h3>', warn,
+        '<table class="grid"><thead><tr><th>First read</th><th>Folder</th><th>Message</th><th>IP</th></tr></thead>',
+        f'<tbody>{"".join(rows)}</tbody></table>', more,
     ])
 
 
