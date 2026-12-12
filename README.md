@@ -59,6 +59,8 @@ Verdict: Compromised (confirmed)
     still active: Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 66h before the end of these logs, and no password reset, session revocation or rule removal appears after it.
 ```
 
+The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
+
 ## Use it on a real tenant
 
 **Fastest: collect straight from Microsoft Graph.** Read-only, signs in with a device code (MFA works), no app registration needed:
