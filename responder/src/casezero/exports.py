@@ -161,6 +161,20 @@ def write_all(case: dict[str, Any], out) -> list[str]:
     from casezero.exposure import exposure_csv
 
     files["exposure.csv"] = exposure_csv(case)
+    files["notify.csv"] = notify_csv(case)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8", newline="")
     return list(files)
+
+
+NOTIFY_FIELDS = ["address", "who", "messages", "first", "subjects", "senders", "delivery"]
+
+
+def notify_csv(case: dict[str, Any]) -> str:
+    rows = []
+    for person in (case.get("notify") or {}).get("people", []):
+        who = ("compromised, " if person["compromised"] else "") + ("internal" if person["internal"] else "external")
+        rows.append({"address": person["address"], "who": who, "messages": person["messages"], "first": person["first"],
+                     "subjects": "; ".join(person["subjects"]), "senders": "; ".join(person["senders"]),
+                     "delivery": "; ".join(person["statuses"])})
+    return _csv(rows, NOTIFY_FIELDS)

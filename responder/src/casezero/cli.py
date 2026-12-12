@@ -226,6 +226,8 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         failures.append(f"detection rate {summary['detection_rate']:.3f} < {args.min_detection}")
     if (summary["precision"] or 0) < args.min_precision:
         failures.append(f"precision {summary['precision']:.3f} < {args.min_precision}")
+    if (summary["indicator_recall"] or 0) < args.min_indicator_recall:
+        failures.append(f"attacker IP recall {summary['indicator_recall']:.3f} < {args.min_indicator_recall}")
     if args.max_false_accounts is not None and summary["false_accounts"] > args.max_false_accounts:
         failures.append(f"{summary['false_accounts']} innocent accounts flagged > {args.max_false_accounts}")
     for failure in failures:
@@ -236,7 +238,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
-    generate(args.scenario, args.seed, out)
+    generate(args.scenario, args.seed, out, message_trace=True)
     print(f"Generated a synthetic '{args.scenario}' incident in {out / 'evidence'}")
     args.evidence = str(out / "evidence")
     args.ip_context = str(out / "ground_truth.json")
@@ -248,7 +250,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 def _cmd_generate(args: argparse.Namespace) -> int:
     truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint,
-                     randomize=args.randomize)
+                     randomize=args.randomize, message_trace=args.message_trace)
     counts = truth["counts"]
     print(
         f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
@@ -315,6 +317,8 @@ def build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument("--out", help="Write the scoreboard as Markdown, plus a .json beside it.")
     eval_cmd.add_argument("--min-detection", type=float, default=0.0, help="Fail below this victim detection rate (0-1).")
     eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")
+    eval_cmd.add_argument("--min-indicator-recall", type=float, default=0.0,
+                          help="Fail below this share of true attacker IPs found (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
 
@@ -330,6 +334,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_cmd.add_argument("--out", required=True, help="Output folder (evidence/ and ground_truth.json).")
     gen_cmd.add_argument("--ual-format", choices=("json", "csv"), default="json")
     gen_cmd.add_argument("--endpoint", choices=("benign", "ransomware"), help="Also write a Hayabusa timeline.")
+    gen_cmd.add_argument("--message-trace", action="store_true", help="Also write a message trace export.")
     gen_cmd.add_argument("--randomize", action="store_true", help="Redraw the attacker's infrastructure, tooling, timing and naming.")
     gen_cmd.set_defaults(func=_cmd_generate)
     return parser

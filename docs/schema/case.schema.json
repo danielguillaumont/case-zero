@@ -14,6 +14,7 @@
     "findings",
     "suppressed",
     "blast_radius",
+    "notify",
     "allowlist",
     "coverage",
     "cannot_determine",
@@ -241,6 +242,7 @@
                 "enum": [
                   "compromised",
                   "exposed",
+                  "phished",
                   "targeted"
                 ]
               },
@@ -491,6 +493,147 @@
               },
               "detail": {
                 "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "notify": {
+      "type": "object",
+      "description": "Recipients of the attacker's mail, joined from a message trace.",
+      "required": [
+        "trace_present",
+        "messages",
+        "people"
+      ],
+      "properties": {
+        "trace_present": {
+          "type": "boolean"
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "sender",
+              "time",
+              "subject",
+              "matched_by",
+              "trace_evidence",
+              "recipients"
+            ],
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "sender": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "subject": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "matched_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "trace_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "address",
+                    "status",
+                    "internal"
+                  ],
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "internal": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "address",
+              "internal",
+              "messages",
+              "first",
+              "subjects",
+              "senders",
+              "statuses",
+              "evidence",
+              "compromised"
+            ],
+            "properties": {
+              "address": {
+                "type": "string"
+              },
+              "internal": {
+                "type": "boolean"
+              },
+              "messages": {
+                "type": "integer"
+              },
+              "first": {
+                "type": "string"
+              },
+              "subjects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "senders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "statuses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "compromised": {
+                "type": "boolean"
               }
             }
           }

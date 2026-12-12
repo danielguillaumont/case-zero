@@ -45,7 +45,12 @@ def grade(truth: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
         hit = bool(_record_ids(case, finding["evidence"]) & malicious)
         findings.append({"detection": finding["detection"], "true_positive": hit})
     cited = _record_ids(case, [i for f in case["findings"] if f["severity"] in SERIOUS for i in f["evidence"]])
+    attack = truth["attack"] or {}
+    true_ips = set(attack.get("attacker_ips", [])) | {ip for v in attack.get("additional_victims", []) for ip in v["attacker_ips"]}
+    found_ips = set(case.get("blast_radius", {}).get("indicators", {}).get("ips", []))
     return {
+        "attacker_ips": len(true_ips),
+        "attacker_ips_found": len(true_ips & found_ips),
         "victims": {v: verdicts.get(v, "no_evidence") for v in sorted(victims)},
         "false_accounts": sorted(u for u, v in verdicts.items() if u not in victims and v in CAUGHT),
         "record_recall": len(cited & malicious) / len(malicious) if malicious else None,
@@ -60,7 +65,8 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
     misses: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(dir=workdir) as scratch:
         for scenario in scenarios:
-            row = {"cases": 0, "caught": 0, "confirmed": 0, "victims": 0, "false_accounts": 0, "recall_sum": 0.0}
+            row = {"cases": 0, "caught": 0, "confirmed": 0, "victims": 0, "false_accounts": 0, "recall_sum": 0.0,
+                   "ips": 0, "ips_found": 0}
             for seed in seeds:
                 out = Path(scratch) / f"{scenario}-{seed}"
                 truth = generate(scenario, seed, out, randomize=randomize)
@@ -72,6 +78,8 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                 row["confirmed"] += sum(v == "confirmed" for v in result["victims"].values())
                 row["false_accounts"] += len(result["false_accounts"])
                 row["recall_sum"] += result["record_recall"] or 0.0
+                row["ips"] += result["attacker_ips"]
+                row["ips_found"] += result["attacker_ips_found"]
                 for user, verdict in result["victims"].items():
                     if verdict not in CAUGHT:
                         misses.append({"scenario": scenario, "seed": seed, "user": user, "verdict": verdict,
@@ -91,6 +99,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                 "confirmed_rate": row["confirmed"] / row["victims"] if row["victims"] else None,
                 "false_accounts": row["false_accounts"],
                 "record_recall": row["recall_sum"] / attack_cases if attack_cases else None,
+                "indicator_recall": row["ips_found"] / row["ips"] if row["ips"] else None,
             }
             shutil_rmtree(scratch)
     table = {}
@@ -107,6 +116,8 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
         "summary": {
             "detection_rate": sum(s["detection_rate"] for s in attack) / victims if victims else None,
             "false_accounts": sum(s["false_accounts"] for s in by_scenario.values()),
+            "indicator_recall": (sum(s["indicator_recall"] for s in attack if s["indicator_recall"] is not None)
+                                 / max(1, sum(s["indicator_recall"] is not None for s in attack))),
             "precision": (sum(d["true_positive"] for d in table.values()) / sum(d["fired"] for d in table.values())
                           if table else None),
         },
@@ -133,18 +144,20 @@ def markdown(result: dict[str, Any]) -> str:
         + ("attacker infrastructure, tooling, timing and naming redrawn per seed." if result["randomized"]
            else "fixed attacker values."),
         "",
-        "| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited "
+        "| Attacker IPs found |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for name, s in result["scenarios"].items():
         lines.append(f"| `{name}` | {s['cases']} | {_pct(s['detection_rate'])} | {_pct(s['confirmed_rate'])} | "
-                     f"{s['false_accounts']} | {_pct(s['record_recall'])} |")
+                     f"{s['false_accounts']} | {_pct(s['record_recall'])} | {_pct(s['indicator_recall'])} |")
     lines += ["", "| Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |",
               "|---|---:|---:|---:|---:|"]
     for name, d in result["detections"].items():
         lines.append(f"| `{name}` | {d['fired']} | {d['true_positive']} | {_pct(d['precision'])} | {d['cases']} |")
     s = result["summary"]
     lines += ["", f"Overall: victims caught {_pct(s['detection_rate'])}, finding precision {_pct(s['precision'])}, "
+                  f"attacker IPs found {_pct(s['indicator_recall'])}, "
                   f"{s['false_accounts']} innocent account(s) flagged."]
     if result["misses"]:
         lines += ["", "Missed victims:"]
