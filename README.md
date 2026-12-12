@@ -130,7 +130,7 @@ flowchart LR
     A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
     B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
     C --> D["Per-user baseline<br/>what is normal"]
-    D --> E["Detection pack<br/>14 deterministic checks"]
+    D --> E["Detection pack<br/>19 deterministic checks"]
     E --> F["Verdict engine<br/>first-hour answers"]
     F --> G["report.html + case.json"]
 ```
@@ -139,9 +139,10 @@ flowchart LR
 
 | Phase | Checks |
 |---|---|
-| Initial access | sign-in from unfamiliar hosting or VPN infrastructure · scripted HTTP client sign-in (AiTM kits) · MFA push fatigue · new country · legacy authentication |
-| Persistence | inbox rule that hides or diverts mail · external forwarding · mailbox permission grant · new MFA method from an unfamiliar IP · OAuth consent with mail or file scopes |
-| Collection | bulk mailbox access from an unfamiliar source · bulk file download |
+| Initial access | sign-in from unfamiliar hosting or VPN infrastructure · scripted HTTP client sign-in (AiTM kits) · **device code phishing** · **password spray that ends in a success** · MFA push fatigue · new country · legacy authentication |
+| Persistence | inbox rule that hides or diverts mail · external forwarding · mailbox permission grant · new MFA method from an unfamiliar IP · OAuth consent with mail or file scopes · **secret, certificate or owner added to an app** |
+| Privilege escalation | **admin role, Conditional Access, authentication-method policy or domain federation change** |
+| Collection and exfiltration | bulk mailbox access from an unfamiliar source · bulk file download · **anonymous or external sharing links** |
 | Impact | email sent from an unfamiliar source, flagging payment-change subjects |
 | Endpoint | Hayabusa alerts per Windows host, placed on the ATT&CK phase they reached |
 
@@ -155,7 +156,7 @@ flowchart LR
 
 ## How it's tested
 
-There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of three attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, or an illicit OAuth consent grant. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords and a genuine MFA registration.
+There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of six attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, an illicit OAuth consent grant, device code phishing with files shared out, a password spray that ends in invoice fraud, or a secret planted on an app. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords, a genuine MFA registration, an admin's Azure CLI device code sign-in, a certificate rollover, a role change and a file shared with a partner.
 
 The grading suite runs 20 seeds of every scenario and requires that:
 
@@ -164,7 +165,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-301 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+495 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 

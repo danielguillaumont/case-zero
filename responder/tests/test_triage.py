@@ -16,7 +16,7 @@ from casezero.synth import generate
 from casezero.triage import TriageInput, analyze, run
 
 SEEDS = range(1, 21)
-ATTACKS = ("aitm", "mfa_fatigue", "oauth_consent")
+ATTACKS = ("aitm", "mfa_fatigue", "oauth_consent", "device_code", "spray", "app_persistence")
 
 
 def _triage(tmp_path: Path, scenario: str, seed: int, with_context: bool = True):
@@ -89,6 +89,28 @@ def test_answers_name_the_technique(tmp_path):
     assert "Assume yes" in aitm["accounts"][0]["answers"]["still_active"]["answer"]
     steps = " ".join(s["step"] for s in fatigue["accounts"][0]["remediation"])
     assert "external forwarding" in steps and "MFA method" in steps
+
+
+def test_v4_answers_name_the_technique(tmp_path):
+    _, device = _triage(tmp_path, "device_code", 2)
+    _, spray = _triage(tmp_path, "spray", 2)
+    _, app = _triage(tmp_path, "app_persistence", 2)
+    assert "Device code phishing" in device["accounts"][0]["answers"]["mfa_bypass"]["answer"]
+    assert "Password spray" in spray["accounts"][0]["answers"]["mfa_bypass"]["answer"]
+    assert "Clinic Scheduling Connector" in app["accounts"][0]["answers"]["persistence"]["answer"]
+    detections = {f["detection"] for f in device["findings"] + spray["findings"] + app["findings"] if f["severity"] == "high"}
+    assert {"signin.device_code_phish", "files.anonymous_sharing", "signin.spray_success",
+            "identity.app_credential_added"} <= detections
+    steps = " ".join(s["step"] for s in device["accounts"][0]["remediation"])
+    assert "device code flow" in steps and "sharing links" in steps
+
+
+def test_v4_lookalikes_stay_low(tmp_path):
+    """The admin's Azure CLI device code sign-in, cert rollover and role change come from the office."""
+    _, case = _triage(tmp_path, "spray", 4)
+    admin = [f for f in case["findings"] if f["user"].startswith("avery.chen") and f["detection"].startswith("identity.")]
+    assert admin and all(f["severity"] == "low" for f in admin)
+    assert not any(f["detection"] == "signin.device_code_phish" for f in case["findings"])
 
 
 @pytest.mark.parametrize("scenario", ATTACKS)

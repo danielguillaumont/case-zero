@@ -7,6 +7,9 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 ### Added
 
 - `--allow allow.toml` tuning for known networks, planned travel and sanctioned automation. Suppressed findings stay visible in their own report section, with the rule and reason that matched.
+- Five detections for current tradecraft: device code phishing, password spray followed by a success, credentials or owners added to an app, admin role and Conditional Access or tenant security changes, and anonymous or external sharing links. The pack now has 19 checks.
+- Three synthetic scenarios to match (`device_code`, `spray`, `app_persistence`), with benign look-alikes for each. They're graded on 20 seeds like the original three. The published `bec-synth-v1` dataset is unchanged.
+- Sign-in parsing keeps `authenticationProtocol` and `originalTransferMethod`.
 - `case.json` carries `schema_version` and is described by a JSON Schema in `docs/schema/`.
 
 ### Fixed

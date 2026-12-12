@@ -64,6 +64,8 @@ def _parse_graph(record: dict[str, Any], provenance: Provenance) -> Event | str:
         "device_compliant": device.get("isCompliant"),
         "correlation_id": clean_str(record.get("correlationId"), 64),
         "session_id": clean_str(first(record, "sessionId", "uniqueTokenIdentifier"), 128),
+        "auth_protocol": clean_str(record.get("authenticationProtocol"), 64),
+        "transfer_method": clean_str(record.get("originalTransferMethod"), 64),
     }
     return Event(
         timestamp=timestamp,
@@ -123,6 +125,8 @@ def _parse_portal_csv(record: dict[str, Any], provenance: Provenance) -> Event |
         "device_id": clean_str(record.get("Device ID"), 64),
         "correlation_id": clean_str(record.get("Correlation ID"), 64),
         "session_id": clean_str(record.get("Session ID"), 128),
+        "auth_protocol": clean_str(first(record, "Authentication Protocol", "Authentication protocol"), 64),
+        "transfer_method": clean_str(first(record, "Original transfer method", "Original Transfer Method"), 64),
     }
     return Event(
         timestamp=timestamp,

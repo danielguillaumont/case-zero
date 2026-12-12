@@ -16,17 +16,17 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
-from casezero.synth.tenant import SCENARIOS, generate
+from casezero.synth.tenant import V1_SCENARIOS, generate
 
 DATASET_NAME = "case-zero-bec-synth"
 DATASET_VERSION = "1.0"
 UNHASHED = {"manifest.json", "README.md"}  # documentation sits beside the data, outside the manifest
 
 
-def build(out: Path, seeds: list[int], endpoint: bool = True) -> dict[str, Any]:
+def build(out: Path, seeds: list[int], endpoint: bool = True, scenarios: tuple[str, ...] = V1_SCENARIOS) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
-    for scenario in SCENARIOS:
+    for scenario in scenarios:
         for seed in seeds:
             # Every other clean case carries a benign endpoint timeline; attack
             # cases alternate between a ransomware precursor host and none, so
@@ -67,7 +67,7 @@ def build(out: Path, seeds: list[int], endpoint: bool = True) -> dict[str, Any]:
         "generator": f"case-zero {__version__} (casezero.synth)",
         "license": "CC0-1.0",
         "seeds": seeds,
-        "scenarios": list(SCENARIOS),
+        "scenarios": list(scenarios),
         "cases": len(rows),
         "files": files,
     }
