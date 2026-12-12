@@ -59,7 +59,18 @@ IP_CONTEXT: dict[str, dict[str, Any]] = {
     "192.0.2.77": {"asn": 64512, "org": "Example Serverless Platform", "country": "US", "hosting": True},
 }
 
-SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
+# Infrastructure added with the v4 scenarios. Kept apart from IP_CONTEXT so the
+# v1 scenarios, and the published dataset built from them, stay byte for byte.
+V2_IP_CONTEXT: dict[str, dict[str, Any]] = {
+    "192.0.2.91": {"asn": 64513, "org": "Example Residential Proxy", "country": "US", "hosting": True},
+    "192.0.2.120": {"asn": 64514, "org": "Example Anonymous VPN", "country": "DE", "hosting": True},
+    "192.0.2.150": {"asn": 64515, "org": "Example GPU Cloud", "country": "SG", "hosting": True},
+}
+ALL_IP_CONTEXT = {**IP_CONTEXT, **V2_IP_CONTEXT}
+
+V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
+V2_SCENARIOS = ("device_code", "spray", "app_persistence")
+SCENARIOS = V1_SCENARIOS + V2_SCENARIOS
 
 
 def _iso(moment: datetime) -> str:
@@ -96,10 +107,11 @@ class Tenant:
         auth_requirement: str = "singleFactorAuthentication",
         device_id: str | None = None,
         session_id: str | None = None,
+        auth_protocol: str | None = None,
         label: str | None = None,
     ) -> str:
         record_id = self.new_id()
-        context = IP_CONTEXT[ip]
+        context = ALL_IP_CONTEXT[ip]
         reasons = {
             0: None,
             50126: "Error validating credentials due to invalid username or password.",
@@ -136,6 +148,10 @@ class Tenant:
                 "uniqueTokenIdentifier": session_id or self.new_id(),
             }
         )
+        if auth_protocol:  # only v4 scenarios set it, so v1 records keep their exact bytes
+            self.signins[-1]["authenticationProtocol"] = auth_protocol
+            if auth_protocol == "deviceCode":
+                self.signins[-1]["originalTransferMethod"] = "deviceCodeFlow"
         self._label("entra_signin", record_id, label)
         return record_id
 
@@ -220,6 +236,8 @@ class Tenant:
             "Office 365 Exchange Online": "00000002-0000-0ff1-ce00-000000000000",
             "OfficeHome": "4765445b-32c6-49b0-83e6-1d93765276ca",
             "Microsoft Office": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+            "Microsoft Authentication Broker": "29d9ed98-a469-4536-ade2-f981bc1d605e",
+            "Microsoft Azure CLI": "04b07795-8ddb-461a-bbee-02f9e1bf7b46",
             "Outlook Mobile": "27922004-5251-4030-b22d-91ecd9a37ea4",
         }.get(app, "00000000-0000-0000-0000-000000000000")
 
@@ -479,7 +497,167 @@ def _oauth_consent(tenant: Tenant, victim: str) -> dict[str, Any]:
     }
 
 
-ATTACKS = {"aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent}
+# ----------------------------------------------------------- v4 scenarios
+
+
+def _v2_lookalikes(tenant: Tenant, victim: str) -> None:
+    """Benign events that share a cmdlet or log shape with the v4 attacks."""
+    rng = tenant.rng
+    admin = f"{USERS[0][0]}@{DOMAIN}"
+    partner_sharer = next(f"{h}@{DOMAIN}" for h, _ in USERS[1:] if f"{h}@{DOMAIN}" != victim)
+    # The IT admin signs in to Azure CLI with a device code, from the office.
+    tenant.signin(
+        START + timedelta(days=3, hours=15, minutes=rng.randint(0, 50)), admin, OFFICE_IP, WINDOWS_CHROME,
+        app="Microsoft Azure CLI", auth_requirement="multiFactorAuthentication", mfa_method="Mobile app notification",
+        auth_protocol="deviceCode", label="benign_control",
+    )
+    # Scheduled certificate rollover on the scheduling integration.
+    tenant.audit_record(
+        START + timedelta(days=5, hours=16), "Update application – Certificates and secrets management",
+        "ApplicationManagement", actor=admin, ip=OFFICE_IP,
+        targets=[{"id": tenant.new_id(), "type": "Application", "displayName": "Clinic Scheduling Connector"}],
+        label="benign_control",
+    )
+    # A role change the admin made from the office.
+    tenant.audit_record(
+        START + timedelta(days=6, hours=14), "Add member to role", "RoleManagement", actor=admin, ip=OFFICE_IP,
+        targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": f"{USERS[2][0]}@{DOMAIN}"},
+                 {"id": tenant.new_id(), "type": "Role", "displayName": "Helpdesk Administrator"}],
+        label="benign_control",
+    )
+    # One file shared with the lab partner from the office.
+    tenant.ual_record(
+        START + timedelta(days=4, hours=17), partner_sharer, "SharingInvitationCreated", workload="SharePoint",
+        record_type=14, ip=OFFICE_IP, UserAgent=WINDOWS_CHROME, TargetUserOrGroupName="orders@lab-partner.example",
+        SiteUrl="https://northwind.sharepoint.example/sites/clinic/", SourceFileName="lab-orders.xlsx",
+        label="benign_control",
+    )
+    # Two people mistype their password in the same morning at the office.
+    for handle, _ in USERS[1:3]:
+        tenant.signin(
+            START + timedelta(days=2, hours=13, minutes=rng.randint(0, 20)), f"{handle}@{DOMAIN}", OFFICE_IP,
+            WINDOWS_CHROME, app="Microsoft Office", error=50126, label="benign_control",
+        )
+
+
+def _device_code(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Device code phishing: the victim enters the attacker's code, mail is read and files are shared out."""
+    _v2_lookalikes(tenant, victim)
+    ip = "192.0.2.91"
+    t0 = START + timedelta(days=8, hours=18, minutes=22)  # 13:22 Toronto, a "Teams meeting invite" lure
+    session = tenant.new_id()
+    first = tenant.signin(
+        t0, victim, ip, WINDOWS_CHROME, app="Microsoft Authentication Broker",
+        auth_requirement="multiFactorAuthentication", mfa_method="Mobile app notification",
+        session_id=session, auth_protocol="deviceCode", label="malicious",
+    )
+    for minutes in (3, 47):
+        tenant.signin(
+            t0 + timedelta(minutes=minutes), victim, ip, WINDOWS_CHROME, interactive=False,
+            auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied",
+            session_id=session, label="malicious",
+        )
+    reads = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=6, seconds=25 * n), victim, "MailItemsAccessed", record_type=50, ip=ip,
+            ClientInfoString="Client=REST;Client=RESTSystem;", MailboxOwnerUPN=victim, LogonType=0,
+            OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+            Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+            label="malicious",
+        )
+        for n in range(22)
+    ]
+    shares = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=30 + 2 * n), victim, "AnonymousLinkCreated", workload="OneDrive", record_type=14, ip=ip,
+            UserAgent=WINDOWS_CHROME, SiteUrl=f"https://northwind-my.sharepoint.example/personal/{victim.split('@')[0]}/",
+            SourceFileName=name, label="malicious",
+        )
+        for n, name in enumerate(["W-9 vendors.pdf", "Payroll Nov.xlsx", "Bank details.docx", "Patient billing.xlsx", "Contracts.zip"])
+    ]
+    return {
+        "technique": "Device code phishing",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "the user completed MFA for the attacker's device code",
+        "persistence": [],
+        "actions": [{"type": "mail_collection", "record_ids": reads}, {"type": "anonymous_sharing", "record_ids": shares}],
+        "start": _iso(t0),
+    }
+
+
+def _spray(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Password spray across the tenant; one account without MFA falls and sends invoice fraud."""
+    _v2_lookalikes(tenant, victim)
+    ip = "192.0.2.120"
+    t0 = START + timedelta(days=9, hours=8, minutes=5)  # 03:05 Toronto
+    others = [f"{h}@{DOMAIN}" for h, _ in USERS if f"{h}@{DOMAIN}" != victim]
+    for n, upn in enumerate(others):
+        tenant.signin(t0 + timedelta(minutes=4 * n), upn, ip, WINDOWS_CHROME, app="OfficeHome", error=50126, label="malicious")
+    tenant.signin(t0 + timedelta(minutes=4 * len(others)), victim, ip, WINDOWS_CHROME, app="OfficeHome", error=50126,
+                  label="malicious")
+    first = tenant.signin(
+        t0 + timedelta(hours=2, minutes=11), victim, ip, WINDOWS_CHROME, app="OfficeHome", label="malicious",
+    )
+    sends = [
+        tenant.ual_record(
+            t0 + timedelta(hours=2, minutes=25 + 4 * n), victim, "Send", ip=ip, ClientInfoString="Client=OWA",
+            MailboxOwnerUPN=victim, LogonType=0, Item={"Subject": "Overdue invoice: new remittance account"},
+            label="malicious",
+        )
+        for n in range(4)
+    ]
+    return {
+        "technique": "Password spray",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "single-factor sign-in: the account had no MFA requirement",
+        "persistence": [],
+        "actions": [{"type": "fraud_email", "record_ids": sends}],
+        "start": _iso(t0),
+    }
+
+
+def _app_persistence(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Stolen session, then a secret added to an app the victim owns, and a role grant."""
+    _v2_lookalikes(tenant, victim)
+    ip = "192.0.2.150"
+    ua = "python-requests/2.32.3"
+    t0 = START + timedelta(days=10, hours=4, minutes=48)  # 23:48 Toronto
+    session = tenant.new_id()
+    first = tenant.signin(
+        t0, victim, ip, ua, app="OfficeHome", auth_requirement="multiFactorAuthentication",
+        mfa_method="Previously satisfied", session_id=session, label="malicious",
+    )
+    secret = tenant.audit_record(
+        t0 + timedelta(minutes=12), "Add service principal credentials", "ApplicationManagement", actor=victim, ip=ip,
+        targets=[{"id": tenant.new_id(), "type": "ServicePrincipal", "displayName": "Clinic Scheduling Connector"}],
+        additional={"User-Agent": ua}, label="malicious",
+    )
+    owner = tenant.audit_record(
+        t0 + timedelta(minutes=15), "Add owner to application", "ApplicationManagement", actor=victim, ip=ip,
+        targets=[{"id": tenant.new_id(), "type": "Application", "displayName": "Clinic Scheduling Connector"},
+                 {"id": tenant.new_id(), "type": "User", "userPrincipalName": victim}],
+        additional={"User-Agent": ua}, label="malicious",
+    )
+    return {
+        "technique": "App credential persistence",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "stolen session token (MFA previously satisfied)",
+        "persistence": [
+            {"type": "app_credential_added", "record_id": secret, "detail": "secret added to Clinic Scheduling Connector"},
+            {"type": "app_owner_added", "record_id": owner, "detail": "attacker-controlled account made app owner"},
+        ],
+        "actions": [],
+        "start": _iso(t0),
+    }
+
+
+ATTACKS = {
+    "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
+    "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence,
+}
 
 
 # ------------------------------------------------------------------ output
@@ -523,7 +701,7 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "malicious_record_ids": tenant.malicious,
         "benign_control_record_ids": tenant.benign_controls,
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
-        "ip_context": IP_CONTEXT,
+        "ip_context": IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT,
     }
     if endpoint:
         from casezero.synth.endpoint import write_timeline

@@ -304,6 +304,15 @@ def _mfa_bypass(findings) -> dict[str, Any]:
         f = ids["signin.mfa_fatigue"]
         return {"answer": f"MFA fatigue: the user approved a push after {f.facts['failed_prompts']} failed prompts.",
                 "evidence": f.evidence}
+    if "signin.device_code_phish" in ids:
+        return {"answer": "Device code phishing: the user entered the attacker's code and completed MFA themselves, "
+                          "so the attacker holds a valid token and refresh token. Block the device code flow with "
+                          "Conditional Access unless you need it.", "evidence": ids["signin.device_code_phish"].evidence[:5]}
+    spray = ids.get("signin.spray_success")
+    if spray:
+        return {"answer": "Password spray: the guessed password was enough because this sign-in required "
+                          + ("only a single factor." if spray.facts.get("single_factor") else "no MFA challenge that the logs show."),
+                "evidence": spray.evidence[-3:]}
     scripted = ids.get("signin.scripted_client")
     if scripted and scripted.facts.get("token_replay"):
         return {"answer": "Adversary-in-the-middle phishing: MFA was satisfied by a stolen session token, "
@@ -400,6 +409,19 @@ def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[s
         app = detections["identity.oauth_consent"].facts.get("app")
         steps.append({"step": f"Remove the consent grant and disable '{app}'", "why": "The app keeps mail access without the user's password.",
                       "command": f"Get-MgServicePrincipal -Filter \"displayName eq '{app}'\" | ForEach-Object {{ Get-MgServicePrincipalOauth2PermissionGrant -ServicePrincipalId $_.Id | Remove-MgOauth2PermissionGrant; Update-MgServicePrincipal -ServicePrincipalId $_.Id -AccountEnabled:$false }}"})
+    if "identity.app_credential_added" in detections:
+        app = detections["identity.app_credential_added"].facts.get("app")
+        steps.append({"step": f"Remove the credentials and owners added to '{app}'", "why": "An app secret keeps working after every password reset.",
+                      "command": f"Get-MgServicePrincipal -Filter \"displayName eq '{app}'\" | ForEach-Object {{ $_.PasswordCredentials; $_.KeyCredentials }}  # remove those created during the incident with Remove-MgServicePrincipalPassword / Remove-MgApplicationPassword"})
+    if "identity.privilege_change" in detections:
+        steps.append({"step": "Undo the role or policy changes made during the incident", "why": "Admin rights or a weakened policy let the attacker back in.",
+                      "command": "Get-MgAuditLogDirectoryAudit -Filter \"category eq 'RoleManagement' or category eq 'Policy'\" -Top 50"})
+    if "files.anonymous_sharing" in detections:
+        steps.append({"step": "Delete the sharing links the attacker created", "why": "Anyone with the link can still download the files.",
+                      "command": f"# SharePoint admin center > Active sites > the user's OneDrive > Sharing: remove 'Anyone' links created during the incident"})
+    if "signin.device_code_phish" in detections:
+        steps.append({"step": "Block the device code flow with Conditional Access", "why": "Stops the same lure working on the next person.",
+                      "command": "# Entra admin center > Conditional Access > new policy > Conditions > Authentication flows > Device code flow > Block"})
     if "mailbox.permission_granted" in detections:
         steps.append({"step": "Review and remove unexpected mailbox permissions", "why": "Delegated access is a second way back in.",
                       "command": f"Get-MailboxPermission -Identity '{who}' | Where-Object {{ -not $_.IsInherited }}"})

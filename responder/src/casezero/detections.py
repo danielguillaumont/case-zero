@@ -235,6 +235,68 @@ def _legacy_auth(ctx: Context):
         )
 
 
+@detection(
+    "signin.device_code_phish", "Device code sign-in from an unfamiliar source", "initial_access", (Source.ENTRA_SIGNIN,),
+    "Successful sign-in through the OAuth device code flow from an IP this user has not used. In device code "
+    "phishing the victim types the attacker's code at microsoft.com/devicelogin and completes MFA for them.",
+)
+def _device_code(ctx: Context):
+    def is_device_code(event: Event) -> bool:
+        protocol = (event.details.get("auth_protocol") or "").lower().replace(" ", "")
+        transfer = (event.details.get("transfer_method") or "").lower().replace(" ", "")
+        return protocol == "devicecode" or transfer == "devicecodeflow"
+
+    for (user, ip), events in _group([e for e in _successful_signins(ctx) if is_device_code(e)], lambda e: (e.user, e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        first = events[0]
+        yield Finding(
+            "signin.device_code_phish", "Device code sign-in from an unfamiliar source", "high", "initial_access", user,
+            first.timestamp,
+            f"{len(events)} successful device code sign-in(s) to {first.application or 'an app'} from {_ip_label(ctx, ip)}. "
+            "The user completed MFA on their own device for a session that was issued to this IP.",
+            [e.event_id for e in events], [ip] if ip else [],
+            {"apps": sorted({e.application or "?" for e in events}), "app_ids": sorted({e.details.get("app_id") or "?" for e in events})},
+        )
+
+
+@detection(
+    "signin.spray_success", "Password spray followed by a successful sign-in", "initial_access", (Source.ENTRA_SIGNIN,),
+    "One IP fails to sign in to five or more different accounts within an hour, then signs in successfully to "
+    "one of them within a day. Severity is high when that IP is unfamiliar to the account that fell.",
+)
+def _spray_success(ctx: Context):
+    password_errors = {50126, 50053, 50055, 50056}
+    signins = ctx.by_source(Source.ENTRA_SIGNIN)
+    for ip, events in _group([e for e in signins if e.ip], lambda e: e.ip).items():
+        failures = [e for e in events if e.success is False and e.details.get("error_code") in password_errors]
+        if len({e.user for e in failures}) < 5:
+            continue
+        burst: list[Event] = []
+        for window in _bursts(failures, timedelta(minutes=60), 5):
+            if len({e.user for e in window}) >= 5:
+                burst = window
+                break
+        if not burst:
+            continue
+        targeted = sorted({e.user for e in burst if e.user})
+        start, end = burst[0].timestamp, burst[-1].timestamp
+        wins = [e for e in events if e.success and e.user in targeted and start <= e.timestamp <= end + timedelta(hours=24)]
+        for user, user_wins in _group(wins, lambda e: e.user).items():
+            if ctx.baseline.familiar_source(user, ip):
+                continue
+            tried = [e for e in burst if e.user == user]
+            yield Finding(
+                "signin.spray_success", "Password spray followed by a successful sign-in", "high", "initial_access", user,
+                user_wins[0].timestamp,
+                f"{_ip_label(ctx, ip)} failed to sign in to {len(targeted)} accounts in "
+                f"{_minutes(start, end)} minutes, then signed in to this one"
+                + (f" with {user_wins[0].details.get('auth_requirement')}." if user_wins[0].details.get("auth_requirement") else "."),
+                [e.event_id for e in tried][:5] + [e.event_id for e in user_wins], [ip],
+                {"accounts_targeted": len(targeted), "single_factor": (user_wins[0].details.get("auth_requirement") or "").lower() == "singlefactorauthentication"},
+            )
+
+
 # ---------------------------------------------------------------- persistence
 
 _HIDING_FOLDERS = re.compile(r"^(rss feeds|rss subscriptions|conversation history|archive|junk email|deleted items|notes)$", re.I)
@@ -389,6 +451,64 @@ def _oauth_consent(ctx: Context):
         )
 
 
+_APP_CREDENTIAL = re.compile(
+    r"^(add service principal credentials|update application . certificates and secrets management|"
+    r"add service principal|add application|add owner to application|add owner to service principal)$", re.I)
+_PRIVILEGE = re.compile(
+    r"^(add member to role|add eligible member to role|add member to role in pim completed.*|"
+    r"(add|update|delete) conditional access policy|update authentication methods policy|"
+    r"set company information|set domain authentication|add unverified domain|verify domain)$", re.I)
+
+
+def _actor_signal(ctx: Context, event: Event) -> tuple[bool, str]:
+    novel = bool(event.ip) and not ctx.baseline.familiar_source(event.user, event.ip)
+    return novel, (f" from {_ip_label(ctx, event.ip)}, which is unusual for this account." if novel else ".")
+
+
+def _target_names(event: Event) -> str:
+    names = [str(t.get("name") or t.get("upn") or "") for t in event.details.get("targets") or []]
+    return ", ".join(n for n in names if n)[:200] or "?"
+
+
+@detection(
+    "identity.app_credential_added", "Credential or owner added to an app", "persistence", (Source.ENTRA_AUDIT,),
+    "A secret, certificate or owner added to an app registration or service principal, or a new app created. "
+    "App credentials survive password resets and MFA. High from an unfamiliar IP, low from the actor's usual place.",
+)
+def _app_credential(ctx: Context):
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        if not _APP_CREDENTIAL.match(event.operation.strip()):
+            continue
+        novel, where = _actor_signal(ctx, event)
+        yield Finding(
+            "identity.app_credential_added", "Credential or owner added to an app", "high" if novel else "low",
+            "persistence", event.user, event.timestamp,
+            f"{event.operation} on {_target_names(event)}{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [],
+            {"app": _target_names(event), "operation": event.operation, "novel_ip": novel},
+        )
+
+
+@detection(
+    "identity.privilege_change", "Admin role, Conditional Access or tenant security change", "privilege_escalation",
+    (Source.ENTRA_AUDIT,),
+    "Role assignments, Conditional Access or authentication-method policy changes, and domain federation changes. "
+    "High from an unfamiliar IP, low from the actor's usual place.",
+)
+def _privilege_change(ctx: Context):
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        if not _PRIVILEGE.match(event.operation.strip()):
+            continue
+        novel, where = _actor_signal(ctx, event)
+        yield Finding(
+            "identity.privilege_change", "Admin role, Conditional Access or tenant security change",
+            "high" if novel else "low", "privilege_escalation", event.user, event.timestamp,
+            f"{event.operation}: {_target_names(event)}{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [],
+            {"operation": event.operation, "targets": _target_names(event), "novel_ip": novel},
+        )
+
+
 # ----------------------------------------------------------------- collection
 
 
@@ -430,6 +550,35 @@ def _file_download(ctx: Context):
                 user, window[0].timestamp,
                 f"{len(window)} files downloaded in {_minutes(window[0].timestamp, window[-1].timestamp)} minutes from {_ip_label(ctx, ip)}.",
                 [e.event_id for e in window], [ip] if ip else [], {"files": len(window)},
+            )
+
+
+@detection(
+    "files.anonymous_sharing", "Anonymous or external sharing links created", "exfiltration", (Source.UNIFIED_AUDIT_LOG,),
+    "Five or more anyone-with-the-link or external sharing links within an hour, or any from an IP this user "
+    "has not used. Attackers share files out instead of downloading them.",
+)
+def _anonymous_sharing(ctx: Context):
+    operations = {"anonymouslinkcreated", "anonymouslinkupdated", "sharinginvitationcreated", "securelinkcreated", "addedtosecurelink"}
+    shares = [e for e in ctx.by_source(Source.UNIFIED_AUDIT_LOG) if e.operation.lower() in operations]
+    for user, events in _group(shares, lambda e: e.user).items():
+        reported: set[str] = set()
+        for ip, from_ip in _group(events, lambda e: e.ip).items():
+            if ip and not ctx.baseline.familiar_source(user, ip):
+                reported.update(e.event_id for e in from_ip)
+                yield Finding(
+                    "files.anonymous_sharing", "Anonymous or external sharing links created", "high", "exfiltration", user,
+                    from_ip[0].timestamp,
+                    f"{len(from_ip)} sharing link(s) created from {_ip_label(ctx, ip)}, which is unusual for this user.",
+                    [e.event_id for e in from_ip], [ip], {"links": len(from_ip)},
+                )
+        rest = [e for e in events if e.event_id not in reported]
+        for window in _bursts(rest, timedelta(minutes=60), 5):
+            yield Finding(
+                "files.anonymous_sharing", "Anonymous or external sharing links created", "medium", "exfiltration", user,
+                window[0].timestamp,
+                f"{len(window)} sharing links created in {_minutes(window[0].timestamp, window[-1].timestamp)} minutes.",
+                [e.event_id for e in window], [], {"links": len(window)},
             )
 
 
