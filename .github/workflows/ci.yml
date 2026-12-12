@@ -53,6 +53,13 @@ jobs:
             case-zero triage "$out/evidence" --ip-context "$out/ground_truth.json" --out "$out/report"
           done
 
+      - name: Verify the published dataset and that it rebuilds byte for byte
+        shell: bash
+        run: |
+          case-zero dataset --out datasets/bec-synth-v1 --verify
+          case-zero dataset --out "$RUNNER_TEMP/rebuild" --seeds 3
+          python -c "import json,sys; a=json.load(open('datasets/bec-synth-v1/manifest.json'))['files']; b=json.load(open(sys.argv[1]))['files']; sys.exit(0 if a==b else 'Dataset no longer reproduces: regenerate it or bump its version.')" "$RUNNER_TEMP/rebuild/manifest.json"
+
   backend-tests:
     name: Backend Tests
     runs-on: ubuntu-latest

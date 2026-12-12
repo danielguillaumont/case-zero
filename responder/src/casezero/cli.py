@@ -111,6 +111,21 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dataset(args: argparse.Namespace) -> int:
+    from casezero.synth.dataset import build, verify
+
+    root = Path(args.out)
+    if args.verify:
+        problems = verify(root)
+        for problem in problems:
+            print(f"  ! {problem}")
+        print("Dataset verified." if not problems else f"{len(problems)} problem(s).")
+        return 0 if not problems else 1
+    manifest = build(root, list(range(1, args.seeds + 1)))
+    print(f"Wrote {manifest['cases']} cases ({len(manifest['files'])} files) to {root}")
+    return 0
+
+
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
@@ -163,6 +178,12 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--triage", action="store_true", help="Triage the collected logs straight away.")
     collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
+
+    data_cmd = commands.add_parser("dataset", help="Build or verify the synthetic BEC dataset.")
+    data_cmd.add_argument("--out", required=True, help="Dataset folder.")
+    data_cmd.add_argument("--seeds", type=int, default=5, help="Seeds per scenario (default 5).")
+    data_cmd.add_argument("--verify", action="store_true", help="Check an existing dataset against its manifest.")
+    data_cmd.set_defaults(func=_cmd_dataset)
 
     demo_cmd = commands.add_parser("demo", help="Generate a synthetic incident and write its report.")
     demo_cmd.add_argument("--scenario", choices=[s for s in SCENARIOS if s != "clean"], default="aitm")

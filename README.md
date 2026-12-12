@@ -134,7 +134,11 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-281 tests run in CI on every push.
+282 tests run in CI on every push.
+
+### Open dataset
+
+The labeled cases are published as [**Case Zero synthetic BEC dataset v1.0**](datasets/bec-synth-v1/README.md) under CC0. It holds 12 cases across all scenarios, some with Windows endpoint timelines, plus a SHA-256 manifest. CI checks that it rebuilds byte for byte. Anyone building BEC detections can test against it and compare results.
 
 ## Repository layout
 
@@ -142,10 +146,10 @@ The grading suite runs 20 seeds of every scenario and requires that:
 |---|---|
 | [`responder/`](responder/README.md) | Case Zero: ingestion, enrichment, detections, verdicts, report, CLI and tests |
 | [`docs/adr/`](docs/adr/0001-bec-first-responder.md) | Architecture decisions, starting with why Case Zero was rebuilt |
+| [`datasets/bec-synth-v1/`](datasets/bec-synth-v1/README.md) | The open synthetic BEC dataset |
 | [`docs/sample-reports/`](docs/sample-reports/) | Reports generated from the synthetic scenarios |
 | `backend/`, `frontend/` | Case Zero v2, the SOC simulator this project started as ([v2 README](docs/v2/README.md)) |
 
 ## Roadmap
 
-* Publish the synthetic BEC dataset on its own so others can test against it.
 * Optional narrative writing by an LLM, limited to citing evidence IDs and never deciding the verdict.

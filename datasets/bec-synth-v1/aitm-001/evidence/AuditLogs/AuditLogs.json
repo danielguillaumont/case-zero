@@ -1,0 +1,135 @@
+[
+  {
+    "id": "Directory_a006eeb0-f424-4b45-afec-ceb69f8b194f",
+    "category": "UserManagement",
+    "correlationId": "6a262622-fc38-4a3c-a7b1-4913fb20191e",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "User registered security info",
+    "activityDateTime": "2026-11-03T14:05:00Z",
+    "loggedByService": "Authentication Methods",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "2e167bc9-35e8-429a-9cc8-425035b63115",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "b3a35ea4-5973-4672-980d-cdf48488b95c",
+        "type": "User",
+        "displayName": "quinn.larsen@northwind-dental.example",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example"
+      }
+    ],
+    "additionalDetails": [
+      {
+        "key": "User-Agent",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      {
+        "key": "Method",
+        "value": "Microsoft Authenticator"
+      }
+    ]
+  },
+  {
+    "id": "Directory_4339d15c-e7d2-49ce-82c6-b6839c0dea39",
+    "category": "GroupManagement",
+    "correlationId": "754ce548-fb24-465b-aa8b-d72dcdaa7ee2",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-03T15:43:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "3c0bae05-aedb-45c1-b287-6193b48e2ccf",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "eec764b8-fb01-4960-984e-128eaf934c20",
+        "type": "User",
+        "userPrincipalName": "sam.okafor@northwind-dental.example"
+      },
+      {
+        "id": "302bbb0a-5304-4910-9576-cd3457770b0b",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_957dbbad-2b42-4204-b442-899e7bede809",
+    "category": "GroupManagement",
+    "correlationId": "96e6ff5f-426d-4ef1-800d-ee0dcb86bc82",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-06T15:17:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "8298af25-f904-450a-8000-38f99a8e7755",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "e0c8ea85-b955-49c2-91bd-d84fae945b0b",
+        "type": "User",
+        "userPrincipalName": "sam.okafor@northwind-dental.example"
+      },
+      {
+        "id": "6959098c-1c84-4f79-87e0-8d59c7ad1de9",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_15e577fa-b56f-449d-aba9-fa9d095bef7f",
+    "category": "GroupManagement",
+    "correlationId": "8ee6e9a4-43e3-46f9-9565-8815d1af147b",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-11T15:51:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "5365a35c-2e5c-4e98-91a9-96bff0e95b22",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "8db5fb45-29b9-4b68-9efb-718778b6d4c0",
+        "type": "User",
+        "userPrincipalName": "sam.okafor@northwind-dental.example"
+      },
+      {
+        "id": "4a8ff2af-d786-47a1-b26d-34024f7a6996",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  }
+]

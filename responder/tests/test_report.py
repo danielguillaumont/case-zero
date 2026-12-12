@@ -50,3 +50,16 @@ def test_cli_triage_and_demo(tmp_path, capsys):
     case = json.loads((tmp_path / "demo" / "report" / "case.json").read_text(encoding="utf-8"))
     assert case["verdict"] == "confirmed"
     assert (tmp_path / "demo" / "report" / "report.html").stat().st_size > 10_000
+
+
+def test_dataset_is_reproducible_and_verifiable(tmp_path):
+    from casezero.synth.dataset import build, verify
+
+    first = build(tmp_path / "a", [1, 2])
+    second = build(tmp_path / "b", [1, 2])
+    assert first["files"] == second["files"]
+    assert first["cases"] == 8
+    assert verify(tmp_path / "a") == []
+    target = tmp_path / "a" / "aitm-001" / "ground_truth.json"
+    target.write_text(target.read_text() + " ", encoding="utf-8")
+    assert verify(tmp_path / "a") == ["hash mismatch aitm-001/ground_truth.json"]
