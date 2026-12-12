@@ -44,3 +44,6 @@ responder/dist/
 responder/build/
 *.spec
 case-zero-demo/
+
+# Python packaging
+*.egg-info/

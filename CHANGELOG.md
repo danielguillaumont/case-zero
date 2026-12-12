@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to Case Zero are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## [3.0.0] - 2026-12-12
+
+Case Zero is rebuilt from the ground up as an offline first responder for Microsoft 365 business email compromise. The v2 SOC simulator is archived under [`docs/v2`](docs/v2/README.md) and in the commit history.
+
+### Added
+
+- **Ingestion with provenance.** Reads Unified Audit Log exports (Purview CSV and Microsoft-Extractor-Suite JSON), Entra sign-in logs (Graph JSON and the portal CSV) and Entra audit logs. Every event keeps its file, line or index and the SHA-256 of the original record, and inputs are hashed and de-duplicated.
+- **Offline enrichment and per-user baselines.** IP context from the tenant's own sign-ins, an optional iptoasn database and analyst overrides. Baselines learn each user's normal countries, networks, devices and clients.
+- **Detection pack of 14 checks** covering unfamiliar infrastructure, scripted clients, MFA fatigue, new countries, legacy auth, inbox rules, external forwarding, mailbox permissions, new MFA methods, OAuth consent, bulk mail and file access, mail sent from unfamiliar sources, and Windows endpoint alerts.
+- **Verdicts and first-hour answers.** Each account gets confirmed, likely, possible or no evidence, plus plain answers to: was it compromised, how did they get in, how did they get past MFA, what did they set up to stay in, what did they touch, are they still there.
+- **Self-contained HTML incident report** with an attack timeline, baseline comparison, remediation checklist with PowerShell and Graph commands, an evidence appendix and a reproducible case fingerprint.
+- **`case-zero collect`**: read-only collection straight from Microsoft Graph with device-code sign-in.
+- **Windows endpoint triage** from Hayabusa JSONL timelines.
+- **`bec-synth-v1`**: an open (CC0) synthetic dataset of 12 labelled cases, verified byte for byte in CI.
+- **Single-file downloads**: `case-zero.exe` for Windows and `case-zero.pyz` for any Python 3.12+, with SHA-256 checksums.
+
+### Removed
+
+- The v2 FastAPI, Next.js and PostgreSQL SOC simulator is no longer the product. Its code stays in the repository for reference.

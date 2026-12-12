@@ -51,7 +51,7 @@ The dataset is fully reproducible. `case-zero dataset --out <folder> --seeds 3` 
 
 All IP addresses are in the RFC 5737 documentation ranges, and every domain ends in `.example`. All ASNs are in the private-use range. No real person, organization or network appears in the data.
 
-## Baseline result: Case Zero 3.0.0.dev1
+## Baseline result: Case Zero 3.0.0
 
 | Case | Technique | Endpoint | Verdict | Expected accounts and hosts confirmed | Other accounts flagged |
 |---|---|---|---|---|---|
