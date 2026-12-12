@@ -69,7 +69,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                    "ips": 0, "ips_found": 0}
             for seed in seeds:
                 out = Path(scratch) / f"{scenario}-{seed}"
-                truth = generate(scenario, seed, out, randomize=randomize)
+                truth = generate(scenario, seed, out, randomize=randomize, message_trace=True, snapshot=True)
                 case = run(TriageInput(out / "evidence", ip_context=out / "ground_truth.json"))
                 result = grade(truth, case)
                 row["cases"] += 1

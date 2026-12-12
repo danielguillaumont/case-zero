@@ -104,7 +104,8 @@ def verify(case: dict[str, Any], evidence: Path) -> dict[str, Any]:
         items = [f for f in case["findings"] if f["user"] == user and f["severity"] in ("high", "medium")
                  and (f["phase"] in ("persistence", "privilege_escalation") or f["detection"] == "files.anonymous_sharing")]
         for item in items:
-            checks.append(_persistence_check(user, item, audit_after, ual_after, present))
+            state = [e for e in events if e.source is Source.MAILBOX_STATE]
+            checks.append(_persistence_check(user, item, audit_after, ual_after, present, state))
 
         returned = [e for e in after if e.user == user and e.success is not False
                     and (e.ip in attacker_ips or str(e.details.get("app_id") or "").lower() in attacker_apps)]
@@ -161,10 +162,31 @@ def _audit_check(user: str, name: str, events: list[Event], operations: set[str]
     return Check(user, name, "fail", f"Not seen after the last attacker activity. {why}", [])
 
 
-def _persistence_check(user: str, item: dict[str, Any], audit: list[Event], ual: list[Event], present: set[Source]) -> Check:
+def _persistence_check(user: str, item: dict[str, Any], audit: list[Event], ual: list[Event], present: set[Source],
+                       state: list[Event] | None = None) -> Check:
     detection, facts = item["detection"], item["facts"]
     label = f"Removed: {item['title']}"
-    if detection == "mailbox.suspicious_inbox_rule":
+    exported = {e.details.get("kind") for e in state or []}
+    state = [e for e in state or [] if e.user == user]
+    if "inbox_rule" in exported and detection in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place"):
+        # A configuration export is direct proof: the rule is either still there or gone.
+        name = (facts.get("rule_name") or "").lower()
+        still = [e for e in state if e.details.get("kind") == "inbox_rule" and (e.details.get("rule_name") or "").lower() == name
+                 and e.details.get("enabled") is not False]
+        if still:
+            return Check(user, f"Removed: inbox rule '{facts.get('rule_name')}'", "fail",
+                         "Still configured on the mailbox in the new configuration export.", [still[0].event_id])
+        return Check(user, f"Removed: inbox rule '{facts.get('rule_name')}'", "pass",
+                     "Not in the mailbox's inbox rules in the new configuration export.", [e.event_id for e in state[:1]])
+    if exported & {"mailbox", "mailbox_forwarding"} and detection in ("mailbox.external_forwarding", "mailbox.forwarding_in_place"):
+        target = (facts.get("forward_to") or "").lower().removeprefix("smtp:")
+        still = [e for e in state if e.details.get("kind") == "mailbox_forwarding" and target in e.details.get("forward_to", [])]
+        if still:
+            return Check(user, f"Removed: forwarding to {facts.get('forward_to')}", "fail",
+                         "Still set on the mailbox in the new configuration export.", [still[0].event_id])
+        return Check(user, f"Removed: forwarding to {facts.get('forward_to')}", "pass",
+                     "No forwarding to it in the new configuration export.", [e.event_id for e in state[:1]])
+    if detection in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place"):
         name = (facts.get("rule_name") or "").lower()
         def same_rule(e: Event) -> bool:
             params = _params(e)
@@ -173,7 +195,7 @@ def _persistence_check(user: str, item: dict[str, Any], audit: list[Event], ual:
 
         hits = [e for e in ual if e.operation.lower() in ("remove-inboxrule", "disable-inboxrule") and same_rule(e)]
         return _found(user, f"Removed: inbox rule '{facts.get('rule_name')}'", hits, Source.UNIFIED_AUDIT_LOG, present)
-    if detection == "mailbox.external_forwarding":
+    if detection in ("mailbox.external_forwarding", "mailbox.forwarding_in_place"):
         def clears_forwarding(e: Event) -> bool:
             params = _params(e)
             values = [params[k] for k in ("forwardingsmtpaddress", "forwardingaddress") if k in params]

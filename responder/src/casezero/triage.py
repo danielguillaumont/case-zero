@@ -500,6 +500,14 @@ def _touched(activity: list[Event], findings) -> dict[str, Any]:
 def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, Any]:
     if verdict == "no_evidence" or not activity or log_end is None:
         return {"answer": "Not applicable.", "evidence": []}
+    in_place = [e for e in activity if e.source is Source.MAILBOX_STATE]
+    activity = [e for e in activity if e.source is not Source.MAILBOX_STATE]
+    if in_place and not activity:
+        return {"answer": "Yes. The attacker's rule or forwarding is still configured on the mailbox at collection time, "
+                          "and the logs hold nothing else from them, so how they got in is older than this evidence.",
+                "evidence": [e.event_id for e in in_place]}
+    if not activity:
+        return {"answer": "Not applicable.", "evidence": []}
     last = activity[-1]
     remediation = [
         e for e in events
@@ -533,11 +541,12 @@ def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[s
     ]
     detections = {f.detection: f for f in findings if f.severity in ("high", "medium")}
     for f in findings:
-        if f.detection == "mailbox.suspicious_inbox_rule" and f.severity in ("high", "medium"):
+        if f.detection in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place") and f.severity in ("high", "medium"):
             steps.append({"step": f"Remove inbox rule '{f.facts.get('rule_name')}'", "why": "It hides or diverts mail.",
                           "command": f"Get-InboxRule -Mailbox '{who}' | Where-Object Name -eq '{f.facts.get('rule_name')}' | Remove-InboxRule"})
-    if "mailbox.external_forwarding" in detections:
-        steps.append({"step": "Turn off external forwarding", "why": f"Mail is copied to {detections['mailbox.external_forwarding'].facts.get('forward_to')}.",
+    forwarding = detections.get("mailbox.external_forwarding") or detections.get("mailbox.forwarding_in_place")
+    if forwarding:
+        steps.append({"step": "Turn off external forwarding", "why": f"Mail is copied to {forwarding.facts.get('forward_to')}.",
                       "command": f"Set-Mailbox -Identity '{who}' -ForwardingSmtpAddress $null -ForwardingAddress $null -DeliverToMailboxAndForward $false"})
     if "identity.mfa_method_added" in detections:
         steps.append({"step": "Remove the MFA method the attacker registered", "why": "It lets them pass MFA after the reset.",

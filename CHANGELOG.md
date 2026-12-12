@@ -2,6 +2,16 @@
 
 All notable changes to Case Zero are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Footholds older than the logs.** Case Zero reads the mailbox configuration as it stands now: `Get-InboxRule` and `Get-Mailbox` exports, Extractor-Suite's `Get-MailboxRules` and `Get-MailboxRulesGraph`, and Graph `messageRules`. Two new checks, *inbox rule still in place* and *mailbox forwarding still in place*, flag rules that forward outside the tenant, hide or delete mail, or target payment keywords, and external mailbox forwarding. When the creation is in the logs, the finding only confirms the rule is still active. When it isn't, the finding is high and the report says the foothold is older than the evidence.
+- `case-zero collect` also reads every mailbox's inbox rules from Graph (read-only, `MailboxSettings.Read`), with the target folder's name. Mailboxes it can't open are counted and skipped.
+- `verify` treats a fresh configuration export as direct proof: a rule or forwarding still configured fails the check, and one that's gone passes.
+- Coverage reports whether mailbox configuration was supplied.
+- New synthetic scenario `dormant_rule`: a forwarding rule planted before the log window, with nothing else in the logs. `generate --snapshot` writes configuration exports for any scenario, the demo includes them, and the held-out scoreboard now runs with message trace and configuration present. The published datasets are unchanged.
+
 ## [5.0.0] - 2026-12-12
 
 v5 makes Case Zero fit for a real engagement: check the export before you trust it, answer what the attacker read and who got their mail, handle a full month from a 1,000-seat tenant, and work the report interactively. The plan is in [docs/roadmap/v5-plan.md](docs/roadmap/v5-plan.md).

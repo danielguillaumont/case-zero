@@ -182,9 +182,11 @@ def _cmd_dataset(args: argparse.Namespace) -> int:
         print("Dataset verified." if not problems else f"{len(problems)} problem(s).")
         return 0 if not problems else 1
     if args.edition == "v2":
-        from casezero.synth.tenant import SCENARIOS as ALL
+        from casezero.synth.tenant import V1_SCENARIOS, V2_SCENARIOS
 
-        manifest = build(root, list(range(1, args.seeds + 1)), scenarios=ALL, randomize=True, version="2.0")
+        # bec-synth-v2 is frozen at the eight scenarios it was published with.
+        manifest = build(root, list(range(1, args.seeds + 1)), scenarios=V1_SCENARIOS + V2_SCENARIOS,
+                         randomize=True, version="2.0")
     else:
         manifest = build(root, list(range(1, args.seeds + 1)))
     print(f"Wrote {manifest['cases']} cases ({len(manifest['files'])} files) to {root}")
@@ -275,7 +277,7 @@ def _cmd_bench(args: argparse.Namespace) -> int:
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
-    generate(args.scenario, args.seed, out, message_trace=True)
+    generate(args.scenario, args.seed, out, message_trace=True, snapshot=True)
     print(f"Generated a synthetic '{args.scenario}' incident in {out / 'evidence'}")
     args.evidence = str(out / "evidence")
     args.ip_context = str(out / "ground_truth.json")
@@ -287,7 +289,7 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 def _cmd_generate(args: argparse.Namespace) -> int:
     truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint,
-                     randomize=args.randomize, message_trace=args.message_trace)
+                     randomize=args.randomize, message_trace=args.message_trace, snapshot=args.snapshot)
     counts = truth["counts"]
     print(
         f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
@@ -381,6 +383,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_cmd.add_argument("--ual-format", choices=("json", "csv"), default="json")
     gen_cmd.add_argument("--endpoint", choices=("benign", "ransomware"), help="Also write a Hayabusa timeline.")
     gen_cmd.add_argument("--message-trace", action="store_true", help="Also write a message trace export.")
+    gen_cmd.add_argument("--snapshot", action="store_true", help="Also write inbox rule and mailbox exports.")
     gen_cmd.add_argument("--randomize", action="store_true", help="Redraw the attacker's infrastructure, tooling, timing and naming.")
     gen_cmd.set_defaults(func=_cmd_generate)
     return parser
