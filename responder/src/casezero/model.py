@@ -21,6 +21,7 @@ class Source(StrEnum):
     ENTRA_AUDIT = "entra_audit"
     ENDPOINT = "endpoint"  # Hayabusa timelines from Windows event logs
     MESSAGE_TRACE = "message_trace"  # Exchange Online message trace exports
+    MAILBOX_STATE = "mailbox_state"  # inbox rules and forwarding in place at collection time
 
 
 @dataclass(frozen=True, slots=True)

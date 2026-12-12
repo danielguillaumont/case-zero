@@ -26,6 +26,7 @@ LABEL = {
     Source.ENTRA_AUDIT: "Entra audit logs",
     Source.ENDPOINT: "Endpoint timeline",
     Source.MESSAGE_TRACE: "Message trace",
+    Source.MAILBOX_STATE: "Mailbox configuration",
 }
 
 
@@ -94,6 +95,13 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
           "attacker's mail can be listed.",
           "Not provided. Add a Get-MessageTraceV2 or historical search export to list who received the attacker's "
           "mail.", warn=True)
+    state = [e for e in events if e.source is Source.MAILBOX_STATE]
+    rules = sum(e.details.get("kind") == "inbox_rule" for e in state)
+    check("Mailbox configuration", bool(state),
+          f"{rules:,} inbox rule(s) and {len(state) - rules:,} mailbox record(s), so footholds older than the logs "
+          "can be found.",
+          "Not provided. Add Get-InboxRule and Get-Mailbox exports (or run collect) to catch rules and forwarding "
+          "created before the logs begin.", warn=True)
     if signins:
         check("Sign-in network (ASN)", fields["signin_asn"] > 0,
               f"{fields['signin_asn']:,} of {len(signins):,} sign-ins carry an ASN.",

@@ -371,6 +371,102 @@ def _forwarding(ctx: Context):
         )
 
 
+def _rule_origins(ctx: Context) -> dict[tuple[str | None, str], Event]:
+    """The earliest logged creation or change of each inbox rule, by owner and rule name."""
+    origins: dict[tuple[str | None, str], Event] = {}
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in {"new-inboxrule", "set-inboxrule", "updateinboxrules"}:
+            continue
+        params = {str(k).lower(): str(v) for k, v in (event.details.get("parameters") or {}).items()}
+        name = params.get("name", "").strip().lower()
+        if name:
+            origins.setdefault((event.user, name), event)
+    return origins
+
+
+@detection(
+    "mailbox.rule_in_place", "Hiding or forwarding inbox rule still in place", "persistence", (Source.MAILBOX_STATE,),
+    "An inbox rule in the current mailbox configuration that forwards outside the tenant, deletes or hides mail, or "
+    "targets payment keywords. High when its creation is older than the logs, because nothing else would show it.",
+)
+def _rule_in_place(ctx: Context):
+    origins = _rule_origins(ctx)
+    for event in ctx.by_source(Source.MAILBOX_STATE):
+        details = event.details
+        if details.get("kind") != "inbox_rule" or details.get("enabled") is False:
+            continue
+        signals = []
+        folder = (details.get("move_to_folder") or "").strip("\\/: ").replace("/", "\\").split("\\")[-1]
+        if folder and _HIDING_FOLDERS.match(folder):
+            signals.append(f"moves mail to '{folder}'")
+        if details.get("delete"):
+            signals.append("deletes matching mail")
+        external = sorted({a for key in ("forward_to", "redirect_to", "forward_as_attachment_to")
+                           for a in details.get(key, []) if ctx.is_external(a)})
+        if external:
+            signals.append("forwards to " + ", ".join(external[:3]))
+        hit = _FRAUD_WORDS.search(details.get("words") or "") or re.search(
+            r"(?:subject|body)[^.]*\b(" + _FRAUD_WORDS.pattern + r")", details.get("description") or "", re.I)
+        if hit:
+            signals.append(f"targets payment keywords ({(details.get('words') or hit.group(0)).strip()[:80]})")
+        name = details.get("rule_name") or ""
+        if name and len(re.sub(r"[\W_]", "", name)) <= 1:
+            signals.append(f"meaningless rule name '{name}'")
+        if details.get("mark_as_read") and signals:
+            signals.append("marks mail as read")
+        if not signals:
+            continue
+        origin = origins.get((event.user, name.strip().lower()))
+        if origin:
+            severity = "low"  # the logged creation is already its own finding; this confirms it is still active
+            summary = (f"Rule '{name or '?'}' is still active at collection time: " + "; ".join(signals)
+                       + f". It was created or changed in these logs ({origin.operation}).")
+        else:
+            severity = "high" if len(signals) >= 2 or external or (folder and _HIDING_FOLDERS.match(folder)) else "medium"
+            summary = (f"Rule '{name or '?'}' is active on {event.user}: " + "; ".join(signals)
+                       + ". Its creation is not in these logs, so it is older than the evidence. Find out when and "
+                       "from where it was made, and treat the mailbox as compromised until you know.")
+        evidence = [event.event_id] + ([origin.event_id] if origin else [])
+        novel_ip = origin is not None and origin.ip and not ctx.baseline.familiar_source(origin.user, origin.ip)
+        yield Finding(
+            "mailbox.rule_in_place", "Hiding or forwarding inbox rule still in place", severity, "persistence",
+            event.user, event.timestamp, summary, evidence, [origin.ip] if novel_ip and origin else [],
+            {"rule_name": name, "signals": signals, "in_logs": origin is not None,
+             "forward_to": external[0] if external else None, "forward_targets": external},
+        )
+
+
+@detection(
+    "mailbox.forwarding_in_place", "Mailbox forwarding still in place", "persistence", (Source.MAILBOX_STATE,),
+    "Mailbox-level forwarding to an address outside the tenant in the current configuration. High when it was set "
+    "before the logs begin.",
+)
+def _forwarding_in_place(ctx: Context):
+    logged = set()
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() == "set-mailbox":
+            params = {str(k).lower(): str(v) for k, v in (event.details.get("parameters") or {}).items()}
+            target = (params.get("forwardingsmtpaddress") or params.get("forwardingaddress") or "").lower()
+            logged.add(target.removeprefix("smtp:"))
+    for event in ctx.by_source(Source.MAILBOX_STATE):
+        if event.details.get("kind") != "mailbox_forwarding":
+            continue
+        external = [a for a in event.details.get("forward_to", []) if ctx.is_external(a)]
+        if not external:
+            continue
+        in_logs = any(a in logged for a in external)
+        keep = event.details.get("deliver_and_forward")
+        yield Finding(
+            "mailbox.forwarding_in_place", "Mailbox forwarding still in place", "low" if in_logs else "high",
+            "persistence", event.user, event.timestamp,
+            f"All mail for {event.user} is forwarded to {', '.join(external)}"
+            + (" while keeping a copy, so the user won't notice" if keep else "")
+            + (". The change is in these logs." if in_logs else
+               ". The change is not in these logs, so it was made before the evidence begins."),
+            [event.event_id], [], {"forward_to": external[0], "forward_targets": external, "in_logs": in_logs},
+        )
+
+
 @detection(
     "mailbox.permission_granted", "Mailbox access granted to another account", "persistence",
     (Source.UNIFIED_AUDIT_LOG,),

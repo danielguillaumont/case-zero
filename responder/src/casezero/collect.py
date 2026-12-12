@@ -37,7 +37,8 @@ LOGIN = "https://login.microsoftonline.com"
 # Microsoft Graph Command Line Tools: the public client most IR tooling uses,
 # so no app registration is needed. Override with --client-id.
 DEFAULT_CLIENT_ID = "14d82eec-204b-4c2f-b7e8-296a70dab67e"
-SCOPES = ("AuditLog.Read.All", "Directory.Read.All", "AuditLogsQuery.Read.All")
+SCOPES = ("AuditLog.Read.All", "Directory.Read.All", "AuditLogsQuery.Read.All", "MailboxSettings.Read")
+MAX_MAILBOXES = 5000
 MAX_PAGES = 5000
 USER_AGENT = f"case-zero/{__version__}"
 
@@ -236,7 +237,39 @@ class CollectPlan:
     days: int = 30
     users: list[str] = field(default_factory=list)
     end: datetime | None = None
-    sources: tuple[str, ...] = ("signins", "audit", "ual")
+    sources: tuple[str, ...] = ("signins", "audit", "ual", "rules")
+
+
+def collect_inbox_rules(graph: Graph, users: list[str]) -> tuple[list[dict[str, Any]], int]:
+    """Every inbox rule as it stands now, with its owner and the target folder's name.
+
+    Mailboxes Graph can't open (unlicensed users, shared mailboxes without
+    rights) are skipped and counted rather than stopping the collection.
+    """
+    if not users:
+        url = f"{GRAPH}/v1.0/users?" + urllib.parse.urlencode({"$select": "userPrincipalName,mail", "$top": "999"})
+        users = [u["userPrincipalName"].lower() for u in graph.pages(url) if u.get("mail") and u.get("userPrincipalName")]
+    rules: list[dict[str, Any]] = []
+    skipped = 0
+    for upn in users[:MAX_MAILBOXES]:
+        owner = urllib.parse.quote(upn)
+        try:
+            found = list(graph.pages(f"{GRAPH}/v1.0/users/{owner}/mailFolders/inbox/messageRules"))
+        except CollectError:
+            skipped += 1
+            continue
+        folders: dict[str, str | None] = {}
+        for rule in found:
+            folder = (rule.get("actions") or {}).get("moveToFolder")
+            if folder and folder not in folders:
+                try:
+                    data = graph.call("GET", f"{GRAPH}/v1.0/users/{owner}/mailFolders/{urllib.parse.quote(folder)}?$select=displayName")
+                    folders[folder] = data.get("displayName")
+                except CollectError:
+                    folders[folder] = None
+            rules.append({**rule, "userPrincipalName": upn,
+                          **({"moveToFolderName": folders[folder]} if folder and folders.get(folder) else {})})
+    return rules, skipped + max(0, len(users) - MAX_MAILBOXES)
 
 
 def collect(plan: CollectPlan, graph: Graph, progress: Callable[[str], None] = print) -> dict[str, Any]:
@@ -271,6 +304,12 @@ def collect(plan: CollectPlan, graph: Graph, progress: Callable[[str], None] = p
         progress("Searching the Unified Audit Log (this runs server-side and can take several minutes)...")
         records, version = collect_unified_audit_log(graph, start, end, users, progress=progress)
         save("UnifiedAuditLog", "UAL.json", records, endpoint=f"{version}/security/auditLog/queries")
+
+    if "rules" in plan.sources:
+        progress("Reading every mailbox's inbox rules (current configuration, read-only)...")
+        rules, skipped = collect_inbox_rules(graph, users)
+        save("MailboxConfiguration", "InboxRules.json", rules, endpoint="v1.0/users/{id}/mailFolders/inbox/messageRules",
+             mailboxes_skipped=skipped)
 
     manifest["graph_requests"] = graph.requests
     plan.out.mkdir(parents=True, exist_ok=True)

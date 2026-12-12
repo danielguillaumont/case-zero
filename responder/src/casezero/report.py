@@ -479,14 +479,18 @@ def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
     extra = []
     for finding in case["findings"]:
         facts = finding["facts"]
-        if facts.get("forward_to"):
-            extra.append(f'<li>Forwarding address <code>{e(defang(facts["forward_to"]))}</code></li>')
+        for address in facts.get("forward_targets") or ([facts["forward_to"]] if facts.get("forward_to") else []):
+            item = f'<li>Forwarding address <code>{e(defang(address))}</code></li>'
+            if item not in extra:
+                extra.append(item)
         if finding["detection"] == "identity.oauth_consent":
             extra.append(f'<li>OAuth app <code>{e(facts.get("app"))}</code> (app ID <code>{e(facts.get("app_id"))}</code>)</li>')
         if finding["detection"] == "signin.scripted_client":
             extra.append(f'<li>User agent <code>{e(facts.get("user_agent"))}</code></li>')
-        if finding["detection"] == "mailbox.suspicious_inbox_rule" and finding["severity"] != "low":
-            extra.append(f'<li>Inbox rule named <code>{e(facts.get("rule_name"))}</code></li>')
+        if finding["detection"] in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place") and finding["severity"] != "low":
+            item = f'<li>Inbox rule named <code>{e(facts.get("rule_name"))}</code></li>'
+            if item not in extra:
+                extra.append(item)
     if not rows and not extra:
         return ""
     return "\n".join([

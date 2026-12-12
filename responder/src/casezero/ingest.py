@@ -9,20 +9,21 @@ from __future__ import annotations
 
 import hashlib
 from collections import Counter
-from dataclasses import dataclass, field
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from casezero.model import Event, Provenance, Source, canonical_hash
 from casezero.parsers import PARSERS
+from casezero.parsers.mailbox_state import SNAPSHOT
 from casezero.reader import InputLimitError, ReadIssue, iter_records
 
 EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
 MAX_FILES = 10_000
 
 
-OPTIONAL_SOURCES = (Source.ENDPOINT, Source.MESSAGE_TRACE)
+OPTIONAL_SOURCES = (Source.ENDPOINT, Source.MESSAGE_TRACE, Source.MAILBOX_STATE)
 
 @dataclass(slots=True)
 class FileReport:
@@ -130,5 +131,15 @@ def ingest(root: Path) -> IngestResult:
             issues.append(ReadIssue(name, "file", str(exc)))
         report.sources = dict(sorted(sources.items()))
 
+    events = _stamp_snapshots(events)
     events.sort(key=lambda event: (event.timestamp, event.source.value, event.provenance.record_sha256))
     return IngestResult(root=str(root), events=events, files=reports, issues=issues)
+
+
+def _stamp_snapshots(events: list[Event]) -> list[Event]:
+    """Give undated configuration records the time the logs end: that is when they were seen in place."""
+    if not any(event.timestamp == SNAPSHOT for event in events):
+        return events
+    dated = [event.timestamp for event in events if event.timestamp != SNAPSHOT]
+    seen = max(dated) if dated else datetime(1970, 1, 1, tzinfo=timezone.utc)
+    return [replace(event, timestamp=seen) if event.timestamp == SNAPSHOT else event for event in events]

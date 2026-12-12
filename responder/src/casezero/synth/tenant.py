@@ -71,7 +71,8 @@ ALL_IP_CONTEXT = {**IP_CONTEXT, **V2_IP_CONTEXT}
 
 V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
 V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
-SCENARIOS = V1_SCENARIOS + V2_SCENARIOS
+V6_SCENARIOS = ("dormant_rule",)
+SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS
 
 
 def _iso(moment: datetime) -> str:
@@ -702,9 +703,40 @@ def _aitm_spread(tenant: Tenant, victim: str) -> dict[str, Any]:
     return first_attack
 
 
+DORMANT_NAMES = [".", "..", "Clean up", "RSS sync", "a", "Inbox update", "Mail filter"]
+DORMANT_TARGETS = ["ap-remittance@ledger-mail.example", "invoices.northwind@freemail.example",
+                   "billing-records@mailbox-relay.example"]
+
+
+def _dormant_rule(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """A rule the attacker left months ago: nothing in the logs, only the mailbox shows it.
+
+    Audit retention is 90 to 180 days, so a compromise in the spring leaves
+    nothing in an autumn export except the rule that is still forwarding mail.
+    """
+    rng = tenant.rng
+    rule_id = str(rng.getrandbits(63))
+    target = rng.choice(DORMANT_TARGETS)
+    plant = {
+        "owner": victim, "Name": rng.choice(DORMANT_NAMES), "RuleIdentity": rule_id,
+        "SubjectOrBodyContainsWords": rng.choice(["invoice;payment;remittance", "wire;bank;payment", "invoice;ACH;statement"]),
+        "ForwardTo": target, "MoveToFolder": rng.choice(["RSS Feeds", "Conversation History", "Archive"]),
+        "MarkAsRead": "True", "StopProcessingRules": "True",
+    }
+    tenant.malicious.setdefault("mailbox_state", []).append(rule_id)
+    return {
+        "technique": "Inbox rule planted before the log window",
+        "attacker_ips": [],
+        "persistence": [{"type": "inbox_rule", "record_id": rule_id, "detail": f"forward payment mail to {target}"}],
+        "planted_rules": [plant],
+        "start": None,
+    }
+
+
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
     "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
+    "dormant_rule": _dormant_rule,
 }
 
 
@@ -712,7 +744,7 @@ ATTACKS = {
 
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
-             randomize: bool = False, message_trace: bool = False) -> dict[str, Any]:
+             randomize: bool = False, message_trace: bool = False, snapshot: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
@@ -768,6 +800,15 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         rows, attacker_mail = trace.build(tenant.ual, truth, users, DOMAIN, random.Random(f"trace:{scenario}:{seed}"))
         trace.write(rows, evidence)
         truth["message_trace"] = {"rows": len(rows), "attacker_mail": attacker_mail}
+    if snapshot or (attack and attack.get("planted_rules")):
+        from casezero.synth import snapshot as config
+
+        users = sorted(f"{handle}@{DOMAIN}" for handle, _ in USERS)
+        rules, mailboxes = config.build(tenant.ual, users, DOMAIN, random.Random(f"snapshot:{scenario}:{seed}"),
+                                        planted=(attack or {}).get("planted_rules"))
+        config.write(rules, mailboxes, evidence)
+        truth["mailbox_snapshot"] = {"rules": len(rules), "mailboxes": len(mailboxes)}
+        truth["counts"]["mailbox_state"] = len(rules) + len(mailboxes)
     if endpoint:
         from casezero.synth.endpoint import write_timeline
 

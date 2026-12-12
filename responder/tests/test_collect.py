@@ -2,7 +2,7 @@
 
 import json
 from datetime import datetime, timezone
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import pytest
 
@@ -25,6 +25,9 @@ class FakeGraph:
         self.throttled = False
         self.query_polls = 0
         self.token_polls = 0
+        self.users = sorted({r["UserId"] for r in self.ual if r.get("UserId")})
+        self.rules = {}  # upn -> Graph messageRule list
+        self.no_mailbox = set()
 
     def __call__(self, method, url, headers, body):
         self.calls.append((method, url))
@@ -61,6 +64,15 @@ class FakeGraph:
                 records = [{"id": r["Id"], "createdDateTime": r["CreationTime"] + "Z", "operation": r["Operation"], "auditData": r}
                            for r in self.ual]
                 return self._paged(records, parsed, "records")
+        if parsed.path == "/v1.0/users":
+            return self._paged([{"userPrincipalName": u, "mail": u} for u in self.users], parsed, "users")
+        if parsed.path.endswith("/mailFolders/inbox/messageRules"):
+            upn = unquote(parsed.path.split("/")[3])
+            if upn in self.no_mailbox:
+                return 404, {}, json.dumps({"error": {"code": "MailboxNotEnabledForRESTAPI", "message": "no mailbox"}}).encode()
+            return self._paged(self.rules.get(upn, []), parsed, "messageRules")
+        if "/mailFolders/" in parsed.path:
+            return 200, {}, json.dumps({"displayName": "RSS Feeds"}).encode()
         return 404, {}, json.dumps({"error": {"code": "NotFound", "message": url}}).encode()
 
     @staticmethod
@@ -121,3 +133,31 @@ def test_user_filter_is_escaped(tmp_path, tenant):
 def test_window_is_bounded_by_retention(tmp_path, tenant):
     with pytest.raises(CollectError, match="between 1 and 180"):
         collect(CollectPlan(out=tmp_path, days=365), Graph(token="t", transport=lambda *a: (200, {}, b"{}")))
+
+
+def test_collect_reads_inbox_rules_older_than_the_logs(tmp_path):
+    truth = generate("dormant_rule", 5, tmp_path / "source")
+    evidence = tmp_path / "source" / "evidence"
+    plant = truth["attack"]["planted_rules"][0]
+    fake = FakeGraph(evidence)
+    fake.rules[truth["victim"]] = [{
+        "id": "AQAAAJ5dZqA=", "displayName": plant["Name"], "sequence": 1, "isEnabled": True,
+        "conditions": {"bodyOrSubjectContains": plant["SubjectOrBodyContainsWords"].split(";")},
+        "actions": {"moveToFolder": "AAMkAGI2THVSAAA=", "forwardTo": [{"emailAddress": {"name": "AP", "address": plant["ForwardTo"]}}],
+                    "markAsRead": True, "stopProcessingRules": True},
+    }]
+    fake.no_mailbox.add(fake.users[0] if fake.users[0] != truth["victim"] else fake.users[1])
+    graph = Graph(token="t0k3n", transport=fake, sleep=lambda s: None)
+    manifest = collect(CollectPlan(out=tmp_path / "out", days=30, end=END), graph, progress=lambda m: None)
+    rules = manifest["sources"]["MailboxConfiguration"]
+    assert rules["records"] == 1 and rules["mailboxes_skipped"] == 1
+    saved = json.loads((tmp_path / "out" / "evidence" / "MailboxConfiguration" / "InboxRules.json").read_text())
+    assert saved[0]["userPrincipalName"] == truth["victim"] and saved[0]["moveToFolderName"] == "RSS Feeds"
+    assert all(method == "GET" or "auditLog/queries" in url for method, url in fake.calls if "graph.microsoft.com" in url)
+
+    case = run(TriageInput(tmp_path / "out" / "evidence", ip_context=tmp_path / "source" / "ground_truth.json"))
+    victim = next(a for a in case["accounts"] if a["user"] == truth["victim"])
+    assert victim["verdict"] == "likely"
+    finding = next(f for f in case["findings"] if f["detection"] == "mailbox.rule_in_place")
+    assert finding["severity"] == "high" and not finding["facts"]["in_logs"]
+    assert "moves mail to 'RSS Feeds'" in finding["summary"] and plant["ForwardTo"] in finding["summary"]

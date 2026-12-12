@@ -160,6 +160,21 @@ Each check is passed, failed or unknown, with the log record behind it:
 
 BEC rarely stops at one mailbox. After the per-account verdicts, Case Zero takes every IP and OAuth app confirmed on a compromised account and searches every other account in the logs for it. An account that signed in from the attacker's residential proxy two days later is confirmed even when nothing else about the sign-in looks wrong. Accounts that only saw failed attempts are listed as targeted. Mail the attacker sent from the compromised account is listed with the message trace command that finds its recipients. All of this lands in a **Blast radius** section of the report.
 
+## Footholds older than the logs
+
+Audit logs reach back 90 to 180 days, but an attacker's inbox rule keeps forwarding invoices for years. Add the mailbox configuration beside the logs, and Case Zero checks what is set right now, however old it is:
+
+```powershell
+Get-InboxRule -Mailbox * | Select-Object MailboxOwnerId,Name,Enabled,RuleIdentity,
+  @{n='ForwardTo';e={$_.ForwardTo -join ';'}},@{n='RedirectTo';e={$_.RedirectTo -join ';'}},
+  MoveToFolder,DeleteMessage,MarkAsRead,@{n='SubjectOrBodyContainsWords';e={$_.SubjectOrBodyContainsWords -join ';'}} |
+  Export-Csv .\evidence\InboxRules.csv -NoTypeInformation
+Get-Mailbox -ResultSize Unlimited | Select-Object UserPrincipalName,PrimarySmtpAddress,ForwardingSmtpAddress,
+  ForwardingAddress,DeliverToMailboxAndForward | Export-Csv .\evidence\Mailboxes.csv -NoTypeInformation
+```
+
+`case-zero collect` pulls every mailbox's inbox rules from Graph as well, and Extractor-Suite's `Get-MailboxRules` and `Get-MailboxRulesGraph` exports work too. A rule that forwards outside the tenant, hides or deletes mail, or targets payment keywords is flagged. If its creation is in the logs, the report confirms it is still active. If it isn't, the report says the foothold is older than the evidence. `verify` uses a fresh configuration export as direct proof that a rule or forwarding is gone.
+
 ## Windows endpoints too
 
 When the incident reached a PC, add a Hayabusa timeline to the evidence folder (`hayabusa json-timeline -d <EVTX folder> -L -o timeline.jsonl`, from a KAPE or Velociraptor collection). Case Zero folds those alerts into the same report, one section per host. It covers how far the attack got (execution, credential access, lateral movement, impact), which accounts were involved, what was set up to persist, and what to do next. Mailbox and endpoint evidence sit side by side in one case.
@@ -171,7 +186,7 @@ flowchart LR
     A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
     B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
     C --> D["Per-user baseline<br/>what is normal"]
-    D --> E["Detection pack<br/>19 checks + blast-radius pivot"]
+    D --> E["Detection pack<br/>21 checks + blast-radius pivot"]
     E --> F["Verdict engine<br/>first-hour answers"]
     F --> G["report.html + case.json"]
 ```
@@ -197,7 +212,7 @@ flowchart LR
 
 ## How it's tested
 
-There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of seven attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, an illicit OAuth consent grant, device code phishing with files shared out, a password spray that ends in invoice fraud, a secret planted on an app, or an AiTM compromise that spreads to a second account through internal phishing. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords, a genuine MFA registration, an admin's Azure CLI device code sign-in, a certificate rollover, a role change and a file shared with a partner.
+There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of eight attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, an illicit OAuth consent grant, device code phishing with files shared out, a password spray that ends in invoice fraud, a secret planted on an app, an AiTM compromise that spreads to a second account through internal phishing, or a forwarding rule planted months before the logs begin. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords, a genuine MFA registration, an admin's Azure CLI device code sign-in, a certificate rollover, a role change and a file shared with a partner.
 
 The grading suite runs 20 seeds of every scenario and requires that:
 
