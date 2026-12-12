@@ -15,6 +15,7 @@
     "suppressed",
     "blast_radius",
     "allowlist",
+    "coverage",
     "cannot_determine",
     "detections",
     "skipped_detections",
@@ -27,7 +28,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.0"
+        "1.1"
       ]
     },
     "tool": {
@@ -389,6 +390,112 @@
     },
     "case_sha256": {
       "type": "string"
+    },
+    "coverage": {
+      "type": "object",
+      "description": "Time span, gaps and key fields per log source, and the checks each gap disables.",
+      "required": [
+        "sources",
+        "fields",
+        "checks"
+      ],
+      "properties": {
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "label",
+              "present",
+              "records",
+              "first",
+              "last",
+              "days",
+              "gaps"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "present": {
+                "type": "boolean"
+              },
+              "records": {
+                "type": "integer"
+              },
+              "first": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "days": {
+                "type": "number"
+              },
+              "gaps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to",
+                    "hours"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    },
+                    "hours": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check",
+              "status",
+              "detail"
+            ],
+            "properties": {
+              "check": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "warn",
+                  "missing"
+                ]
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

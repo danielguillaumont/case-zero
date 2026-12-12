@@ -122,8 +122,8 @@ def _check(value, schema, root, path="$"):
     types = schema.get("type")
     if types:
         types = types if isinstance(types, list) else [types]
-        py = {"object": dict, "array": list, "string": str, "integer": int, "null": type(None), "boolean": bool}
-        assert any(isinstance(value, py[t]) and not (t == "integer" and isinstance(value, bool)) for t in types), \
+        py = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "null": type(None), "boolean": bool}
+        assert any(isinstance(value, py[t]) and not (t in ("integer", "number") and isinstance(value, bool)) for t in types), \
             f"{path}: expected {types}, got {type(value).__name__}"
     if "enum" in schema:
         assert value in schema["enum"], f"{path}: {value!r} not in {schema['enum']}"

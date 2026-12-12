@@ -4,6 +4,12 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- **`case-zero doctor`** checks an export before triage. It shows each log source's time span, record count and gaps over three days, flags missing fields (`MailItemsAccessed`, sent mail, sign-in ASN and protocol), and names the checks each gap disables. It exits 1 when a log source is missing.
+- **Coverage in every report and case.** The report has a new "What the evidence covers" section, and `case.json` has a `coverage` object (schema 1.1). When an attacker's activity starts within a day of the first record of a source, or sits next to a gap, the limitations say so.
+- **ZIP evidence.** `triage`, `verify`, `ingest` and `doctor` read a `.zip` directly. Extraction refuses paths that escape the archive, skips symlinks, and caps entry count, total size and compression ratio.
+
 ## [4.0.0] - 2026-12-12
 
 v4 closes the gaps found in v3: tuning for known-good activity, current tradecraft, the blast radius across accounts, proof that the cleanup worked, hand-off to other tools, and an honest held-out evaluation. The plan is in [docs/roadmap/v4-plan.md](docs/roadmap/v4-plan.md).

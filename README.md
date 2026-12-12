@@ -75,11 +75,14 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
    * **Unified Audit Log:** Microsoft-Extractor-Suite's UAL export (JSON), or a Purview audit search export (CSV).
    * **Entra sign-in logs:** Microsoft-Extractor-Suite or Graph `signIns` JSON (beta adds user agent and ASN), or the Entra portal CSV download.
    * **Entra audit logs:** Microsoft-Extractor-Suite or Graph `directoryAudits` JSON.
-2. Run the triage:
+2. Check what the export covers, then run the triage. Both accept a folder or the `.zip` the export tool produced:
 
    ```powershell
-   case-zero triage .\evidence --out .\report
+   case-zero doctor .\evidence.zip
+   case-zero triage .\evidence.zip --out .\report
    ```
+
+   `doctor` lists each log source's time span and gaps, flags missing fields such as `MailItemsAccessed`, and names the checks each gap disables. The same table opens every report, and the verdict is qualified when the attacker's activity runs up against the edge of the export or a gap.
 
 3. Optional, for better IP context: download the public-domain `ip2asn-combined.tsv` from iptoasn.com once and add `--ip-db ip2asn-combined.tsv`. Without it, Case Zero uses the ASN and country that the sign-in logs already carry.
 
@@ -219,7 +222,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v4, laid out in the [v4 plan](docs/roadmap/v4-plan.md): current tradecraft (device-code phishing, password spray, app credential persistence), blast radius across the tenant, verifying that the cleanup worked, and exports for Timesketch and blocking.
+See the [changelog](CHANGELOG.md) for what shipped in each release. Next is v5, laid out in the [v5 plan](docs/roadmap/v5-plan.md): honest coverage reporting, what the attacker read, who received the fraud mail, real tenant sizes and an interactive report.
 
 ## Security
 

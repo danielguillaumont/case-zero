@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.evidence import open_evidence
 from casezero.ingest import ingest
 from casezero.model import Event, Source, parse_timestamp
 from casezero.triage import analyze
@@ -75,7 +76,8 @@ def _about(event: Event, user: str) -> bool:
 def verify(case: dict[str, Any], evidence: Path) -> dict[str, Any]:
     if case.get("schema_version") is None:
         raise ValueError("case.json has no schema_version: re-run the triage with Case Zero 4.0 or later")
-    ingested = ingest(evidence)
+    with open_evidence(evidence) as root:
+        ingested = ingest(root)
     events = ingested.events
     present = {e.source for e in events}
     fresh = analyze(ingested)
