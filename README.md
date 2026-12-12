@@ -171,6 +171,10 @@ case-zero diff .\report-9am\case.json .\report-2pm\case.json      # Markdown for
 
 `diff` exits 1 when things got worse, so it can gate an alert.
 
+## Hunt past the export
+
+Every report ends with ready-to-run queries built from the case's indicators: KQL for Defender XDR advanced hunting (`EntraIdSignInEvents`, `CloudAppEvents`, `EmailEvents`) and Sentinel (`SigninLogs`, `OfficeActivity`, `AuditLogs`), plus `Search-UnifiedAuditLog` and `Get-InboxRule` PowerShell for Purview. They look for the attacker's addresses, kit user agent, rule names, drop boxes and OAuth apps before and after the export window, and in the other tenants you manage. The same queries are written to `hunting.md`. Values are validated and quoted for each language, so a hostile rule name can't turn into query code.
+
 ## Many tenants at once
 
 An MSP or a small IR team looks after dozens of tenants. Put one evidence folder or ZIP per tenant in a folder and sweep them all:

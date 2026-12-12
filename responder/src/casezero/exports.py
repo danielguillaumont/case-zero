@@ -164,6 +164,9 @@ def write_all(case: dict[str, Any], out) -> list[str]:
 
     files["exposure.csv"] = exposure_csv(case)
     files["notify.csv"] = notify_csv(case)
+    from casezero.hunt import markdown as hunting
+
+    files["hunting.md"] = hunting(case)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8", newline="")
     return list(files)
