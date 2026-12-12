@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -32,6 +33,10 @@ class Provenance:
     record_id: str | None = None  # the record's own ID when the log has one
 
 
+SHARED_DETAILS = ("workload", "client_info", "mailbox_owner", "result_status", "mail_access", "app_id", "device_os",
+                  "device_browser", "device_id", "asn_org", "status", "direction", "sender", "recipient")
+
+
 @dataclass(frozen=True, slots=True)
 class Event:
     timestamp: datetime  # always UTC
@@ -45,6 +50,18 @@ class Event:
     country: str | None
     provenance: Provenance
     details: dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # A month of tenant logs repeats the same few users, addresses, agents
+        # and apps millions of times: share one copy of each string.
+        for name in ("operation", "user", "ip", "user_agent", "application", "country"):
+            value = getattr(self, name)
+            if value is not None:
+                object.__setattr__(self, name, sys.intern(value))
+        for key in SHARED_DETAILS:
+            value = self.details.get(key)
+            if type(value) is str and len(value) <= 512:
+                self.details[key] = sys.intern(value)
 
     @property
     def event_id(self) -> str:

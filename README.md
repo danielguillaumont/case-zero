@@ -206,7 +206,21 @@ The grading suite runs 20 seeds of every scenario and requires that:
 
 Those tests use fixed attacker values, so they can't catch a detection that memorised them. **`case-zero evaluate`** grades on held-out seeds instead. It redraws the attacker's IPs and networks, user agents, timing and inbox rule names on every seed. A third of the draws use residential proxies, and some relay a real browser user agent. It then reports, per scenario and per detection, how often the victim is caught, how precise the findings are and how many innocent accounts get flagged. CI runs it on 100 seeds per scenario and fails below 95% detection or precision, or on any false account. The current scoreboard is in the [v2 datasheet](datasets/bec-synth-v2/README.md#held-out-scoreboard).
 
-625 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+### At tenant scale
+
+`case-zero bench` builds a synthetic month for a tenant of any size, triages it and reports time, memory and whether the verdict still lands on the victim alone:
+
+```
+$ case-zero bench --seats 1000
+Tenant:   1000 mailboxes, 30 days, 1,230,278 records (852.9 MB of exports)
+Triage:   91.3 s (ingest 63.2 s, analysis 28.1 s), 13,481 events/s
+Memory:   peak 1734 MB
+Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.larsen@northwind-dental.example)
+```
+
+That's one core on a cloud VM. Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
+
+688 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
