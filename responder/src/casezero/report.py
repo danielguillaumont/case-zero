@@ -89,6 +89,7 @@ def render(case: dict[str, Any]) -> str:
         f'<div class="vlabel">Overall verdict</div><div class="vtext">{e(case["verdict_text"])}</div>',
         f'<p>{_overview(case, affected)}</p>',
         '</section>',
+        _executive(case, affected),
     ]
 
     for account in affected:
@@ -108,6 +109,53 @@ def render(case: dict[str, Any]) -> str:
     parts.append(_script())
     parts.append('</body></html>')
     return "\n".join(parts)
+
+
+def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
+    """One printable page for the owner, the insurer or counsel: what happened, impact, what is done and open."""
+    if not affected:
+        return ""
+    starts = sorted(a["first_attacker_activity"] for a in affected if a.get("first_attacker_activity"))
+    ends = sorted(a["last_attacker_activity"] for a in affected if a.get("last_attacker_activity"))
+    compromised = [a["user"] for a in affected if a["verdict"] == "confirmed"]
+    suspected = [a["user"] for a in affected if a["verdict"] != "confirmed"]
+    reads = sum(a["answers"]["touched"].get("mail_reads", 0) for a in affected)
+    sent = sum(a["answers"]["touched"].get("emails_sent", 0) for a in affected)
+    files = sum(a["answers"]["touched"].get("file_operations", 0) for a in affected)
+    persistence = sum(len(a["answers"]["persistence"].get("items", [])) for a in affected)
+    still = [a["user"] for a in affected if a["answers"]["still_active"]["answer"].startswith("Assume yes")]
+    exposed = [r["user"] for r in case.get("blast_radius", {}).get("accounts", []) if r["relation"] != "compromised"]
+
+    facts = []
+    if starts:
+        facts.append(("When", f"{_time(starts[0])} to {_time(ends[-1])}" if ends else _time(starts[0])))
+    facts.append(("Accounts compromised", ", ".join(compromised) or "none confirmed"))
+    if suspected:
+        facts.append(("Accounts suspected", ", ".join(suspected)))
+    if exposed:
+        facts.append(("Other accounts touched by the same attacker", ", ".join(exposed)))
+    facts.append(("What the attacker did", f"{reads} mailbox read(s), {sent} email(s) sent, {files} file operation(s)"))
+    facts.append(("Footholds left behind", f"{persistence} (inbox rules, forwarding, app consents, MFA methods and similar)"))
+    facts.append(("Attacker may still have access", ", ".join(still) if still else "No sign of it after the last cleanup step in the logs"))
+
+    actions: list[str] = []
+    for account in affected:
+        for step in account["remediation"]:
+            text = step["step"] if len(affected) == 1 else f"{step['step']} ({account['user']})"
+            if text not in actions:
+                actions.append(text)
+    rows = "".join(f"<tr><th>{e(k)}</th><td>{e(v)}</td></tr>" for k, v in facts)
+    todo = "".join(f"<li>{e(a)}</li>" for a in actions[:8])
+    more = f'<p class="muted">+{len(actions) - 8} more steps in the account sections.</p>' if len(actions) > 8 else ""
+    return "\n".join([
+        '<section class="exec"><h2>Executive summary</h2>',
+        f'<table class="grid exec-facts"><tbody>{rows}</tbody></table>',
+        '<h3>Open actions</h3>', f'<ol>{todo}</ol>', more,
+        f'<p class="muted">{len(case["cannot_determine"])} question(s) these logs cannot answer are listed under '
+        '"What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove '
+        'each action took effect.</p>',
+        '</section>',
+    ])
 
 
 def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
@@ -365,6 +413,7 @@ section {{ background:var(--card); border:1px solid var(--line); border-radius:1
 .sev {{ font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }}
 .sev-high .sev {{ color:var(--red); }} .sev-medium .sev {{ color:var(--orange); }}
 table.grid {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }}
+table.exec-facts th {{ width:34%; font-weight:600; }}
 table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }}
 table.grid th {{ color:var(--muted); font-weight:600; }} table.narrow {{ max-width:640px; }}
 tr.attacker td {{ background:#fef3f2; }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
@@ -378,7 +427,7 @@ pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420
 table.evidence tr:target td {{ background:#fffbeb; }}
 @media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
 @media print {{ body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
-  .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
+  .exec {{ break-after:page; }} .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
   details {{ display:none; }} a.ev {{ background:none; }} }}
 </style></head><body>"""
 
