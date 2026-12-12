@@ -9,6 +9,7 @@ from pathlib import Path
 
 from casezero import __version__, exports
 from casezero.collect import DEFAULT_CLIENT_ID, CollectError, CollectPlan, Graph, collect, device_code_token, urllib_transport
+from casezero.evidence import open_evidence
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
 from casezero.report import render
@@ -18,7 +19,8 @@ from casezero.triage import TriageInput, run
 
 def _cmd_ingest(args: argparse.Namespace) -> int:
     try:
-        result = ingest(Path(args.evidence))
+        with open_evidence(Path(args.evidence)) as root:
+            result = ingest(root)
     except (NotADirectoryError, InputLimitError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -96,6 +98,36 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
     return 0
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    from casezero.coverage import measure
+    from casezero.detections import unrunnable
+
+    try:
+        with open_evidence(Path(args.evidence)) as root:
+            result = ingest(root)
+    except (NotADirectoryError, InputLimitError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    summary = result.summary()
+    cov = measure(result.events, unrunnable(result.events))
+    if args.json:
+        print(json.dumps({"summary": summary, "coverage": cov}, indent=2))
+    else:
+        print(f"{summary['events']:,} events from {len(result.files)} file(s), "
+              f"{summary['first_event'] or '?'} to {summary['last_event'] or '?'}")
+        marks = {"ok": "ok  ", "warn": "WARN", "missing": "MISS"}
+        for item in cov["checks"]:
+            print(f"  [{marks[item['status']]}] {item['check']}: {item['detail']}")
+        for name, info in cov["sources"].items():
+            for gap in info["gaps"]:
+                print(f"  gap in {info['label']}: {gap['from']} to {gap['to']} ({gap['hours']} h)")
+        unread = summary["unrecognized_records"] + summary["rejected_records"]
+        if unread:
+            print(f"  {unread:,} record(s) not understood. Run 'case-zero ingest' for the list.")
+    worst = {item["status"] for item in cov["checks"]}
+    return 1 if "missing" in worst else 0
 
 
 def _cmd_collect(args: argparse.Namespace) -> int:
@@ -231,14 +263,14 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     ingest_cmd = commands.add_parser("ingest", help="Parse an evidence folder into normalized events.")
-    ingest_cmd.add_argument("evidence", help="Folder with UAL, Entra sign-in and Entra audit exports.")
+    ingest_cmd.add_argument("evidence", help="Folder or .zip with UAL, Entra sign-in and Entra audit exports.")
     ingest_cmd.add_argument("--out", help="Write normalized events as NDJSON to this file.")
     ingest_cmd.add_argument("--json", action="store_true", help="Print the full report as JSON.")
     ingest_cmd.add_argument("--max-issues", type=int, default=50, help="Issues to show (default 50).")
     ingest_cmd.set_defaults(func=_cmd_ingest)
 
     triage_cmd = commands.add_parser("triage", help="Answer the first-hour questions and write the incident report.")
-    triage_cmd.add_argument("evidence", help="Folder with UAL, Entra sign-in and Entra audit exports.")
+    triage_cmd.add_argument("evidence", help="Folder or .zip with UAL, Entra sign-in and Entra audit exports.")
     triage_cmd.add_argument("--out", default="case-zero-report", help="Output folder for report.html, case.json and the exports.")
     triage_cmd.add_argument("--ip-db", help="Offline iptoasn.com TSV (ip2asn-combined.tsv) for ASN and hosting lookups.")
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
@@ -257,9 +289,14 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--allow", help="Allowlist TOML used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
 
+    doctor_cmd = commands.add_parser("doctor", help="Check what an evidence folder or ZIP covers before triage.")
+    doctor_cmd.add_argument("evidence", help="Evidence folder or .zip archive.")
+    doctor_cmd.add_argument("--json", action="store_true", help="Print the coverage as JSON.")
+    doctor_cmd.set_defaults(func=_cmd_doctor)
+
     verify_cmd = commands.add_parser("verify", help="Check a closed case against logs collected after the cleanup.")
     verify_cmd.add_argument("case", help="case.json from the original triage.")
-    verify_cmd.add_argument("evidence", help="Folder with logs exported after remediation.")
+    verify_cmd.add_argument("evidence", help="Folder or .zip with logs exported after remediation.")
     verify_cmd.add_argument("--out", default="case-zero-verify", help="Output folder for verify.html and verify.json.")
     verify_cmd.set_defaults(func=_cmd_verify)
 

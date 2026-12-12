@@ -20,6 +20,8 @@ from casezero.baseline import Baseline
 from casezero.allowlist import Allowlist, load as load_allowlist
 from casezero.detections import DETECTIONS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all
 from casezero.enrich import Enricher, IpDatabase, load_overrides
+from casezero.coverage import measure, window_notes
+from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import Event, Source
 
@@ -54,7 +56,7 @@ class TriageInput:
     allowlist: Path | None = None
 
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -68,7 +70,8 @@ def tenant_domains_from(events: list[Event]) -> set[str]:
 
 
 def run(params: TriageInput) -> dict[str, Any]:
-    ingested = ingest(params.evidence)
+    with open_evidence(params.evidence) as root:
+        ingested = ingest(root)
     overrides = load_overrides(params.ip_context) if params.ip_context else None
     ip_db = IpDatabase.load(params.ip_db) if params.ip_db else None
     allowlist = load_allowlist(params.allowlist) if params.allowlist else None
@@ -136,6 +139,7 @@ def analyze(
             cited.update(answer.get("evidence", []))
     for linked in blast["accounts"]:
         cited.update(linked["evidence"])
+    coverage = measure(events, skipped)
     case = {
         "schema_version": SCHEMA_VERSION,
         "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION},
@@ -161,7 +165,8 @@ def analyze(
         "suppressed": suppressed,
         "blast_radius": blast,
         "allowlist": allowlist.summary() if allowlist else None,
-        "cannot_determine": _limitations(ingested, events, skipped, findings, enricher),
+        "coverage": coverage,
+        "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
             for d in [*DETECTIONS, PIVOT]

@@ -716,6 +716,17 @@ def _minutes(start: datetime, end: datetime) -> int:
     return max(1, round((end - start).total_seconds() / 60))
 
 
+def unrunnable(events: list[Event]) -> list[dict]:
+    """The detections that can't run on these events, with the log sources they lack."""
+    present = {event.source for event in events}
+    skipped = []
+    for item in DETECTIONS:
+        missing = [source.value for source in item.needs if source not in present]
+        if missing:
+            skipped.append({"detection": item.id, "title": item.title, "missing_sources": missing})
+    return skipped
+
+
 def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
     """Run every detection. Returns findings and the detections that could not run."""
     ctx = Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in tenant_domains})

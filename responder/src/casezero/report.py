@@ -90,6 +90,7 @@ def render(case: dict[str, Any]) -> str:
         f'<p>{_overview(case, affected)}</p>',
         '</section>',
         _executive(case, affected),
+        _coverage(case),
     ]
 
     for account in affected:
@@ -154,6 +155,32 @@ def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
         f'<p class="muted">{len(case["cannot_determine"])} question(s) these logs cannot answer are listed under '
         '"What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove '
         'each action took effect.</p>',
+        '</section>',
+    ])
+
+
+COVERAGE_MARK = {"ok": ("v-green", "OK"), "warn": ("v-yellow", "Check"), "missing": ("v-red", "Missing")}
+
+
+def _coverage(case: dict[str, Any]) -> str:
+    cov = case.get("coverage")
+    if not cov:
+        return ""
+    rows = []
+    for item in cov["checks"]:
+        css, label = COVERAGE_MARK[item["status"]]
+        rows.append(f'<tr><td>{e(item["check"])}</td><td><span class="pill {css}">{label}</span></td>'
+                    f'<td>{e(item["detail"])}</td></tr>')
+    gaps = [f'<li>{e(info["label"])}: no records from {_time(g["from"])} to {_time(g["to"])} ({g["hours"]} h)</li>'
+            for info in cov["sources"].values() for g in info["gaps"]]
+    worst = {item["status"] for item in cov["checks"]}
+    lead = ("Every log source and key field is present." if worst == {"ok"} else
+            "Some evidence is missing or thin. Read the items marked below before relying on a negative answer.")
+    return "\n".join([
+        '<section class="coverage"><h2>What the evidence covers</h2>', f'<p class="muted">{lead}</p>',
+        '<table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>',
+        f'<tbody>{"".join(rows)}</tbody></table>',
+        f'<h3>Gaps</h3><ul>{"".join(gaps)}</ul>' if gaps else "",
         '</section>',
     ])
 
