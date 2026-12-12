@@ -50,6 +50,7 @@ jobs:
             out="$RUNNER_TEMP/synth-$scenario"
             case-zero generate --scenario "$scenario" --seed 7 --out "$out"
             case-zero ingest "$out/evidence"
+            case-zero triage "$out/evidence" --ip-context "$out/ground_truth.json" --out "$out/report"
           done
 
   backend-tests:

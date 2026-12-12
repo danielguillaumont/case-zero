@@ -1,0 +1,309 @@
+"""Render a case as one self-contained HTML file.
+
+The report is meant to be emailed to a business owner, attached to an
+insurance claim or handed to an IR firm, and printed to PDF from any browser.
+It has no external assets. Every value that came from a log is escaped,
+because log content is attacker-controlled.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from typing import Any
+
+PHASE_LABEL = {
+    "initial_access": "Initial access",
+    "persistence": "Persistence",
+    "defense_evasion": "Defense evasion",
+    "collection": "Collection",
+    "exfiltration": "Exfiltration",
+    "impact": "Impact",
+}
+QUESTIONS = (
+    ("compromised", "Was the account compromised?"),
+    ("first_access", "When and how did the attacker first get in?"),
+    ("mfa_bypass", "How did they get past MFA?"),
+    ("persistence", "What did they set up to keep access?"),
+    ("touched", "What did they touch?"),
+    ("still_active", "Are they still in?"),
+)
+
+
+def e(value: Any) -> str:
+    return html.escape("" if value is None else str(value), quote=True)
+
+
+def defang(value: str) -> str:
+    return value.replace(".", "[.]").replace("@", "[@]").replace("http", "hxxp")
+
+
+def _time(value: str | None) -> str:
+    return e(value.replace("T", " ").replace("Z", " UTC")) if value else "&mdash;"
+
+
+def _evidence_links(ids: list[str], limit: int = 6) -> str:
+    if not ids:
+        return ""
+    links = " ".join(f'<a class="ev" href="#ev-{e(i)}">{e(i.split(":", 1)[1][:8])}</a>' for i in ids[:limit])
+    more = f' <span class="muted">+{len(ids) - limit} more</span>' if len(ids) > limit else ""
+    return f'<div class="evrow"><span class="muted">Evidence</span> {links}{more}</div>'
+
+
+def _verdict_class(verdict: str) -> str:
+    return {"confirmed": "v-red", "likely": "v-orange", "possible": "v-yellow"}.get(verdict, "v-green")
+
+
+def render(case: dict[str, Any]) -> str:
+    scope = case["scope"]
+    accounts = case["accounts"]
+    affected = [a for a in accounts if a["verdict"] != "no_evidence"]
+    domain = ", ".join(scope["tenant_domains"]) or "unknown tenant"
+
+    parts = [
+        _head(f"Case Zero incident report: {domain}"),
+        '<main>',
+        '<header class="top">',
+        '<div class="brand">CASE//ZERO <span>incident report</span></div>',
+        f'<h1>{e(domain)}</h1>',
+        f'<p class="muted">Logs from {_time(scope["first_event"])} to {_time(scope["last_event"])} &middot; '
+        f'{scope["events"]:,} events &middot; {scope["users"]} accounts</p>',
+        '</header>',
+        f'<section class="verdict {_verdict_class(case["verdict"])}">',
+        f'<div class="vlabel">Overall verdict</div><div class="vtext">{e(case["verdict_text"])}</div>',
+        f'<p>{_overview(case, affected)}</p>',
+        '</section>',
+    ]
+
+    for account in affected:
+        parts.append(_account_section(case, account))
+
+    if not affected:
+        parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
+                     'Low severity observations, if any, are listed in the appendix.</p></section>')
+
+    parts.append(_limitations(case))
+    parts.append(_indicators(case, affected))
+    parts.append(_appendix(case))
+    parts.append(_integrity(case))
+    parts.append('</main>')
+    parts.append(_script())
+    parts.append('</body></html>')
+    return "\n".join(parts)
+
+
+def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
+    if not affected:
+        return ("Case Zero ran every check that the provided logs allow and found no evidence of account compromise. "
+                "Read the limitations below before treating this as an all-clear.")
+    names = ", ".join(e(a["user"]) for a in affected)
+    worst = affected[0]
+    first = worst["answers"]["first_access"].get("timestamp")
+    return (f"{len(affected)} account(s) affected: {names}. "
+            + (f"Earliest attacker activity: {_time(first)}. " if first else "")
+            + "The sections below answer the first-hour questions for each account, show the attacker's steps "
+              "in order, and list what to do now. Every statement links to the log records it rests on.")
+
+
+def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
+    rows = []
+    for key, question in QUESTIONS:
+        answer = account["answers"][key]
+        rows.append(
+            f'<div class="qa"><div class="q">{e(question)}</div><div class="a">{e(answer["answer"])}'
+            f'{_evidence_links(answer.get("evidence", []))}</div></div>'
+        )
+    story = []
+    for item in account["storyline"]:
+        story.append(
+            f'<li class="sev-{e(item["severity"])}"><div class="when">{_time(item["timestamp"])}</div>'
+            f'<div class="what"><span class="phase">{e(PHASE_LABEL.get(item["phase"], item["phase"]))}</span> '
+            f'<span class="sev">{e(item["severity"])}</span> <strong>{e(item["title"])}</strong>'
+            f'<p>{e(item["summary"])}</p>{_evidence_links(item["evidence"])}</div></li>'
+        )
+    fixes = []
+    for index, step in enumerate(account["remediation"], 1):
+        fixes.append(
+            f'<li><label><input type="checkbox"> <strong>{e(step["step"])}</strong></label>'
+            f'<div class="muted">{e(step["why"])}</div>'
+            f'<div class="cmd"><code>{e(step["command"])}</code><button class="copy" type="button">Copy</button></div></li>'
+        )
+    return "\n".join([
+        f'<section class="account"><h2>{e(account["user"])} <span class="pill {_verdict_class(account["verdict"])}">'
+        f'{e(account["verdict_text"])}</span></h2>',
+        '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
+        '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
+        _baseline_split(case, account),
+        '<h3>Do this now</h3>', '<ol class="fixes">', *fixes, '</ol>',
+        '</section>',
+    ])
+
+
+def _baseline_split(case: dict[str, Any], account: dict[str, Any]) -> str:
+    profile = case["baselines"].get(account["user"]) or {}
+    attacker = set(account["attacker_ips"])
+    rows = []
+    for row in profile.get("ip", [])[:20]:
+        kind = "attacker" if row["value"] in attacker else ("normal" if row["established"] else "unusual")
+        rows.append(
+            f'<tr class="{kind}"><td>{e(row["label"])}</td><td>{e(kind)}</td><td>{row["days"]}</td>'
+            f'<td>{row["count"]}</td><td>{_time(row["first_seen"])}</td><td>{_time(row["last_seen"])}</td></tr>'
+        )
+    agents = []
+    for row in profile.get("ua_family", [])[:10]:
+        agents.append(f'<tr class="{"normal" if row["established"] else "unusual"}"><td>{e(row["value"])}</td>'
+                      f'<td>{"normal" if row["established"] else "unusual"}</td><td>{row["days"]}</td><td>{row["count"]}</td></tr>')
+    return "\n".join([
+        '<h3>Normal for this user vs the attacker</h3>',
+        '<table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th>'
+        '<th>First seen</th><th>Last seen</th></tr></thead><tbody>', *rows, '</tbody></table>',
+        '<table class="grid narrow"><thead><tr><th>Sign-in client</th><th>Status</th><th>Days seen</th><th>Sign-ins</th>'
+        '</tr></thead><tbody>', *agents, '</tbody></table>',
+    ])
+
+
+def _limitations(case: dict[str, Any]) -> str:
+    items = "".join(f'<li><strong>{e(n["topic"])}.</strong> {e(n["detail"])}</li>' for n in case["cannot_determine"])
+    return f'<section><h2>What these logs cannot tell us</h2><ul class="limits">{items}</ul></section>'
+
+
+def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
+    rows = []
+    for ip, info in case["ip_context"].items():
+        if not info:
+            continue
+        rows.append(f'<tr><td><code>{e(defang(ip))}</code></td><td>{e(info.get("org") or "")}</td>'
+                    f'<td>{e("AS" + str(info["asn"]) if info.get("asn") else "")}</td><td>{e(info.get("country") or "")}</td>'
+                    f'<td>{"yes" if info.get("hosting") else "no" if info.get("hosting") is False else "unknown"}</td></tr>')
+    extra = []
+    for finding in case["findings"]:
+        facts = finding["facts"]
+        if facts.get("forward_to"):
+            extra.append(f'<li>Forwarding address <code>{e(defang(facts["forward_to"]))}</code></li>')
+        if finding["detection"] == "identity.oauth_consent":
+            extra.append(f'<li>OAuth app <code>{e(facts.get("app"))}</code> (app ID <code>{e(facts.get("app_id"))}</code>)</li>')
+        if finding["detection"] == "signin.scripted_client":
+            extra.append(f'<li>User agent <code>{e(facts.get("user_agent"))}</code></li>')
+        if finding["detection"] == "mailbox.suspicious_inbox_rule" and finding["severity"] != "low":
+            extra.append(f'<li>Inbox rule named <code>{e(facts.get("rule_name"))}</code></li>')
+    if not rows and not extra:
+        return ""
+    return "\n".join([
+        '<section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>',
+        '<table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr>'
+        '</thead><tbody>', *rows, '</tbody></table>',
+        f'<ul>{"".join(dict.fromkeys(extra))}</ul></section>',
+    ])
+
+
+def _appendix(case: dict[str, Any]) -> str:
+    rows = []
+    for event_id, event in case["evidence"].items():
+        prov = event["provenance"]
+        details = json.dumps(event["details"], indent=2, ensure_ascii=False, sort_keys=True)
+        rows.append(
+            f'<tr id="ev-{e(event_id)}"><td>{_time(event["timestamp"])}</td><td>{e(event["source"])}</td>'
+            f'<td>{e(event["operation"])}</td><td>{e(event["user"])}</td><td>{e(event["ip"])}</td>'
+            f'<td><code>{e(prov["file"])}</code> {e(prov["locator"])}<br><span class="muted">record {e(prov["record_id"])}'
+            f'<br>sha256 {e(prov["record_sha256"][:16])}&hellip;</span></td>'
+            f'<td><details><summary>fields</summary><pre>{e(details)}</pre></details></td></tr>'
+        )
+    low = [f for f in case["findings"] if f["severity"] in ("low", "info")]
+    low_rows = "".join(f'<li>{_time(f["timestamp"])} {e(f["user"])}: {e(f["summary"])}</li>' for f in low)
+    return "\n".join([
+        '<section class="appendix"><h2>Appendix A: evidence records</h2>',
+        '<p class="muted">Each record can be found again in the original export by file and line or index, '
+        'and verified by its SHA-256.</p>',
+        '<table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th>'
+        '<th>Source record</th><th></th></tr></thead><tbody>', *rows, '</tbody></table>',
+        f'<h3>Low severity observations</h3><ul>{low_rows or "<li>None.</li>"}</ul>',
+        '</section>',
+    ])
+
+
+def _integrity(case: dict[str, Any]) -> str:
+    files = "".join(
+        f'<tr><td><code>{e(f["path"])}</code></td><td>{f["records"]:,}</td><td>{f["parsed"]:,}</td>'
+        f'<td><code>{e(f["sha256"])}</code></td></tr>'
+        for f in case["scope"]["files"]
+    )
+    checks = "".join(f'<li><code>{e(d["id"])}</code> {e(d["title"])}</li>' for d in case["detections"])
+    tool = case["tool"]
+    return "\n".join([
+        '<section class="appendix"><h2>Appendix B: scope and integrity</h2>',
+        '<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead>'
+        f'<tbody>{files}</tbody></table>',
+        f'<p>Produced by {e(tool["name"])} {e(tool["version"])}, detection pack <code>{e(tool["detection_pack"][:16])}</code>. '
+        f'Case fingerprint <code>{e(case["case_sha256"])}</code>. Running the same version on the same files '
+        'produces the same fingerprint.</p>',
+        f'<details><summary>Checks that ran ({len(case["detections"])})</summary><ul>{checks}</ul></details>',
+        '</section>',
+    ])
+
+
+def _head(title: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>{e(title)}</title>
+<style>
+:root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8; }}
+* {{ box-sizing:border-box; }}
+body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
+main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
+h1 {{ font-size:28px; margin:4px 0; }} h2 {{ font-size:20px; margin:0 0 12px; }} h3 {{ font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }}
+section {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }}
+.top {{ padding:8px 0 4px; }} .brand {{ font-weight:800; letter-spacing:.08em; font-size:13px; }} .brand span {{ font-weight:500; color:var(--muted); letter-spacing:0; }}
+.muted {{ color:var(--muted); font-size:13px; }}
+.verdict {{ border-left:6px solid; }} .vlabel {{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
+.vtext {{ font-size:26px; font-weight:750; margin:2px 0 8px; }}
+.v-red {{ border-color:var(--red); }} .v-red .vtext, .pill.v-red {{ color:var(--red); }}
+.v-orange {{ border-color:var(--orange); }} .v-orange .vtext, .pill.v-orange {{ color:var(--orange); }}
+.v-yellow {{ border-color:var(--yellow); }} .v-yellow .vtext, .pill.v-yellow {{ color:var(--yellow); }}
+.v-green {{ border-color:var(--green); }} .v-green .vtext, .pill.v-green {{ color:var(--green); }}
+.pill {{ font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }}
+.qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }}
+.qa {{ display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); }} .qa:first-child {{ border-top:0; }}
+.q {{ background:var(--bg); padding:12px 14px; font-weight:600; }} .a {{ padding:12px 14px; }}
+.evrow {{ margin-top:6px; }} a.ev {{ font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:#eef2ff; border-radius:4px; padding:1px 5px; text-decoration:none; }}
+.story {{ list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }}
+.story li {{ position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }}
+.story li::before {{ content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }}
+.story li.sev-high::before {{ background:var(--red); }} .story li.sev-medium::before {{ background:var(--orange); }}
+.story .when {{ font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); }} .story p {{ margin:4px 0 0; }}
+.phase {{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }}
+.sev {{ font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }}
+.sev-high .sev {{ color:var(--red); }} .sev-medium .sev {{ color:var(--orange); }}
+table.grid {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }}
+table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }}
+table.grid th {{ color:var(--muted); font-weight:600; }} table.narrow {{ max-width:640px; }}
+tr.attacker td {{ background:#fef3f2; }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
+tr.unusual td:nth-child(2) {{ color:var(--orange); }}
+.fixes li {{ margin:0 0 14px; }} .cmd {{ display:flex; gap:8px; align-items:flex-start; margin-top:6px; }}
+.cmd code {{ flex:1; display:block; background:#0f172a; color:#e2e8f0; border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
+button.copy {{ border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }}
+code {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }}
+pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
+.limits li {{ margin-bottom:6px; }}
+table.evidence tr:target td {{ background:#fffbeb; }}
+@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
+@media print {{ body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
+  .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
+  details {{ display:none; }} a.ev {{ background:none; }} }}
+</style></head><body>"""
+
+
+def _script() -> str:
+    return """<script>
+document.querySelectorAll('button.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var text = button.previousElementSibling.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+    });
+  });
+});
+</script>"""

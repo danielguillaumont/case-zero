@@ -304,6 +304,25 @@ def _benign_tenant(tenant: Tenant) -> dict[str, Any]:
         ],
         label="benign_control",
     )
+    # Routine directory activity, including a genuine MFA registration from the
+    # office: the same audit event an attacker produces, from a familiar place.
+    newcomer = f"{USERS[7][0]}@{DOMAIN}"
+    admin = f"{USERS[0][0]}@{DOMAIN}"
+    tenant.audit_record(
+        START + timedelta(days=1, hours=14, minutes=5), "User registered security info", "UserManagement",
+        actor=newcomer, ip=OFFICE_IP, service="Authentication Methods",
+        targets=[{"id": tenant.new_id(), "type": "User", "displayName": newcomer, "userPrincipalName": newcomer}],
+        additional={"User-Agent": WINDOWS_CHROME, "Method": "Microsoft Authenticator"},
+        label="benign_control",
+    )
+    for day in (1, 4, 9):
+        member = f"{rng.choice(USERS)[0]}@{DOMAIN}"
+        tenant.audit_record(
+            START + timedelta(days=day, hours=15, minutes=rng.randint(0, 59)), "Add member to group", "GroupManagement",
+            actor=admin, ip=OFFICE_IP,
+            targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": member},
+                     {"id": tenant.new_id(), "type": "Group", "displayName": "Front Desk"}],
+        )
     return {"profiles": profiles, "traveller": traveller}
 
 

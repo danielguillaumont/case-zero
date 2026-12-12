@@ -5,9 +5,8 @@ Point it at a tenant's log export and it answers the first hour questions:
 was the account compromised, how did they get in, what did they set up to
 stay in, what did they touch, and are they still there.
 
-> Status: v3 week 1. Ingestion, provenance and the synthetic scenario
-> generator are done. Detections, verdict and report come next. See
-> [ADR 0001](../docs/adr/0001-bec-first-responder.md).
+See the [main README](../README.md) for what Case Zero answers and why, and
+[ADR 0001](../docs/adr/0001-bec-first-responder.md) for the decision record.
 
 ## Install
 
@@ -19,12 +18,29 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-## Try it on a synthetic incident
+## Commands
 
 ```powershell
-.\.venv\Scripts\case-zero.exe generate --scenario aitm --seed 7 --out .\demo
-.\.venv\Scripts\case-zero.exe ingest .\demo\evidence --out .\demo\events.ndjson
+case-zero demo                                   # synthetic incident, triaged, report written
+case-zero triage .\evidence --out .\report       # the real thing
+case-zero triage .\evidence --ip-db ip2asn-combined.tsv --domain contoso.com
+case-zero generate --scenario aitm --seed 7 --out .\scenario
+case-zero ingest .\evidence --out events.ndjson   # normalized events plus an ingest report
 ```
+
+## Modules
+
+| Module | Job |
+|---|---|
+| `reader`, `parsers/`, `ingest` | Bounded reading, shape-based parsing, provenance, de-duplication |
+| `enrich` | Offline ASN, country and hosting context |
+| `baseline` | What is normal per user and per tenant |
+| `detections` | The versioned detection pack |
+| `triage` | Verdicts, first-hour answers, limitations, remediation |
+| `report` | Self-contained, escaped, printable HTML |
+| `synth` | Seeded synthetic tenants with labeled ground truth |
+
+## Try it on a synthetic incident
 
 Scenarios: `clean`, `aitm` (adversary-in-the-middle session theft),
 `mfa_fatigue` (push bombing, new MFA method, external forwarding) and
