@@ -79,6 +79,15 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     except (NotADirectoryError, FileNotFoundError, InputLimitError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if getattr(args, "previous", None):
+        from casezero.diff import compare, headline
+
+        try:
+            previous = json.loads(Path(args.previous).read_text(encoding="utf-8"))
+            case["since_last_run"] = compare(previous, case)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"error: --previous: cannot read {args.previous}: {exc}", file=sys.stderr)
+            return 2
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "case.json").write_text(json.dumps(case, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -94,6 +103,8 @@ def _cmd_triage(args: argparse.Namespace) -> int:
             print(f"    {key.replace('_', ' ')}: {account['answers'][key]['answer']}")
     if case["suppressed"]:
         print(f"  {len(case['suppressed'])} finding(s) suppressed by the allowlist (listed in the report).")
+    if case.get("since_last_run"):
+        print(headline(case["since_last_run"]))
     print(f"Report: {out / 'report.html'}")
     print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
@@ -237,6 +248,23 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _cmd_diff(args: argparse.Namespace) -> int:
+    """Compare two case.json files from the same tenant."""
+    from casezero.diff import compare, markdown
+
+    try:
+        old, new = (json.loads(Path(p).read_text(encoding="utf-8")) for p in (args.old, args.new))
+        result = compare(old, new)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    text = json.dumps(result, indent=2) + "\n" if args.json else markdown(result)
+    print(text, end="")
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    return 1 if result["worse"] else 0
+
+
 def _cmd_sweep(args: argparse.Namespace) -> int:
     """Triage every tenant under a folder and write a portfolio page."""
     from casezero.sweep import sweep
@@ -335,6 +363,7 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
     triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
     triage_cmd.add_argument("--allow", help="Allowlist TOML of known networks, planned travel and sanctioned automation.")
+    triage_cmd.add_argument("--previous", help="An earlier case.json for this tenant: adds a 'Since last run' section.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
     collect_cmd = commands.add_parser("collect", help="Pull the logs from Microsoft Graph (read-only, device code sign-in).")
@@ -378,6 +407,13 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Fail below this share of true attacker IPs found (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
+
+    diff_cmd = commands.add_parser("diff", help="What changed between two triages of the same tenant.")
+    diff_cmd.add_argument("old", help="The earlier case.json.")
+    diff_cmd.add_argument("new", help="The later case.json.")
+    diff_cmd.add_argument("--json", action="store_true", help="Print JSON instead of Markdown.")
+    diff_cmd.add_argument("--out", help="Also write the output to this file.")
+    diff_cmd.set_defaults(func=_cmd_diff)
 
     sweep_cmd = commands.add_parser("sweep", help="Triage every tenant under a folder (one evidence folder or ZIP each).")
     sweep_cmd.add_argument("folder", help="Folder with one evidence folder or .zip per tenant.")

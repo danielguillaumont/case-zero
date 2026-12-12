@@ -92,6 +92,7 @@ def render(case: dict[str, Any]) -> str:
         f'<div class="vlabel">Overall verdict</div><div class="vtext">{e(case["verdict_text"])}</div>',
         f'<p>{_overview(case, affected)}</p>',
         '</section>',
+        _since_last_run(case),
         _executive(case, affected),
         _coverage(case),
         _timeline(case, affected, anchors),
@@ -116,6 +117,37 @@ def render(case: dict[str, Any]) -> str:
     parts.append('</body></html>')
     parts[1] = _nav(affected, anchors, "\n".join(parts))
     return "\n".join(parts)
+
+
+def _since_last_run(case: dict[str, Any]) -> str:
+    d = case.get("since_last_run")
+    if not d:
+        return ""
+    from casezero.diff import headline
+
+    items = []
+    for a in d["accounts"]["new"]:
+        items.append(f'<li><strong>Newly at risk:</strong> {e(a["user"])} ({e(a["verdict"])})</li>')
+    for a in d["accounts"]["changed"]:
+        items.append(f'<li><strong>Verdict changed:</strong> {e(a["user"])}: {e(a["from"])} &rarr; {e(a["to"])}</li>')
+    for a in d["accounts"]["cleared"]:
+        items.append(f'<li><strong>Cleared:</strong> {e(a["user"])} (was {e(a["verdict"])})</li>')
+    for f in d["findings"]["new"][:20]:
+        items.append(f'<li><strong>New finding:</strong> {_time(f["timestamp"])} {e(f["user"])}: {e(f["title"])}</li>')
+    for h in d["footholds"]["new"]:
+        items.append(f'<li><strong>New foothold:</strong> {e(h["user"])}: {e(h["what"])}</li>')
+    for h in d["footholds"]["removed"]:
+        items.append(f'<li><strong>Foothold no longer seen:</strong> {e(h["user"])}: {e(h["what"])}</li>')
+    if d["indicators"]["new"]:
+        items.append(f'<li><strong>New indicators:</strong> {e(", ".join(defang(i) for i in d["indicators"]["new"][:20]))}</li>')
+    if d["people_to_warn"]["new"]:
+        items.append(f'<li><strong>More people to warn:</strong> {e(", ".join(d["people_to_warn"]["new"][:20]))}</li>')
+    return "\n".join([
+        f'<section class="since {"v-red" if d["worse"] else "v-green"}" id="since"><h2>Since last run</h2>',
+        f'<p>{e(headline(d))} <span class="muted">Previous run covered logs to {_time(d["previous"]["last_event"])}.</span></p>',
+        f'<ul>{"".join(items)}</ul>' if items else "",
+        '</section>',
+    ])
 
 
 def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
@@ -197,7 +229,7 @@ def _coverage(case: dict[str, Any]) -> str:
 
 
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
-    links = [("summary", "Summary"), ("coverage", "Coverage")]
+    links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
@@ -585,7 +617,7 @@ h1 {{ font-size:28px; margin:4px 0; }} h2 {{ font-size:20px; margin:0 0 12px; }}
 section {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }}
 .top {{ padding:8px 0 4px; }} .brand {{ font-weight:800; letter-spacing:.08em; font-size:13px; }} .brand span {{ font-weight:500; color:var(--muted); letter-spacing:0; }}
 .muted {{ color:var(--muted); font-size:13px; }}
-.verdict {{ border-left:6px solid; }} .vlabel {{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
+.verdict, .since {{ border-left:6px solid; }} .vlabel {{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
 .vtext {{ font-size:26px; font-weight:750; margin:2px 0 8px; }}
 .v-red {{ border-color:var(--red); }} .v-red .vtext, .pill.v-red {{ color:var(--red); }}
 .v-orange {{ border-color:var(--orange); }} .v-orange .vtext, .pill.v-orange {{ color:var(--orange); }}

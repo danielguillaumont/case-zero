@@ -639,6 +639,20 @@
           }
         }
       }
+    },
+    "since_last_run": {
+      "type": "object",
+      "description": "Comparison with an earlier case.json of the same tenant (triage --previous). Not covered by case_sha256.",
+      "required": [
+        "verdict",
+        "accounts",
+        "findings",
+        "footholds",
+        "indicators",
+        "people_to_warn",
+        "worse",
+        "unchanged"
+      ]
     }
   },
   "$defs": {

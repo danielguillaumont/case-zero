@@ -160,6 +160,17 @@ Each check is passed, failed or unknown, with the log record behind it:
 
 BEC rarely stops at one mailbox. After the per-account verdicts, Case Zero takes every IP and OAuth app confirmed on a compromised account and searches every other account in the logs for it. An account that signed in from the attacker's residential proxy two days later is confirmed even when nothing else about the sign-in looks wrong. Accounts that only saw failed attempts are listed as targeted. Mail the attacker sent from the compromised account is listed with the message trace command that finds its recipients. All of this lands in a **Blast radius** section of the report.
 
+## What changed since this morning
+
+During a live incident you pull the logs again every few hours. Give triage the previous case and the report opens with **Since last run**: accounts newly at risk or cleared, verdict changes, new findings, footholds that appeared or are gone, new indicators and more people to warn.
+
+```
+case-zero triage .\evidence-2pm --previous .\report-9am\case.json --out .\report-2pm
+case-zero diff .\report-9am\case.json .\report-2pm\case.json      # Markdown for the ticket, or --json
+```
+
+`diff` exits 1 when things got worse, so it can gate an alert.
+
 ## Many tenants at once
 
 An MSP or a small IR team looks after dozens of tenants. Put one evidence folder or ZIP per tenant in a folder and sweep them all:
