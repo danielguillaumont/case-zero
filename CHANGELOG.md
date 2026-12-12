@@ -13,6 +13,8 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 - **`case-zero verify case.json <new evidence>`** checks a closed case against logs exported after remediation. It confirms that sessions were revoked and the password was reset after the last attacker activity, that every persistence item was removed, and that no attacker IP or app has been seen since. It also re-triages the new logs for anything new. Each check passes, fails or is unknown, with evidence. It writes `verify.html` and `verify.json`, and the exit code is 0 only when everything passes.
 - `casezero.synth.followup` generates post-incident logs with a full, partial or no cleanup, so the verifier is graded on every attack scenario.
 - `aitm_spread` scenario: AiTM on one account, internal phishing, then a second account taken over behind a residential proxy that only the pivot ties to the first.
+- **Exports for the rest of the response.** Every triage also writes `timeline.csv` (Timesketch's CSV import format, one row per cited record with its provenance), `indicators.csv` and `indicators.stix.json` (STIX 2.1 indicators for attacker IPs and forwarding addresses). All three are deterministic and guarded against spreadsheet formula injection.
+- **Executive summary** at the top of the report: dates, accounts compromised or suspected, what the attacker did, footholds left behind, and the open actions. It prints on its own page for the owner, the insurer or counsel.
 - Sign-in parsing keeps `authenticationProtocol` and `originalTransferMethod`.
 - `case.json` carries `schema_version` and is described by a JSON Schema in `docs/schema/`.
 

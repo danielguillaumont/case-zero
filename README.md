@@ -119,6 +119,18 @@ For every affected account:
 
 Plus a timeline of the attacker's steps, the user's normal IPs and clients next to the attacker's, a remediation checklist with the PowerShell and Graph commands to run, defanged indicators, and an explicit list of **what these logs cannot tell you** (no MailItemsAccessed without Audit Premium, missing log sources, short windows).
 
+## Hand off to other tools
+
+Every triage also writes three files next to the report:
+
+| File | For |
+|---|---|
+| `timeline.csv` | Import into [Timesketch](https://timesketch.org/) (or any spreadsheet). One row per cited log record, with the findings that cite it and the file, locator and SHA-256 it came from. |
+| `indicators.csv` | Attacker IPs, user agents, forwarding addresses, inbox rule names and OAuth app IDs, with first-seen times and the accounts they touched. |
+| `indicators.stix.json` | A STIX 2.1 bundle of the IP and email indicators, ready for a TIP, MISP or a blocklist. |
+
+The exports are deterministic, so the same case always produces the same bytes.
+
 ## Prove the cleanup worked
 
 After remediation, export the logs again and check the closed case against them:

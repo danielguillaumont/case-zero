@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from casezero import __version__
+from casezero import __version__, exports
 from casezero.collect import DEFAULT_CLIENT_ID, CollectError, CollectPlan, Graph, collect, device_code_token, urllib_transport
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
@@ -81,6 +81,7 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "case.json").write_text(json.dumps(case, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (out / "report.html").write_text(render(case), encoding="utf-8")
+    exported = exports.write_all(case, out)
 
     print(f"Verdict: {case['verdict_text']}")
     for account in case["accounts"]:
@@ -92,6 +93,7 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     if case["suppressed"]:
         print(f"  {len(case['suppressed'])} finding(s) suppressed by the allowlist (listed in the report).")
     print(f"Report: {out / 'report.html'}")
+    print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
     return 0
 
@@ -189,7 +191,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     triage_cmd = commands.add_parser("triage", help="Answer the first-hour questions and write the incident report.")
     triage_cmd.add_argument("evidence", help="Folder with UAL, Entra sign-in and Entra audit exports.")
-    triage_cmd.add_argument("--out", default="case-zero-report", help="Output folder for report.html and case.json.")
+    triage_cmd.add_argument("--out", default="case-zero-report", help="Output folder for report.html, case.json and the exports.")
     triage_cmd.add_argument("--ip-db", help="Offline iptoasn.com TSV (ip2asn-combined.tsv) for ASN and hosting lookups.")
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
     triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
