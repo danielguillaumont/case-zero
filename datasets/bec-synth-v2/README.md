@@ -41,24 +41,25 @@ Tenant addresses are in the RFC 5737 documentation ranges, attacker addresses in
 
 ## Held-out scoreboard
 
-`case-zero evaluate` generates fresh cases on seeds that no test uses, with every property above redrawn, triages them and grades the result against the ground truth. CI runs it on every change and fails below 95% detection, below 95% finding precision, or on any innocent account flagged.
+`case-zero evaluate` generates fresh cases on seeds that no test uses, with every property above redrawn, triages them and grades the result against the ground truth. CI runs it on every change and fails below 95% detection, below 95% finding precision, below 95% of attacker IPs found, or on any innocent account flagged.
 
 - *Victim caught*: the victim's verdict is confirmed or likely.
 - *Precision*: the share of medium-or-higher findings that rest on at least one attacker record.
+- *Attacker IPs found*: the share of the attacker's true IP addresses that end up in the case's indicators.
 - *Attacker records cited*: the share of the attacker's records that some medium-or-higher finding cites. Spray is low by design: the failed attempts against other accounts are summarised, not cited one by one.
 
 Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and naming redrawn per seed.
 
-| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited |
-|---|---:|---:|---:|---:|---:|
-| `clean` | 100 | n/a | n/a | 0 | n/a |
-| `aitm` | 100 | 100.0% | 100.0% | 0 | 96.1% |
-| `mfa_fatigue` | 100 | 100.0% | 100.0% | 0 | 100.0% |
-| `oauth_consent` | 100 | 100.0% | 100.0% | 0 | 100.0% |
-| `device_code` | 100 | 100.0% | 100.0% | 0 | 99.5% |
-| `spray` | 100 | 100.0% | 100.0% | 0 | 46.2% |
-| `app_persistence` | 100 | 100.0% | 100.0% | 0 | 99.3% |
-| `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 95.2% |
+| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited | Attacker IPs found |
+|---|---:|---:|---:|---:|---:|---:|
+| `clean` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `aitm` | 100 | 100.0% | 100.0% | 0 | 96.1% | 100.0% |
+| `mfa_fatigue` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `oauth_consent` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `device_code` | 100 | 100.0% | 100.0% | 0 | 99.5% | 100.0% |
+| `spray` | 100 | 100.0% | 100.0% | 0 | 46.2% | 100.0% |
+| `app_persistence` | 100 | 100.0% | 100.0% | 0 | 99.3% | 100.0% |
+| `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 95.9% | 100.0% |
 
 | Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
 |---|---:|---:|---:|---:|
@@ -66,19 +67,19 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `identity.app_credential_added` | 200 | 200 | 100.0% | 100 |
 | `identity.mfa_method_added` | 100 | 100 | 100.0% | 100 |
 | `identity.oauth_consent` | 100 | 100 | 100.0% | 100 |
-| `mail.bulk_access_unfamiliar` | 399 | 399 | 100.0% | 399 |
-| `mail.send_from_unfamiliar` | 399 | 399 | 100.0% | 300 |
+| `mail.bulk_access_unfamiliar` | 400 | 400 | 100.0% | 400 |
+| `mail.send_from_unfamiliar` | 400 | 400 | 100.0% | 300 |
 | `mailbox.external_forwarding` | 100 | 100 | 100.0% | 100 |
 | `mailbox.suspicious_inbox_rule` | 300 | 300 | 100.0% | 200 |
-| `pivot.shared_infrastructure` | 16 | 16 | 100.0% | 16 |
+| `pivot.shared_infrastructure` | 15 | 15 | 100.0% | 15 |
 | `signin.device_code_phish` | 100 | 100 | 100.0% | 100 |
 | `signin.mfa_fatigue` | 100 | 100 | 100.0% | 100 |
-| `signin.new_country` | 229 | 229 | 100.0% | 208 |
-| `signin.scripted_client` | 223 | 223 | 100.0% | 223 |
+| `signin.new_country` | 230 | 230 | 100.0% | 209 |
+| `signin.scripted_client` | 230 | 230 | 100.0% | 230 |
 | `signin.spray_success` | 100 | 100 | 100.0% | 100 |
 | `signin.unfamiliar_infrastructure` | 413 | 413 | 100.0% | 413 |
 
-Overall: victims caught 100.0%, finding precision 100.0%, 0 innocent account(s) flagged.
+Overall: victims caught 100.0%, finding precision 100.0%, attacker IPs found 100.0%, 0 innocent account(s) flagged.
 
 Running this scoreboard found a real gap, which v4 fixes. When an AiTM kit used a residential proxy, the sign-in was no longer flagged as hosting, and some victims stayed at *likely*. v4 adds a same-source chain to the verdict: a high-severity action from an address the user has never used, which also carried a flagged sign-in, confirms the account.
 

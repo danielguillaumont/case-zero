@@ -2,7 +2,9 @@
 
 All notable changes to Case Zero are recorded here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [5.0.0] - 2026-12-12
+
+v5 makes Case Zero fit for a real engagement: check the export before you trust it, answer what the attacker read and who got their mail, handle a full month from a 1,000-seat tenant, and work the report interactively. The plan is in [docs/roadmap/v5-plan.md](docs/roadmap/v5-plan.md).
 
 ### Added
 

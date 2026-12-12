@@ -11,7 +11,7 @@ Case Zero is a first responder for Microsoft 365 business email compromise (BEC)
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen)
 ![Runs](https://img.shields.io/badge/runs-offline-informational)
 
-![Case Zero incident report](docs/screenshots/v4-report.png)
+![Case Zero incident report](docs/screenshots/v5-report.png)
 
 Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) (download and open in a browser).
 
@@ -222,7 +222,7 @@ Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.l
 
 That's one core on a cloud VM. Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
 
-688 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+690 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
