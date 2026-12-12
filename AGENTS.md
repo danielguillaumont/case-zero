@@ -2,7 +2,7 @@
 
 ## Mission and source of truth
 
-CASE//ZERO is being rebuilt as an offline first responder for Microsoft 365 business email compromise. The decision and its reasons are in `docs/adr/0001-bec-first-responder.md`. New work goes in `responder/` (Python 3.12+, standard library first, local only). The v2 SOC application in `backend/` and `frontend/` is kept unchanged until the responder replaces it, and `docs/v2/roadmap/` is historical context for v2 only. The current plan is `docs/roadmap/v6-plan.md`.
+CASE//ZERO is being rebuilt as an offline first responder for Microsoft 365 business email compromise. The decision and its reasons are in `docs/adr/0001-bec-first-responder.md`. New work goes in `responder/` (Python 3.12+, standard library first, local only). The v2 SOC application in `backend/` and `frontend/` is kept unchanged until the responder replaces it, and `docs/v2/roadmap/` is historical context for v2 only. The current plan is `docs/roadmap/v7-plan.md`.
 
 ## Working agreement
 
