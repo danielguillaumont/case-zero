@@ -71,9 +71,10 @@ def _cmd_triage(args: argparse.Namespace) -> int:
                 ip_context=Path(args.ip_context) if args.ip_context else None,
                 ip_db=Path(args.ip_db) if args.ip_db else None,
                 tenant_domains=tuple(args.domain or ()),
+                allowlist=Path(args.allow) if getattr(args, "allow", None) else None,
             )
         )
-    except (NotADirectoryError, InputLimitError, ValueError) as exc:
+    except (NotADirectoryError, FileNotFoundError, InputLimitError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     out = Path(args.out)
@@ -88,6 +89,8 @@ def _cmd_triage(args: argparse.Namespace) -> int:
         print(f"  {account['user']}: {account['verdict_text']}")
         for key in ("first_access", "mfa_bypass", "persistence", "still_active"):
             print(f"    {key.replace('_', ' ')}: {account['answers'][key]['answer']}")
+    if case["suppressed"]:
+        print(f"  {len(case['suppressed'])} finding(s) suppressed by the allowlist (listed in the report).")
     print(f"Report: {out / 'report.html'}")
     print(f"Case fingerprint: {case['case_sha256']}")
     return 0
@@ -167,6 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--ip-db", help="Offline iptoasn.com TSV (ip2asn-combined.tsv) for ASN and hosting lookups.")
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
     triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
+    triage_cmd.add_argument("--allow", help="Allowlist TOML of known networks, planned travel and sanctioned automation.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
     collect_cmd = commands.add_parser("collect", help="Pull the logs from Microsoft Graph (read-only, device code sign-in).")
@@ -177,6 +181,7 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--client-id", default=DEFAULT_CLIENT_ID, help="Public client app ID to sign in with.")
     collect_cmd.add_argument("--triage", action="store_true", help="Triage the collected logs straight away.")
     collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
+    collect_cmd.add_argument("--allow", help="Allowlist TOML used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
 
     data_cmd = commands.add_parser("dataset", help="Build or verify the synthetic BEC dataset.")
