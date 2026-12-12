@@ -358,7 +358,7 @@ def _forwarding(ctx: Context):
             continue
         params = {str(k).lower(): str(v) for k, v in (event.details.get("parameters") or {}).items()}
         target = params.get("forwardingsmtpaddress") or params.get("forwardingaddress")
-        if not target or not ctx.is_external(target):
+        if not target or target.strip("$ ").lower() in ("null", "none", "") or not ctx.is_external(target):
             continue
         address = target.removeprefix("smtp:").removeprefix("SMTP:")
         yield Finding(

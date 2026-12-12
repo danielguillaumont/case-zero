@@ -395,3 +395,52 @@ document.querySelectorAll('button.copy').forEach(function (button) {
   });
 });
 </script>"""
+
+
+VERIFY_TEXT = {
+    "pass": ("Cleanup verified", "v-green"),
+    "fail": ("Cleanup incomplete", "v-red"),
+    "unknown": ("Cleanup not fully verifiable", "v-yellow"),
+}
+STATUS_PILL = {"pass": ("passed", "v-green"), "fail": ("failed", "v-red"), "unknown": ("unknown", "v-yellow")}
+
+
+def render_verify(case: dict[str, Any], result: dict[str, Any]) -> str:
+    """The remediation check as a one-page report."""
+    domain = ", ".join(case["scope"]["tenant_domains"]) or "unknown tenant"
+    title, css = VERIFY_TEXT[result["status"]]
+    ev = result["evidence"]
+    rows = "".join(
+        f'<tr><td>{e(c["account"])}</td><td>{e(c["check"])}</td>'
+        f'<td><span class="pill {STATUS_PILL[c["status"]][1]}">{STATUS_PILL[c["status"]][0]}</span></td>'
+        f'<td>{e(c["detail"])}{_evidence_links(c["evidence"])}</td></tr>'
+        for c in result["checks"]
+    )
+    records = "".join(
+        f'<tr id="ev-{e(event_id)}"><td>{_time(r["timestamp"])}</td><td>{e(r["source"])}</td><td>{e(r["operation"])}</td>'
+        f'<td>{e(r["user"])}</td><td>{e(r["ip"])}</td><td><code>{e(r["provenance"]["file"])}</code> {e(r["provenance"]["locator"])}</td></tr>'
+        for event_id, r in result["records"].items()
+    )
+    counts = result["counts"]
+    return "\n".join([
+        _head(f"Case Zero cleanup check: {domain}"),
+        '<main>',
+        '<header class="top"><div class="brand">CASE//ZERO <span>cleanup check</span></div>',
+        f'<h1>{e(domain)}</h1>',
+        f'<p class="muted">New logs from {_time(ev["first_event"])} to {_time(ev["last_event"])} &middot; {ev["events"]:,} events '
+        f'&middot; checked against case <code>{e((result["case_sha256"] or "")[:16])}</code></p></header>',
+        f'<section class="verdict {css}"><div class="vlabel">Result</div><div class="vtext">{e(title)}</div>',
+        f'<p>{counts["pass"]} check(s) passed, {counts["fail"]} failed, {counts["unknown"]} could not be checked from these logs. '
+        + ('Every failed check is something the attacker can still use.' if counts["fail"] else
+           'Unknown checks need the missing log source, or a manual check.' if counts["unknown"] else
+           'Every persistence item is gone, sessions were revoked, and the attacker has not been seen since.')
+        + '</p></section>',
+        '<section><h2>Checks</h2><table class="grid"><thead><tr><th>Account</th><th>Check</th><th>Result</th><th>Detail</th></tr>'
+        f'</thead><tbody>{rows}</tbody></table></section>',
+        '<section class="appendix"><h2>Evidence records</h2><table class="grid evidence"><thead><tr><th>Time</th><th>Log</th>'
+        f'<th>Operation</th><th>Account</th><th>IP</th><th>Source record</th></tr></thead><tbody>{records or "<tr><td colspan=6>None.</td></tr>"}</tbody></table>',
+        f'<p class="muted">Produced by case-zero {e(result["tool"]["version"])}. Check fingerprint <code>{e(result["verify_sha256"])}</code>.</p></section>',
+        '</main>',
+        _script(),
+        '</body></html>',
+    ])

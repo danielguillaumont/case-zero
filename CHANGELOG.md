@@ -10,11 +10,15 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 - Five detections for current tradecraft: device code phishing, password spray followed by a success, credentials or owners added to an app, admin role and Conditional Access or tenant security changes, and anonymous or external sharing links. The pack now has 19 checks.
 - Three synthetic scenarios to match (`device_code`, `spray`, `app_persistence`), with benign look-alikes for each. They're graded on 20 seeds like the original three. The published `bec-synth-v1` dataset is unchanged.
 - **Blast radius.** After the per-account verdicts, Case Zero pivots on every IP and OAuth app confirmed on a compromised account. It confirms other accounts that used them, lists accounts that were only targeted, and lists the attacker's sent mail with the message trace command to find recipients. This shows up as a new report section and as `case.json` → `blast_radius`.
+- **`case-zero verify case.json <new evidence>`** checks a closed case against logs exported after remediation. It confirms that sessions were revoked and the password was reset after the last attacker activity, that every persistence item was removed, and that no attacker IP or app has been seen since. It also re-triages the new logs for anything new. Each check passes, fails or is unknown, with evidence. It writes `verify.html` and `verify.json`, and the exit code is 0 only when everything passes.
+- `casezero.synth.followup` generates post-incident logs with a full, partial or no cleanup, so the verifier is graded on every attack scenario.
 - `aitm_spread` scenario: AiTM on one account, internal phishing, then a second account taken over behind a residential proxy that only the pivot ties to the first.
 - Sign-in parsing keeps `authenticationProtocol` and `originalTransferMethod`.
 - `case.json` carries `schema_version` and is described by a JSON Schema in `docs/schema/`.
 
 ### Fixed
+
+- Clearing forwarding (`Set-Mailbox -ForwardingSmtpAddress $null`) was reported as forwarding to an external address.
 
 - An IP with an AS number but no network name is labelled `AS64510`, not `AS (AS64510)`.
 

@@ -114,6 +114,29 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_verify(args: argparse.Namespace) -> int:
+    from casezero.report import render_verify
+    from casezero.verify import verify
+
+    try:
+        case = json.loads(Path(args.case).read_text(encoding="utf-8"))
+        result = verify(case, Path(args.evidence))
+    except (OSError, json.JSONDecodeError, NotADirectoryError, InputLimitError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "verify.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "verify.html").write_text(render_verify(case, result), encoding="utf-8")
+    marks = {"pass": "ok  ", "fail": "FAIL", "unknown": "??  "}
+    for check in result["checks"]:
+        print(f"  [{marks[check['status']]}] {check['account']}: {check['check']}. {check['detail']}")
+    print(f"Cleanup: {result['status'].upper()} ({result['counts']['pass']} passed, {result['counts']['fail']} failed, "
+          f"{result['counts']['unknown']} unknown)")
+    print(f"Report: {out / 'verify.html'}")
+    return 0 if result["status"] == "pass" else 1
+
+
 def _cmd_dataset(args: argparse.Namespace) -> int:
     from casezero.synth.dataset import build, verify
 
@@ -183,6 +206,12 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
     collect_cmd.add_argument("--allow", help="Allowlist TOML used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
+
+    verify_cmd = commands.add_parser("verify", help="Check a closed case against logs collected after the cleanup.")
+    verify_cmd.add_argument("case", help="case.json from the original triage.")
+    verify_cmd.add_argument("evidence", help="Folder with logs exported after remediation.")
+    verify_cmd.add_argument("--out", default="case-zero-verify", help="Output folder for verify.html and verify.json.")
+    verify_cmd.set_defaults(func=_cmd_verify)
 
     data_cmd = commands.add_parser("dataset", help="Build or verify the synthetic BEC dataset.")
     data_cmd.add_argument("--out", required=True, help="Dataset folder.")
