@@ -77,8 +77,10 @@ def render(case: dict[str, Any]) -> str:
     affected = [a for a in accounts if a["verdict"] != "no_evidence"]
     domain = ", ".join(scope["tenant_domains"]) or "unknown tenant"
 
+    anchors = {id(account): f"acct-{index}" for index, account in enumerate(affected, 1)}
     parts = [
         _head(f"Case Zero incident report: {domain}"),
+        "",  # navigation, filled in once the sections exist
         '<main>',
         '<header class="top">',
         '<div class="brand">CASE//ZERO <span>incident report</span></div>',
@@ -92,10 +94,11 @@ def render(case: dict[str, Any]) -> str:
         '</section>',
         _executive(case, affected),
         _coverage(case),
+        _timeline(case, affected, anchors),
     ]
 
     for account in affected:
-        parts.append(_account_section(case, account))
+        parts.append(_account_section(case, account, anchors[id(account)]))
 
     if not affected:
         parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
@@ -111,6 +114,7 @@ def render(case: dict[str, Any]) -> str:
     parts.append('</main>')
     parts.append(_script())
     parts.append('</body></html>')
+    parts[1] = _nav(affected, anchors, "\n".join(parts))
     return "\n".join(parts)
 
 
@@ -156,7 +160,7 @@ def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
     todo = "".join(f"<li>{e(a)}</li>" for a in actions[:8])
     more = f'<p class="muted">+{len(actions) - 8} more steps in the account sections.</p>' if len(actions) > 8 else ""
     return "\n".join([
-        '<section class="exec"><h2>Executive summary</h2>',
+        '<section class="exec" id="summary"><h2>Executive summary</h2>',
         f'<table class="grid exec-facts"><tbody>{rows}</tbody></table>',
         '<h3>Open actions</h3>', f'<ol>{todo}</ol>', more,
         f'<p class="muted">{len(case["cannot_determine"])} question(s) these logs cannot answer are listed under '
@@ -184,12 +188,87 @@ def _coverage(case: dict[str, Any]) -> str:
     lead = ("Every log source and key field is present." if worst == {"ok"} else
             "Some evidence is missing or thin. Read the items marked below before relying on a negative answer.")
     return "\n".join([
-        '<section class="coverage"><h2>What the evidence covers</h2>', f'<p class="muted">{lead}</p>',
+        '<section class="coverage" id="coverage"><h2>What the evidence covers</h2>', f'<p class="muted">{lead}</p>',
         '<table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>',
         f'<tbody>{"".join(rows)}</tbody></table>',
         f'<h3>Gaps</h3><ul>{"".join(gaps)}</ul>' if gaps else "",
         '</section>',
     ])
+
+
+def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
+    links = [("summary", "Summary"), ("coverage", "Coverage")]
+    if affected:
+        links.append(("timeline", "Timeline"))
+    links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
+    links += [("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"),
+              ("evidence", "Evidence")]
+    items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
+    return (
+        '<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span>'
+        f'<div class="links">{items}</div>'
+        '<input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report">'
+        '<button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>'
+    )
+
+
+def _timeline(case: dict[str, Any], affected: list[dict[str, Any]], anchors: dict[int, str]) -> str:
+    """Every account's storyline merged into one filterable timeline."""
+    if not affected:
+        return ""
+    steps = []
+    for account in affected:
+        for item in account["storyline"]:
+            steps.append((item["timestamp"] or "", account, item))
+    steps.sort(key=lambda step: (step[0], step[1]["user"] or ""))
+    rows, accounts, phases, sources = [], set(), set(), set()
+    for number, (_, account, item) in enumerate(steps, 1):
+        user = account["user"] or "?"
+        item_sources = sorted({ref.split(":", 1)[0] for ref in item["evidence"]})
+        accounts.add(user)
+        phases.add(item["phase"])
+        sources.update(item_sources)
+        cited = [case["evidence"].get(ref) or {} for ref in item["evidence"]]
+        clues = {str(v) for ev in cited for v in (ev.get("ip"), ev.get("user_agent"), ev.get("operation")) if v}
+        text = " ".join([user, item["title"], item["summary"], item["phase"], *item_sources, *sorted(clues)]).lower()
+        rows.append(
+            f'<li id="step-{number}" class="sev-{e(item["severity"])}" data-account="{e(user)}" '
+            f'data-phase="{e(item["phase"])}" data-severity="{e(item["severity"])}" '
+            f'data-source="{e(" ".join(item_sources))}" data-text="{e(text)}">'
+            f'<div class="when">{_time(item["timestamp"])}<a class="anchor" href="#step-{number}" '
+            f'title="Link to this step">#</a></div>'
+            f'<div class="what"><span class="phase">{e(PHASE_LABEL.get(item["phase"], item["phase"]))}</span> '
+            f'<span class="sev">{e(item["severity"])}</span> <strong>{e(item["title"])}</strong> '
+            f'<a class="who" href="#{e(anchors[id(account)])}">{e(user)}</a>'
+            f'<p>{e(item["summary"])}</p>{_evidence_links(item["evidence"])}</div></li>'
+        )
+
+    def select(name: str, label: str, values: list[tuple[str, str]]) -> str:
+        options = "".join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in values)
+        return f'<label>{e(label)} <select data-filter="{name}"><option value="">All</option>{options}</select></label>'
+
+    return "\n".join([
+        '<section id="timeline"><h2>Attack timeline</h2>',
+        '<p class="muted">Every step across all affected accounts, in order. Filter it, or search from the bar above; '
+        'each step links to its records.</p>',
+        '<div class="filters">',
+        select("account", "Account", [(a, a) for a in sorted(accounts)]),
+        select("phase", "Phase", [(p, PHASE_LABEL.get(p, p)) for p in sorted(phases)]),
+        select("severity", "Severity", [(v, v) for v in ("high", "medium", "low", "info")]),
+        select("source", "Log", [(v, v) for v in sorted(sources)]),
+        f'<span class="count" aria-live="polite"><span id="shown">{len(rows)}</span> of {len(rows)} steps</span>',
+        '<button id="clear" type="button">Clear</button>',
+        '</div>',
+        '<ol class="story timeline">', *rows, '</ol>',
+        '<p class="none muted" hidden>No step matches these filters.</p>',
+        '</section>',
+    ])
+
+
+def _haystack(event: dict[str, Any], details: str) -> str:
+    """Lower-cased text the search box matches against for an evidence record."""
+    parts = [event.get(k) or "" for k in ("operation", "user", "ip", "user_agent", "application", "source")]
+    return " ".join([*parts, details[:4000]]).lower()
 
 
 def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
@@ -205,7 +284,7 @@ def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
               "in order, and list what to do now. Every statement links to the log records it rests on.")
 
 
-def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
+def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str = "") -> str:
     rows = []
     is_host = (account["user"] or "").startswith("host:")
     for key, question in (HOST_QUESTIONS if is_host else QUESTIONS):
@@ -230,7 +309,7 @@ def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
             f'<div class="cmd"><code>{e(step["command"])}</code><button class="copy" type="button">Copy</button></div></li>'
         )
     return "\n".join([
-        f'<section class="account"><h2>{e(account["user"])} <span class="pill {_verdict_class(account["verdict"])}">'
+        f'<section class="account" id="{anchor}"><h2>{e(account["user"])} <span class="pill {_verdict_class(account["verdict"])}">'
         f'{e(account["verdict_text"])}</span></h2>',
         '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
         '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
@@ -286,7 +365,7 @@ def _baseline_split(case: dict[str, Any], account: dict[str, Any]) -> str:
 
 def _limitations(case: dict[str, Any]) -> str:
     items = "".join(f'<li><strong>{e(n["topic"])}.</strong> {e(n["detail"])}</li>' for n in case["cannot_determine"])
-    return f'<section><h2>What these logs cannot tell us</h2><ul class="limits">{items}</ul></section>'
+    return f'<section id="limits"><h2>What these logs cannot tell us</h2><ul class="limits">{items}</ul></section>'
 
 
 RELATION_TEXT = {
@@ -306,7 +385,7 @@ def _notify(case: dict[str, Any]) -> str:
     if not people:
         hint = ("No trace row matched the attacker's messages." if notify["trace_present"] else
                 "Add a message trace export (Get-MessageTraceV2) to the evidence to list every recipient.")
-        return (f'<section><h2>People to warn</h2><p>The attacker sent {len(notify["messages"])} message(s). '
+        return (f'<section id="notify"><h2>People to warn</h2><p>The attacker sent {len(notify["messages"])} message(s). '
                 f'{e(hint)}</p></section>')
     rows = []
     for person in people:
@@ -317,7 +396,7 @@ def _notify(case: dict[str, Any]) -> str:
     external = sum(not p["internal"] for p in people)
     unmatched = sum(not m["recipients"] for m in notify["messages"])
     return "\n".join([
-        '<section class="notify"><h2>People to warn</h2>',
+        '<section class="notify" id="notify"><h2>People to warn</h2>',
         f'<p>{len(people)} recipient(s) of the attacker\'s mail, {external} outside the organization. Warn them by phone '
         'or a channel the attacker can\'t reach, and ask external recipients to hold any payment change.'
         + (f' {unmatched} attacker message(s) had no matching trace row.' if unmatched else "") + '</p>',
@@ -347,7 +426,7 @@ def _blast(case: dict[str, Any]) -> str:
     )
     indicators = ", ".join(f"<code>{e(defang(i))}</code>" for i in blast["indicators"]["ips"] + blast["indicators"]["oauth_app_ids"])
     return "\n".join([
-        '<section><h2>Blast radius</h2>',
+        '<section id="blast"><h2>Blast radius</h2>',
         f'<p>Case Zero took every indicator confirmed on {e(", ".join(blast["origin_accounts"]) or "the compromised accounts")} '
         f'({indicators}) and searched every other account in these logs for it.</p>',
         ('<table class="grid"><thead><tr><th>Account</th><th>Relation</th><th>Sign-ins and activity</th><th>Indicators</th>'
@@ -379,7 +458,7 @@ def _suppressed(case: dict[str, Any]) -> str:
         f'</thead><tbody>{rows}</tbody></table>' if items else '<p>No finding matched the allowlist.</p>'
     )
     return "\n".join([
-        f'<section><h2>Suppressed by the allowlist ({len(items)})</h2>',
+        f'<section id="suppressed"><h2>Suppressed by the allowlist ({len(items)})</h2>',
         '<p class="muted">These findings matched a rule the analyst marked as expected, so they do not count toward any verdict. '
         f'They are listed so the tuning can be reviewed. Allowlist <code>{e(allow.get("file"))}</code>, '
         f'sha256 <code>{e((allow.get("sha256") or "")[:16])}</code>.</p>',
@@ -411,7 +490,7 @@ def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
     if not rows and not extra:
         return ""
     return "\n".join([
-        '<section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>',
+        '<section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>',
         '<table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr>'
         '</thead><tbody>', *rows, '</tbody></table>',
         f'<ul>{"".join(dict.fromkeys(extra))}</ul></section>',
@@ -424,7 +503,8 @@ def _appendix(case: dict[str, Any]) -> str:
         prov = event["provenance"]
         details = json.dumps(event["details"], indent=2, ensure_ascii=False, sort_keys=True)
         rows.append(
-            f'<tr id="ev-{e(event_id)}"><td>{_time(event["timestamp"])}</td><td>{e(event["source"])}</td>'
+            f'<tr id="ev-{e(event_id)}" data-text="{e(_haystack(event, details))}">'
+            f'<td>{_time(event["timestamp"])}</td><td>{e(event["source"])}</td>'
             f'<td>{e(event["operation"])}</td><td>{e(event["user"])}</td><td>{e(event["ip"])}</td>'
             f'<td><code>{e(prov["file"])}</code> {e(prov["locator"])}<br><span class="muted">record {e(prov["record_id"])}'
             f'<br>sha256 {e(prov["record_sha256"][:16])}&hellip;</span></td>'
@@ -433,7 +513,7 @@ def _appendix(case: dict[str, Any]) -> str:
     low = [f for f in case["findings"] if f["severity"] in ("low", "info")]
     low_rows = "".join(f'<li>{_time(f["timestamp"])} {e(f["user"])}: {e(f["summary"])}</li>' for f in low)
     return "\n".join([
-        '<section class="appendix"><h2>Appendix A: evidence records</h2>',
+        '<section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>',
         '<p class="muted">Each record can be found again in the original export by file and line or index, '
         'and verified by its SHA-256.</p>',
         '<table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th>'
@@ -452,7 +532,7 @@ def _integrity(case: dict[str, Any]) -> str:
     checks = "".join(f'<li><code>{e(d["id"])}</code> {e(d["title"])}</li>' for d in case["detections"])
     tool = case["tool"]
     return "\n".join([
-        '<section class="appendix"><h2>Appendix B: scope and integrity</h2>',
+        '<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>',
         '<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead>'
         f'<tbody>{files}</tbody></table>',
         f'<p>Produced by {e(tool["name"])} {e(tool["version"])}, detection pack <code>{e(tool["detection_pack"][:16])}</code>. '
@@ -471,7 +551,29 @@ def _head(title: str) -> str:
 <title>{e(title)}</title>
 <style>
 :root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
-  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8; }}
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
+  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme=light]) {{ --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
+  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
+  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; }} }}
+:root[data-theme=dark] {{ --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
+  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
+  --code:#0b0e14; color-scheme:dark; }}
+html {{ scroll-padding-top:64px; }}
+nav.bar {{ position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
+  background:var(--card); border-bottom:1px solid var(--line); }}
+nav.bar .brand {{ white-space:nowrap; }} nav.bar .links {{ display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }}
+nav.bar .links a {{ color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }}
+nav.bar .links a:hover, nav.bar .links a.on {{ color:var(--ink); background:var(--bg); }}
+nav.bar input {{ width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }}
+nav.bar button, .filters button {{ border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }}
+.filters {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }}
+.filters select {{ max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }}
+.filters .count {{ margin-left:auto; }}
+.story .anchor {{ margin-left:6px; color:var(--line); text-decoration:none; }} .story li:hover .anchor {{ color:var(--accent); }}
+.story a.who {{ font-size:12px; color:var(--muted); margin-left:6px; }}
+.story li:target {{ background:var(--hit); border-radius:6px; }}
+[hidden], .gone {{ display:none !important; }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
 main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
@@ -489,7 +591,7 @@ section {{ background:var(--card); border:1px solid var(--line); border-radius:1
 .qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }}
 .qa {{ display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); }} .qa:first-child {{ border-top:0; }}
 .q {{ background:var(--bg); padding:12px 14px; font-weight:600; }} .a {{ padding:12px 14px; }}
-.evrow {{ margin-top:6px; }} a.ev {{ font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:#eef2ff; border-radius:4px; padding:1px 5px; text-decoration:none; }}
+.evrow {{ margin-top:6px; }} a.ev {{ font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }}
 .story {{ list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }}
 .story li {{ position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }}
 .story li::before {{ content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }}
@@ -502,17 +604,19 @@ table.grid {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0
 table.exec-facts th {{ width:34%; font-weight:600; }}
 table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }}
 table.grid th {{ color:var(--muted); font-weight:600; }} table.narrow {{ max-width:640px; }}
-tr.attacker td {{ background:#fef3f2; }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
+tr.attacker td {{ background:var(--bad); }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
 tr.unusual td:nth-child(2) {{ color:var(--orange); }}
 .fixes li {{ margin:0 0 14px; }} .cmd {{ display:flex; gap:8px; align-items:flex-start; margin-top:6px; }}
-.cmd code {{ flex:1; display:block; background:#0f172a; color:#e2e8f0; border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
-button.copy {{ border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }}
+.cmd code {{ flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
+button.copy {{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }}
 code {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }}
 pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
 .limits li {{ margin-bottom:6px; }}
-table.evidence tr:target td {{ background:#fffbeb; }}
+table.evidence tr:target td {{ background:var(--hit); }}
 @media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
-@media print {{ body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
+@media print {{ :root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }}
+  nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
+  body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
   .exec {{ break-after:page; }} .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
   details {{ display:none; }} a.ev {{ background:none; }} }}
 </style></head><body>"""
@@ -520,6 +624,87 @@ table.evidence tr:target td {{ background:#fffbeb; }}
 
 def _script() -> str:
     return """<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('casezero-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var themeButton = document.getElementById('theme');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]'));
+  var search = document.getElementById('q');
+  var shown = document.getElementById('shown');
+  var none = document.querySelector('#timeline .none');
+
+  function apply() {
+    var words = (search && search.value || '').toLowerCase().split(/\\s+/).filter(Boolean);
+    var matches = function (el) { var text = el.dataset.text || ''; return words.every(function (w) { return text.indexOf(w) >= 0; }); };
+    var count = 0;
+    steps.forEach(function (step) {
+      var ok = matches(step) && selects.every(function (sel) {
+        if (!sel.value) return true;
+        var have = (step.dataset[sel.dataset.filter] || '').split(' ');
+        return sel.dataset.filter === 'account' ? step.dataset.account === sel.value : have.indexOf(sel.value) >= 0;
+      });
+      step.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    rows.forEach(function (row) { row.classList.toggle('gone', !matches(row)); });
+    if (shown) shown.textContent = count;
+    if (none) none.hidden = count > 0 || !steps.length;
+    var params = new URLSearchParams();
+    if (search && search.value) params.set('q', search.value);
+    selects.forEach(function (sel) { if (sel.value) params.set(sel.dataset.filter, sel.value); });
+    var query = params.toString();
+    if (history.replaceState) history.replaceState(null, '', (query ? '?' + query : location.pathname) + location.hash);
+  }
+
+  function clear() {
+    if (search) search.value = '';
+    selects.forEach(function (sel) { sel.value = ''; });
+    apply();
+  }
+
+  function reveal() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    if (target.classList.contains('gone')) clear();
+    var details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  var initial = new URLSearchParams(location.search);
+  if (search && initial.get('q')) search.value = initial.get('q');
+  selects.forEach(function (sel) { var v = initial.get(sel.dataset.filter); if (v) sel.value = v; });
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+  var clearButton = document.getElementById('clear');
+  if (clearButton) clearButton.addEventListener('click', clear);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && document.activeElement !== search && search) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { clear(); search.blur(); }
+  });
+  window.addEventListener('hashchange', reveal);
+  apply();
+  reveal();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.bar .links a'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
+  }
+})();
 document.querySelectorAll('button.copy').forEach(function (button) {
   button.addEventListener('click', function () {
     var text = button.previousElementSibling.textContent;

@@ -63,3 +63,33 @@ def test_dataset_is_reproducible_and_verifiable(tmp_path):
     target = tmp_path / "a" / "aitm-001" / "ground_truth.json"
     target.write_text(target.read_text() + " ", encoding="utf-8")
     assert verify(tmp_path / "a") == ["hash mismatch aitm-001/ground_truth.json"]
+
+
+def test_interactive_report_timeline_filters_and_nav(tmp_path):
+    import re
+
+    generate("aitm_spread", 7, tmp_path)
+    case = analyze(ingest(tmp_path / "evidence"), overrides=load_overrides(tmp_path / "ground_truth.json"))
+    page = render(case)
+    steps = sum(len(a["storyline"]) for a in case["accounts"] if a["verdict"] != "no_evidence")
+    assert page.count('<li id="step-') == steps > 0
+    assert 'id="timeline"' in page and 'select data-filter="account"' in page
+    assert f'<span id="shown">{steps}</span> of {steps} steps' in page
+    for account in case["accounts"]:
+        if account["verdict"] == "confirmed":
+            assert f'data-account="{account["user"]}"' in page
+            for ip in account["attacker_ips"]:
+                assert re.search(rf'data-text="[^"]*{re.escape(ip)}', page), ip  # searchable by attacker IP
+    for anchor in re.findall(r'<nav class="bar".*?</nav>', page, re.S)[0].split('href="#')[1:]:
+        assert f'id="{anchor.split(chr(34))[0]}"' in page  # every nav link has a target
+    assert "prefers-color-scheme: dark" in page and 'id="theme"' in page
+    assert "http://" not in page.split("<main>")[0] and "src=" not in page  # still one offline file
+
+
+def test_clean_report_has_no_empty_timeline(tmp_path):
+    generate("clean", 3, tmp_path)
+    page = render(analyze(ingest(tmp_path / "evidence")))
+    assert 'id="timeline"' not in page and 'href="#timeline"' not in page
+    nav = page.split('<nav class="bar"', 1)[1].split("</nav>", 1)[0]
+    for anchor in nav.split('href="#')[1:]:
+        assert f'id="{anchor.split(chr(34))[0]}"' in page

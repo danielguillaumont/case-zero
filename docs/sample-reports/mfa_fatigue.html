@@ -5,7 +5,29 @@
 <title>Case Zero incident report: northwind-dental.example</title>
 <style>
 :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
-  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8; }
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
+  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
+  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
+  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; } }
+:root[data-theme=dark] { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
+  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
+  --code:#0b0e14; color-scheme:dark; }
+html { scroll-padding-top:64px; }
+nav.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
+  background:var(--card); border-bottom:1px solid var(--line); }
+nav.bar .brand { white-space:nowrap; } nav.bar .links { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
+nav.bar .links a { color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+nav.bar .links a:hover, nav.bar .links a.on { color:var(--ink); background:var(--bg); }
+nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }
+nav.bar button, .filters button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }
+.filters { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }
+.filters select { max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+.filters .count { margin-left:auto; }
+.story .anchor { margin-left:6px; color:var(--line); text-decoration:none; } .story li:hover .anchor { color:var(--accent); }
+.story a.who { font-size:12px; color:var(--muted); margin-left:6px; }
+.story li:target { background:var(--hit); border-radius:6px; }
+[hidden], .gone { display:none !important; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
@@ -23,7 +45,7 @@ section { background:var(--card); border:1px solid var(--line); border-radius:10
 .qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
 .q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
-.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:#eef2ff; border-radius:4px; padding:1px 5px; text-decoration:none; }
+.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }
 .story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
 .story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
 .story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
@@ -36,38 +58,65 @@ table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 
 table.exec-facts th { width:34%; font-weight:600; }
 table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
 table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
-tr.attacker td { background:#fef3f2; } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
+tr.attacker td { background:var(--bad); } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
 tr.unusual td:nth-child(2) { color:var(--orange); }
 .fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
-.cmd code { flex:1; display:block; background:#0f172a; color:#e2e8f0; border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
-button.copy { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
+.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
 code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
 pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
 .limits li { margin-bottom:6px; }
-table.evidence tr:target td { background:#fffbeb; }
+table.evidence tr:target td { background:var(--hit); }
 @media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
-@media print { body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
+@media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
+  nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
+  body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } a.ev { background:none; } }
 </style></head><body>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">jordan.patel</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main>
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 13:12:00 UTC to 2026-11-13 21:27:00 UTC &middot; 758 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 11:35:00 UTC to 2026-11-15 17:53:00 UTC &middot; 1,130 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
 <p>1 account(s) affected: jordan.patel@northwind-dental.example. Earliest attacker activity: 2026-11-12 07:21:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
 </section>
-<section class="exec"><h2>Executive summary</h2>
+<section class="exec" id="summary"><h2>Executive summary</h2>
 <table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-12 07:02:00 UTC to 2026-11-12 07:35:00 UTC</td></tr><tr><th>Accounts compromised</th><td>jordan.patel@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>0 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th>Footholds left behind</th><td>2 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>jordan.patel@northwind-dental.example</td></tr></tbody></table>
 <h3>Open actions</h3>
 <ol><li>Revoke all sessions and refresh tokens</li><li>Reset the password and require MFA re-registration review</li><li>Turn off external forwarding</li><li>Remove the MFA method the attacker registered</li><li>Block the attacker IPs with a Conditional Access named location</li><li>Search the other mailboxes for the same IPs and rules</li></ol>
 
 <p class="muted">1 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
 </section>
-<section class="account"><h2>jordan.patel@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<section class="coverage" id="coverage"><h2>What the evidence covers</h2>
+<p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
+<table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>153 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>600 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>5 records, 2026-11-03 to 2026-11-12</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>288 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>196 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>372 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>153 of 153 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+
+</section>
+<section id="timeline"><h2>Attack timeline</h2>
+<p class="muted">Every step across all affected accounts, in order. Filter it, or search from the bar above; each step links to its records.</p>
+<div class="filters">
+<label>Account <select data-filter="account"><option value="">All</option><option value="jordan.patel@northwind-dental.example">jordan.patel@northwind-dental.example</option></select></label>
+<label>Phase <select data-filter="phase"><option value="">All</option><option value="initial_access">Initial access</option><option value="persistence">Persistence</option></select></label>
+<label>Severity <select data-filter="severity"><option value="">All</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option></select></label>
+<label>Log <select data-filter="source"><option value="">All</option><option value="entra_audit">entra_audit</option><option value="entra_signin">entra_signin</option><option value="ual">ual</option></select></label>
+<span class="count" aria-live="polite"><span id="shown">4</span> of 4 steps</span>
+<button id="clear" type="button">Clear</button>
+</div>
+<ol class="story timeline">
+<li id="step-1" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="initial_access" data-severity="high" data-source="entra_signin" data-text="jordan.patel@northwind-dental.example mfa push fatigue followed by success 9 mfa prompts failed in 16 minutes from 192.0.2.44, example vps cloud (as64511), br, hosting/vpn, then the user approved one. initial_access entra_signin 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 signin"><div class="when">2026-11-12 07:21:00 UTC<a class="anchor" href="#step-1" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>MFA push fatigue followed by success</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>9 MFA prompts failed in 16 minutes from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, then the user approved one.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:b74cc0de5ed450f9">b74cc0de</a> <a class="ev" href="#ev-entra_signin:bd793dcaa0377e39">bd793dca</a> <a class="ev" href="#ev-entra_signin:6f1a7624c80c3724">6f1a7624</a> <a class="ev" href="#ev-entra_signin:4a5a0de990ecc61a">4a5a0de9</a> <a class="ev" href="#ev-entra_signin:2c60e6fee8450b93">2c60e6fe</a> <a class="ev" href="#ev-entra_signin:4e4df0cac127cbab">4e4df0ca</a> <span class="muted">+4 more</span></div></div></li>
+<li id="step-2" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="initial_access" data-severity="high" data-source="entra_signin" data-text="jordan.patel@northwind-dental.example sign-in from unfamiliar hosting or vpn infrastructure 1 successful sign-in(s) from 192.0.2.44, example vps cloud (as64511), br, hosting/vpn, which this user has not used before. initial_access entra_signin 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 signin"><div class="when">2026-11-12 07:21:00 UTC<a class="anchor" href="#step-2" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>1 successful sign-in(s) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:ffd0d9af57648f2b">ffd0d9af</a></div></div></li>
+<li id="step-3" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="entra_audit" data-text="jordan.patel@northwind-dental.example new mfa method registered user registered security info (microsoft authenticator) from 192.0.2.44, example vps cloud (as64511), br, hosting/vpn, which is unusual for this user. persistence entra_audit 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 user registered security info"><div class="when">2026-11-12 07:28:00 UTC<a class="anchor" href="#step-3" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>New MFA method registered</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a></div></div></li>
+<li id="step-4" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="ual" data-text="jordan.patel@northwind-dental.example mailbox forwarding to an external address all mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice. persistence ual 192.0.2.44 client=owa set-mailbox"><div class="when">2026-11-12 07:35:00 UTC<a class="anchor" href="#step-4" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mailbox forwarding to an external address</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></li>
+</ol>
+<p class="none muted" hidden>No step matches these filters.</p>
+</section>
+<section class="account" id="acct-1"><h2>jordan.patel@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
 <h3>First-hour answers</h3>
 <div class="qas">
 <div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a> <a class="ev" href="#ev-entra_signin:2c60e6fee8450b93">2c60e6fe</a> <a class="ev" href="#ev-entra_signin:4a5a0de990ecc61a">4a5a0de9</a> <a class="ev" href="#ev-entra_signin:6f1a7624c80c3724">6f1a7624</a> <a class="ev" href="#ev-entra_signin:b74cc0de5ed450f9">b74cc0de</a> <a class="ev" href="#ev-entra_signin:bd793dcaa0377e39">bd793dca</a> <span class="muted">+2 more</span></div></div></div>
@@ -75,7 +124,8 @@ table.evidence tr:target td { background:#fffbeb; }
 <div class="qa"><div class="q">How did they get past MFA?</div><div class="a">MFA fatigue: the user approved a push after 9 failed prompts.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:b74cc0de5ed450f9">b74cc0de</a> <a class="ev" href="#ev-entra_signin:bd793dcaa0377e39">bd793dca</a> <a class="ev" href="#ev-entra_signin:6f1a7624c80c3724">6f1a7624</a> <a class="ev" href="#ev-entra_signin:4a5a0de990ecc61a">4a5a0de9</a> <a class="ev" href="#ev-entra_signin:2c60e6fee8450b93">2c60e6fe</a> <a class="ev" href="#ev-entra_signin:4e4df0cac127cbab">4e4df0ca</a> <span class="muted">+4 more</span></div></div></div>
 <div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">New MFA method registered: User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.; Mailbox forwarding to an external address: All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
 <div class="qa"><div class="q">What did they touch?</div><div class="a">No mail, file or send activity attributed to the attacker.</div></div>
-<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-12T07:35:00Z, 37h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
+<div class="qa"><div class="q">What did they read?</div><div class="a">No MailItemsAccessed records attributed to the attacker.</div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-12T07:35:00Z, 82h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
 </div>
 <h3>What happened, in order</h3>
 <ol class="story">
@@ -84,6 +134,7 @@ table.evidence tr:target td { background:#fffbeb; }
 <li class="sev-high"><div class="when">2026-11-12 07:28:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>New MFA method registered</strong><p>User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a></div></div></li>
 <li class="sev-high"><div class="when">2026-11-12 07:35:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mailbox forwarding to an external address</strong><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></li>
 </ol>
+
 <h3>Normal for this user vs the attacker</h3>
 <table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>
 <tr class="normal"><td>198.51.100.20, Example Metro Fibre (AS64500), CA</td><td>normal</td><td>8</td><td>78</td><td>2026-11-02 14:09:00 UTC</td><td>2026-11-13 20:59:00 UTC</td></tr>
@@ -104,23 +155,41 @@ table.evidence tr:target td { background:#fffbeb; }
 <li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
 </ol>
 </section>
-<section><h2>Blast radius</h2>
+
+<section id="blast"><h2>Blast radius</h2>
 <p>Case Zero took every indicator confirmed on jordan.patel@northwind-dental.example (<code>192[.]0[.]2[.]44</code>) and searched every other account in these logs for it.</p>
 <p>No other account in these logs touched the attacker's infrastructure or apps.</p>
 
 
 </section>
-<section><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
+<section id="limits"><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
 
-<section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
+<section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
 <tr><td><code>192[.]0[.]2[.]44</code></td><td>Example VPS Cloud</td><td>AS64511</td><td>BR</td><td>yes</td></tr>
 </tbody></table>
 <ul><li>Forwarding address <code>records-archive[@]mailbox[.]example</code></li></ul></section>
-<section class="appendix"><h2>Appendix A: evidence records</h2>
+<section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
 <p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
 <table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Source record</th><th></th></tr></thead><tbody>
-<tr id="ev-entra_audit:323ec02ac8562abf"><td>2026-11-12 07:28:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>AuditLogs/AuditLogs.json</code> index:4<br><span class="muted">record Directory_b91eef22-78cd-453e-8524-d7615c2c294e<br>sha256 323ec02ac8562abf&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_audit:323ec02ac8562abf" data-text="user registered security info jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36  entra_audit {
+  &quot;additional&quot;: {
+    &quot;method&quot;: &quot;microsoft authenticator&quot;,
+    &quot;user-agent&quot;: &quot;mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;usermanagement&quot;,
+  &quot;correlation_id&quot;: &quot;3d3d539a-e3bf-49a0-bd6d-d972c9caa797&quot;,
+  &quot;initiated_by_user&quot;: &quot;jordan.patel@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;authentication methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;7107f558-d2b5-42c3-86da-8ecd37dcab8a&quot;,
+      &quot;name&quot;: &quot;jordan.patel@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;jordan.patel@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-12 07:28:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>AuditLogs/AuditLogs.json</code> index:4<br><span class="muted">record Directory_b91eef22-78cd-453e-8524-d7615c2c294e<br>sha256 323ec02ac8562abf&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;additional&quot;: {
     &quot;Method&quot;: &quot;Microsoft Authenticator&quot;,
     &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
@@ -138,7 +207,24 @@ table.evidence tr:target td { background:#fffbeb; }
     }
   ]
 }</pre></details></td></tr>
-<tr id="ev-entra_audit:bb436133418b44ea"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_a7096158-e6cd-4415-a00e-0078584f8167<br>sha256 bb436133418b44ea&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_audit:bb436133418b44ea" data-text="user registered security info quinn.larsen@northwind-dental.example 198.51.100.20 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36  entra_audit {
+  &quot;additional&quot;: {
+    &quot;method&quot;: &quot;microsoft authenticator&quot;,
+    &quot;user-agent&quot;: &quot;mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;usermanagement&quot;,
+  &quot;correlation_id&quot;: &quot;9eb952f0-a371-4ad1-8d20-407f96f0b8a2&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;authentication methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;752a3003-7faf-48fd-960d-97e733086cf1&quot;,
+      &quot;name&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;quinn.larsen@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_a7096158-e6cd-4415-a00e-0078584f8167<br>sha256 bb436133418b44ea&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;additional&quot;: {
     &quot;Method&quot;: &quot;Microsoft Authenticator&quot;,
     &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
@@ -156,7 +242,23 @@ table.evidence tr:target td { background:#fffbeb; }
     }
   ]
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:08e15d3fe1792bed"><td>2026-11-12 07:18:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:123<br><span class="muted">record cfa36a27-d512-43d4-90e8-cca88861a9de<br>sha256 08e15d3fe1792bed&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:08e15d3fe1792bed" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;54812805-1644-40d2-8d64-a5b19a61a0f7&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;e9c089bb-d392-45bc-a198-2b5e0cdeac72&quot;
+}"><td>2026-11-12 07:18:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:123<br><span class="muted">record cfa36a27-d512-43d4-90e8-cca88861a9de<br>sha256 08e15d3fe1792bed&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -173,7 +275,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;e9c089bb-d392-45bc-a198-2b5e0cdeac72&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:2c60e6fee8450b93"><td>2026-11-12 07:10:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:119<br><span class="muted">record 05787613-05b3-461f-8e17-339a476a9727<br>sha256 2c60e6fee8450b93&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:2c60e6fee8450b93" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;b68ac3aa-0be6-43d1-93dd-b34dac8eafff&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;a0a8e4e3-3add-4189-b313-ab4053dd6c5f&quot;
+}"><td>2026-11-12 07:10:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:119<br><span class="muted">record 05787613-05b3-461f-8e17-339a476a9727<br>sha256 2c60e6fee8450b93&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -190,7 +308,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;a0a8e4e3-3add-4189-b313-ab4053dd6c5f&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:4a5a0de990ecc61a"><td>2026-11-12 07:08:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:118<br><span class="muted">record 069d88bf-35c6-46ca-82db-3bdbcbd59c8a<br>sha256 4a5a0de990ecc61a&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:4a5a0de990ecc61a" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;658c5b5a-3b9d-49d3-9cd9-353dccd88c44&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;64b774cc-8e3f-496b-841b-3b7bbb54d1df&quot;
+}"><td>2026-11-12 07:08:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:118<br><span class="muted">record 069d88bf-35c6-46ca-82db-3bdbcbd59c8a<br>sha256 4a5a0de990ecc61a&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -207,7 +341,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;64b774cc-8e3f-496b-841b-3b7bbb54d1df&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:4e4df0cac127cbab"><td>2026-11-12 07:12:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:120<br><span class="muted">record beea634d-4404-43ca-a771-58d0a3ec8d11<br>sha256 4e4df0cac127cbab&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:4e4df0cac127cbab" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;a6626728-dc24-4e26-b217-5c026116aada&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;cc9c1d2f-988b-449d-9515-7440964615c8&quot;
+}"><td>2026-11-12 07:12:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:120<br><span class="muted">record beea634d-4404-43ca-a771-58d0a3ec8d11<br>sha256 4e4df0cac127cbab&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -224,7 +374,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;cc9c1d2f-988b-449d-9515-7440964615c8&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:6f1a7624c80c3724"><td>2026-11-12 07:06:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:117<br><span class="muted">record dc65877c-4424-4700-8446-47a7a16fd928<br>sha256 6f1a7624c80c3724&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:6f1a7624c80c3724" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;fa4ddd58-b376-41a4-809c-79e753921819&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;e176a9be-6826-43f1-b255-2b38bbe19733&quot;
+}"><td>2026-11-12 07:06:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:117<br><span class="muted">record dc65877c-4424-4700-8446-47a7a16fd928<br>sha256 6f1a7624c80c3724&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -241,7 +407,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;e176a9be-6826-43f1-b255-2b38bbe19733&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:8a205fc8b9ff7f86"><td>2026-11-12 07:16:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:122<br><span class="muted">record bb127e19-bd40-44df-b52a-69e4ebfeb8ab<br>sha256 8a205fc8b9ff7f86&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:8a205fc8b9ff7f86" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;bd15f5b9-30a5-4ecd-b021-47b2ee04d02c&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;4df6d35d-3c59-4e7f-ab2d-ef078b634917&quot;
+}"><td>2026-11-12 07:16:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:122<br><span class="muted">record bb127e19-bd40-44df-b52a-69e4ebfeb8ab<br>sha256 8a205fc8b9ff7f86&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -258,7 +440,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;4df6d35d-3c59-4e7f-ab2d-ef078b634917&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:8e1d77d7f0337ed5"><td>2026-11-12 07:14:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:121<br><span class="muted">record 99e00832-cf10-4f54-99d8-332ff4da4ef9<br>sha256 8e1d77d7f0337ed5&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:8e1d77d7f0337ed5" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;a277200e-2c96-47c2-8422-2973e098e4d3&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;9ca5c2bd-805e-48bb-bbe7-e75b9fea053b&quot;
+}"><td>2026-11-12 07:14:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:121<br><span class="muted">record 99e00832-cf10-4f54-99d8-332ff4da4ef9<br>sha256 8e1d77d7f0337ed5&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -275,7 +473,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;9ca5c2bd-805e-48bb-bbe7-e75b9fea053b&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:b74cc0de5ed450f9"><td>2026-11-12 07:02:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:115<br><span class="muted">record 753017db-441b-4815-a2ae-f0973e9a62c9<br>sha256 b74cc0de5ed450f9&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:b74cc0de5ed450f9" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;04be73d2-7ce7-44da-8693-60bee79d2d30&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 50074,
+  &quot;failure_reason&quot;: &quot;strong authentication is required.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;659e087b-c5eb-41a4-a613-0be5fe1fd68f&quot;
+}"><td>2026-11-12 07:02:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:115<br><span class="muted">record 753017db-441b-4815-a2ae-f0973e9a62c9<br>sha256 b74cc0de5ed450f9&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -292,7 +506,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;659e087b-c5eb-41a4-a613-0be5fe1fd68f&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:bd793dcaa0377e39"><td>2026-11-12 07:04:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:116<br><span class="muted">record e433942c-9a4c-4658-acea-c13313c9b48f<br>sha256 bd793dcaa0377e39&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:bd793dcaa0377e39" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;f6492700-15b6-4c43-8a7e-5c3727aa4130&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 500121,
+  &quot;failure_reason&quot;: &quot;authentication failed during strong authentication request.&quot;,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;77878a0b-cbe1-4488-a447-cf650c4ff54f&quot;
+}"><td>2026-11-12 07:04:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:116<br><span class="muted">record e433942c-9a4c-4658-acea-c13313c9b48f<br>sha256 bd793dcaa0377e39&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -309,7 +539,23 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;77878a0b-cbe1-4488-a447-cf650c4ff54f&quot;
 }</pre></details></td></tr>
-<tr id="ev-entra_signin:ffd0d9af57648f2b"><td>2026-11-12 07:21:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:124<br><span class="muted">record 30c7ba24-74ec-43aa-9952-27f587730e0d<br>sha256 ffd0d9af57648f2b&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_signin:ffd0d9af57648f2b" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64511,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;browser&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;3bf3ec82-2de7-4acc-8a3c-584f095ef243&quot;,
+  &quot;device_browser&quot;: &quot;chrome 131.0.0&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;mfa_method&quot;: &quot;mobile app notification&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;eeff76bc-2b6b-46c9-ac75-fdfbf7f3f786&quot;
+}"><td>2026-11-12 07:21:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>SignInLogs/SignInLogs.json</code> index:124<br><span class="muted">record 30c7ba24-74ec-43aa-9952-27f587730e0d<br>sha256 ffd0d9af57648f2b&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
   &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
@@ -326,7 +572,18 @@ table.evidence tr:target td { background:#fffbeb; }
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;eeff76bc-2b6b-46c9-ac75-fdfbf7f3f786&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:a5da48795811d234"><td>2026-11-12 07:35:00 UTC</td><td>ual</td><td>Set-Mailbox</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>UnifiedAuditLog/UAL.json</code> index:474<br><span class="muted">record 167d8bd4-8cff-4c93-93cf-39756c2314a7<br>sha256 a5da48795811d234&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:a5da48795811d234" data-text="set-mailbox jordan.patel@northwind-dental.example 192.0.2.44 client=owa exchange ual {
+  &quot;client_info&quot;: &quot;client=owa&quot;,
+  &quot;object_id&quot;: &quot;jordan.patel@northwind-dental.example&quot;,
+  &quot;parameters&quot;: {
+    &quot;delivertomailboxandforward&quot;: &quot;true&quot;,
+    &quot;forwardingsmtpaddress&quot;: &quot;smtp:records-archive@mailbox.example&quot;,
+    &quot;identity&quot;: &quot;jordan.patel@northwind-dental.example&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-12 07:35:00 UTC</td><td>ual</td><td>Set-Mailbox</td><td>jordan.patel@northwind-dental.example</td><td>192.0.2.44</td><td><code>UnifiedAuditLog/UAL.json</code> index:474<br><span class="muted">record 167d8bd4-8cff-4c93-93cf-39756c2314a7<br>sha256 a5da48795811d234&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;client_info&quot;: &quot;Client=OWA&quot;,
   &quot;object_id&quot;: &quot;jordan.patel@northwind-dental.example&quot;,
   &quot;parameters&quot;: {
@@ -341,13 +598,94 @@ table.evidence tr:target td { background:#fffbeb; }
 </tbody></table>
 <h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li></ul>
 </section>
-<section class="appendix"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>c94a01e83f857bbfe6a3121d864bf9eb891c33c6386a38f9336ecb2de1c5113f</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>153</td><td>153</td><td><code>fa1a564678f243e3d9a6b3023ea7d3918c106ad2eba0400ae2720461290267c3</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>600</td><td>600</td><td><code>7bf4fe409c732e1b77deecd0294bee519898ae12b8f9f070e153d11387cf93b9</code></td></tr></tbody></table>
-<p>Produced by case-zero 4.0.0, detection pack <code>d5a598b58e96c66b</code>. Case fingerprint <code>64bd21de1a56e8ddde2713b39341922f306c5966c10b14e2d10c4ae278278bcb</code>. Running the same version on the same files produces the same fingerprint.</p>
+<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>c94a01e83f857bbfe6a3121d864bf9eb891c33c6386a38f9336ecb2de1c5113f</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>372</td><td>372</td><td><code>4970e746ce329dbde4121ed544c2488f0813d9a0a8d6a7a5f665b70363daaa35</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>153</td><td>153</td><td><code>fa1a564678f243e3d9a6b3023ea7d3918c106ad2eba0400ae2720461290267c3</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>600</td><td>600</td><td><code>7bf4fe409c732e1b77deecd0294bee519898ae12b8f9f070e153d11387cf93b9</code></td></tr></tbody></table>
+<p>Produced by case-zero 5.0.0, detection pack <code>810191b14acba10d</code>. Case fingerprint <code>506e1fe1638fc8eaf901992a27414f0519bab5b2e0ec473207f7fdb44376d69c</code>. Running the same version on the same files produces the same fingerprint.</p>
 <details><summary>Checks that ran (20)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('casezero-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var themeButton = document.getElementById('theme');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]'));
+  var search = document.getElementById('q');
+  var shown = document.getElementById('shown');
+  var none = document.querySelector('#timeline .none');
+
+  function apply() {
+    var words = (search && search.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var matches = function (el) { var text = el.dataset.text || ''; return words.every(function (w) { return text.indexOf(w) >= 0; }); };
+    var count = 0;
+    steps.forEach(function (step) {
+      var ok = matches(step) && selects.every(function (sel) {
+        if (!sel.value) return true;
+        var have = (step.dataset[sel.dataset.filter] || '').split(' ');
+        return sel.dataset.filter === 'account' ? step.dataset.account === sel.value : have.indexOf(sel.value) >= 0;
+      });
+      step.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    rows.forEach(function (row) { row.classList.toggle('gone', !matches(row)); });
+    if (shown) shown.textContent = count;
+    if (none) none.hidden = count > 0 || !steps.length;
+    var params = new URLSearchParams();
+    if (search && search.value) params.set('q', search.value);
+    selects.forEach(function (sel) { if (sel.value) params.set(sel.dataset.filter, sel.value); });
+    var query = params.toString();
+    if (history.replaceState) history.replaceState(null, '', (query ? '?' + query : location.pathname) + location.hash);
+  }
+
+  function clear() {
+    if (search) search.value = '';
+    selects.forEach(function (sel) { sel.value = ''; });
+    apply();
+  }
+
+  function reveal() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    if (target.classList.contains('gone')) clear();
+    var details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  var initial = new URLSearchParams(location.search);
+  if (search && initial.get('q')) search.value = initial.get('q');
+  selects.forEach(function (sel) { var v = initial.get(sel.dataset.filter); if (v) sel.value = v; });
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+  var clearButton = document.getElementById('clear');
+  if (clearButton) clearButton.addEventListener('click', clear);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && document.activeElement !== search && search) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { clear(); search.blur(); }
+  });
+  window.addEventListener('hashchange', reveal);
+  apply();
+  reveal();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.bar .links a'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
+  }
+})();
 document.querySelectorAll('button.copy').forEach(function (button) {
   button.addEventListener('click', function () {
     var text = button.previousElementSibling.textContent;

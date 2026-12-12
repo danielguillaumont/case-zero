@@ -5,7 +5,29 @@
 <title>Case Zero incident report: northwind-dental.example</title>
 <style>
 :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
-  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8; }
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
+  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
+  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
+  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; } }
+:root[data-theme=dark] { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
+  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
+  --code:#0b0e14; color-scheme:dark; }
+html { scroll-padding-top:64px; }
+nav.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
+  background:var(--card); border-bottom:1px solid var(--line); }
+nav.bar .brand { white-space:nowrap; } nav.bar .links { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
+nav.bar .links a { color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+nav.bar .links a:hover, nav.bar .links a.on { color:var(--ink); background:var(--bg); }
+nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }
+nav.bar button, .filters button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }
+.filters { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }
+.filters select { max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+.filters .count { margin-left:auto; }
+.story .anchor { margin-left:6px; color:var(--line); text-decoration:none; } .story li:hover .anchor { color:var(--accent); }
+.story a.who { font-size:12px; color:var(--muted); margin-left:6px; }
+.story li:target { background:var(--hit); border-radius:6px; }
+[hidden], .gone { display:none !important; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
@@ -23,7 +45,7 @@ section { background:var(--card); border:1px solid var(--line); border-radius:10
 .qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
 .qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
 .q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
-.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:#eef2ff; border-radius:4px; padding:1px 5px; text-decoration:none; }
+.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }
 .story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
 .story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
 .story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
@@ -36,38 +58,63 @@ table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 
 table.exec-facts th { width:34%; font-weight:600; }
 table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
 table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
-tr.attacker td { background:#fef3f2; } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
+tr.attacker td { background:var(--bad); } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
 tr.unusual td:nth-child(2) { color:var(--orange); }
 .fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
-.cmd code { flex:1; display:block; background:#0f172a; color:#e2e8f0; border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
-button.copy { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
+.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
 code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
 pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
 .limits li { margin-bottom:6px; }
-table.evidence tr:target td { background:#fffbeb; }
+table.evidence tr:target td { background:var(--hit); }
 @media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
-@media print { body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
+@media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
+  nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
+  body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } a.ev { background:none; } }
 </style></head><body>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">taylor.brooks</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main>
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 13:39:00 UTC to 2026-11-13 22:11:00 UTC &middot; 790 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 02:20:00 UTC to 2026-11-15 14:52:00 UTC &middot; 1,198 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
 <p>1 account(s) affected: taylor.brooks@northwind-dental.example. Earliest attacker activity: 2026-11-10 16:40:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
 </section>
-<section class="exec"><h2>Executive summary</h2>
-<table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-10 16:40:00 UTC to 2026-11-10 20:04:00 UTC</td></tr><tr><th>Accounts compromised</th><td>taylor.brooks@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>25 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th>Footholds left behind</th><td>1 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>taylor.brooks@northwind-dental.example</td></tr></tbody></table>
+<section class="exec" id="summary"><h2>Executive summary</h2>
+<table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-10 16:40:00 UTC to 2026-11-10 20:04:00 UTC</td></tr><tr><th>Accounts compromised</th><td>taylor.brooks@northwind-dental.example</td></tr><tr><th>What the attacker did</th><td>25 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th>Mail exposed</th><td>25 message(s) opened. Listed in exposure.csv for the breach-notification review.</td></tr><tr><th>Footholds left behind</th><td>1 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>taylor.brooks@northwind-dental.example</td></tr></tbody></table>
 <h3>Open actions</h3>
 <ol><li>Revoke all sessions and refresh tokens</li><li>Reset the password and require MFA re-registration review</li><li>Remove the consent grant and disable &#x27;Mail Sync Pro&#x27;</li><li>Block the attacker IPs with a Conditional Access named location</li><li>Search the other mailboxes for the same IPs and rules</li></ol>
 
 <p class="muted">1 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
 </section>
-<section class="account"><h2>taylor.brooks@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<section class="coverage" id="coverage"><h2>What the evidence covers</h2>
+<p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
+<table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>138 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>647 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>5 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>307 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>216 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>408 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>138 of 138 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+
+</section>
+<section id="timeline"><h2>Attack timeline</h2>
+<p class="muted">Every step across all affected accounts, in order. Filter it, or search from the bar above; each step links to its records.</p>
+<div class="filters">
+<label>Account <select data-filter="account"><option value="">All</option><option value="taylor.brooks@northwind-dental.example">taylor.brooks@northwind-dental.example</option></select></label>
+<label>Phase <select data-filter="phase"><option value="">All</option><option value="collection">Collection</option><option value="persistence">Persistence</option></select></label>
+<label>Severity <select data-filter="severity"><option value="">All</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option></select></label>
+<label>Log <select data-filter="source"><option value="">All</option><option value="entra_audit">entra_audit</option><option value="ual">ual</option></select></label>
+<span class="count" aria-live="polite"><span id="shown">2</span> of 2 steps</span>
+<button id="clear" type="button">Clear</button>
+</div>
+<ol class="story timeline">
+<li id="step-1" class="sev-high" data-account="taylor.brooks@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="entra_audit" data-text="taylor.brooks@northwind-dental.example user consented to an app that can read mail or files user consent to &#x27;mail sync pro&#x27; with mail.read, mail.send and offline access, so it keeps working after a password reset. persistence entra_audit 198.51.100.20 consent to application mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36"><div class="when">2026-11-10 16:40:00 UTC<a class="anchor" href="#step-1" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>User consented to an app that can read mail or files</strong> <a class="who" href="#acct-1">taylor.brooks@northwind-dental.example</a><p>User consent to &#x27;Mail Sync Pro&#x27; with Mail.Read, Mail.Send and offline access, so it keeps working after a password reset.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:819015a6edadf4bb">819015a6</a></div></div></li>
+<li id="step-2" class="sev-high" data-account="taylor.brooks@northwind-dental.example" data-phase="collection" data-severity="high" data-source="ual" data-text="taylor.brooks@northwind-dental.example bulk mailbox access from an unfamiliar source 25 mailbox read operations in 24 minutes from 192.0.2.77, example serverless platform (as64512), us, hosting/vpn via client=rest;client=restsystem;. collection ual 192.0.2.77 client=rest;client=restsystem; mailitemsaccessed"><div class="when">2026-11-10 19:40:00 UTC<a class="anchor" href="#step-2" title="Link to this step">#</a></div><div class="what"><span class="phase">Collection</span> <span class="sev">high</span> <strong>Bulk mailbox access from an unfamiliar source</strong> <a class="who" href="#acct-1">taylor.brooks@northwind-dental.example</a><p>25 mailbox read operations in 24 minutes from 192.0.2.77, Example Serverless Platform (AS64512), US, hosting/VPN via Client=REST;Client=RESTSystem;.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2b8f6c192b79fe6c">2b8f6c19</a> <a class="ev" href="#ev-ual:6c3c340a502ba628">6c3c340a</a> <a class="ev" href="#ev-ual:808b3f8b64eab4c7">808b3f8b</a> <a class="ev" href="#ev-ual:2207737363a7fd51">22077373</a> <a class="ev" href="#ev-ual:18d90cca008f83c6">18d90cca</a> <a class="ev" href="#ev-ual:7a197e84ac2613e8">7a197e84</a> <span class="muted">+19 more</span></div></div></li>
+</ol>
+<p class="none muted" hidden>No step matches these filters.</p>
+</section>
+<section class="account" id="acct-1"><h2>taylor.brooks@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
 <h3>First-hour answers</h3>
 <div class="qas">
 <div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:819015a6edadf4bb">819015a6</a> <a class="ev" href="#ev-ual:18d90cca008f83c6">18d90cca</a> <a class="ev" href="#ev-ual:2207737363a7fd51">22077373</a> <a class="ev" href="#ev-ual:2b8f6c192b79fe6c">2b8f6c19</a> <a class="ev" href="#ev-ual:6c3c340a502ba628">6c3c340a</a> <a class="ev" href="#ev-ual:808b3f8b64eab4c7">808b3f8b</a></div></div></div>
@@ -75,13 +122,19 @@ table.evidence tr:target td { background:#fffbeb; }
 <div class="qa"><div class="q">How did they get past MFA?</div><div class="a">Not needed: the user granted an app delegated access, so the app reads mail without MFA.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:819015a6edadf4bb">819015a6</a></div></div></div>
 <div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">User consented to an app that can read mail or files: User consent to &#x27;Mail Sync Pro&#x27; with Mail.Read, Mail.Send and offline access, so it keeps working after a password reset.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:819015a6edadf4bb">819015a6</a></div></div></div>
 <div class="qa"><div class="q">What did they touch?</div><div class="a">25 mailbox read operation(s).<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2b8f6c192b79fe6c">2b8f6c19</a> <a class="ev" href="#ev-ual:6c3c340a502ba628">6c3c340a</a> <a class="ev" href="#ev-ual:808b3f8b64eab4c7">808b3f8b</a> <a class="ev" href="#ev-ual:2207737363a7fd51">22077373</a> <a class="ev" href="#ev-ual:18d90cca008f83c6">18d90cca</a> <a class="ev" href="#ev-ual:7a197e84ac2613e8">7a197e84</a> <span class="muted">+19 more</span></div></div></div>
-<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-10T20:04:00Z, 74h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:f4e8dbb44b071530">f4e8dbb4</a></div></div></div>
+<div class="qa"><div class="q">What did they read?</div><div class="a">25 message(s) opened individually, from \Inbox (25).<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2b8f6c192b79fe6c">2b8f6c19</a> <a class="ev" href="#ev-ual:6c3c340a502ba628">6c3c340a</a> <a class="ev" href="#ev-ual:808b3f8b64eab4c7">808b3f8b</a> <a class="ev" href="#ev-ual:2207737363a7fd51">22077373</a> <a class="ev" href="#ev-ual:18d90cca008f83c6">18d90cca</a> <a class="ev" href="#ev-ual:7a197e84ac2613e8">7a197e84</a> <span class="muted">+19 more</span></div></div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-10T20:04:00Z, 114h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:f4e8dbb44b071530">f4e8dbb4</a></div></div></div>
 </div>
 <h3>What happened, in order</h3>
 <ol class="story">
 <li class="sev-high"><div class="when">2026-11-10 16:40:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>User consented to an app that can read mail or files</strong><p>User consent to &#x27;Mail Sync Pro&#x27; with Mail.Read, Mail.Send and offline access, so it keeps working after a password reset.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:819015a6edadf4bb">819015a6</a></div></div></li>
 <li class="sev-high"><div class="when">2026-11-10 19:40:00 UTC</div><div class="what"><span class="phase">Collection</span> <span class="sev">high</span> <strong>Bulk mailbox access from an unfamiliar source</strong><p>25 mailbox read operations in 24 minutes from 192.0.2.77, Example Serverless Platform (AS64512), US, hosting/VPN via Client=REST;Client=RESTSystem;.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:2b8f6c192b79fe6c">2b8f6c19</a> <a class="ev" href="#ev-ual:6c3c340a502ba628">6c3c340a</a> <a class="ev" href="#ev-ual:808b3f8b64eab4c7">808b3f8b</a> <a class="ev" href="#ev-ual:2207737363a7fd51">22077373</a> <a class="ev" href="#ev-ual:18d90cca008f83c6">18d90cca</a> <a class="ev" href="#ev-ual:7a197e84ac2613e8">7a197e84</a> <span class="muted">+19 more</span></div></div></li>
 </ol>
+<h3>What they read (25)</h3>
+
+<table class="grid"><thead><tr><th>First read</th><th>Folder</th><th>Message</th><th>IP</th></tr></thead>
+<tbody><tr><td>2026-11-10 19:40:00 UTC</td><td>\Inbox</td><td><code>&lt;583cc7b5-2608-4e20-a714-c110c4176560@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:41:00 UTC</td><td>\Inbox</td><td><code>&lt;4103a4e7-603e-45e9-a2a1-298779c35fd6@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:42:00 UTC</td><td>\Inbox</td><td><code>&lt;c3f23c40-6aea-4c5b-82e7-df729f2709e1@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:43:00 UTC</td><td>\Inbox</td><td><code>&lt;61e8d8ba-1fc8-46f4-b343-29fb4b5efc55@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:44:00 UTC</td><td>\Inbox</td><td><code>&lt;8b790e04-2051-42da-9c32-cf137384fc8c@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:45:00 UTC</td><td>\Inbox</td><td><code>&lt;24844f91-ec0a-4b91-a7a0-b260ada48ac7@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:46:00 UTC</td><td>\Inbox</td><td><code>&lt;678fd871-9fcb-412a-93a3-eb7215b6a807@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:47:00 UTC</td><td>\Inbox</td><td><code>&lt;3e5bc873-f27b-4fb3-8125-980b94e007e2@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:48:00 UTC</td><td>\Inbox</td><td><code>&lt;88337c85-53b8-49df-ba89-036f7605f7c6@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:49:00 UTC</td><td>\Inbox</td><td><code>&lt;f02693a0-e6d4-4166-a4db-b269dfa1c88f@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:50:00 UTC</td><td>\Inbox</td><td><code>&lt;2626ca75-8274-4ce5-a73b-415bbcd2ad1b@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:51:00 UTC</td><td>\Inbox</td><td><code>&lt;058847ed-fd76-4072-8c60-df4c166e26e1@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:52:00 UTC</td><td>\Inbox</td><td><code>&lt;89ad9b30-6d05-40c2-9107-554ea7296a6e@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:53:00 UTC</td><td>\Inbox</td><td><code>&lt;0a8d67aa-1018-494f-a02f-a1d404ecd23e@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:54:00 UTC</td><td>\Inbox</td><td><code>&lt;0f7f49a4-bc56-40ae-848d-44735de4029f@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:55:00 UTC</td><td>\Inbox</td><td><code>&lt;7231d2a2-c140-4e82-a733-dbd1358160d8@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:56:00 UTC</td><td>\Inbox</td><td><code>&lt;e8511bb2-deb1-48ed-b44c-3b54657bfb9d@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:57:00 UTC</td><td>\Inbox</td><td><code>&lt;ab078586-d259-443e-8984-b7c70b57934c@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:58:00 UTC</td><td>\Inbox</td><td><code>&lt;16f74240-76f5-4f31-be33-56437a6e663d@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 19:59:00 UTC</td><td>\Inbox</td><td><code>&lt;c2a68614-3101-4669-aca0-e78150428a21@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 20:00:00 UTC</td><td>\Inbox</td><td><code>&lt;198c9951-6308-4eda-aa51-23c8fdb34d14@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 20:01:00 UTC</td><td>\Inbox</td><td><code>&lt;a5f882ef-4a25-4998-bcc2-02a79e41ecc0@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 20:02:00 UTC</td><td>\Inbox</td><td><code>&lt;1b00f9f2-603f-4f45-941b-517ffa24bcd0@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 20:03:00 UTC</td><td>\Inbox</td><td><code>&lt;15f1b3d5-2eca-46d4-89e6-0fd6b928f05b@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr><tr><td>2026-11-10 20:04:00 UTC</td><td>\Inbox</td><td><code>&lt;c49d39d7-0c5e-40ec-8c9f-cb1d28ba634a@northwind-dental.example&gt;</code></td><td>192.0.2.77</td></tr></tbody></table>
+<p class="muted">Also in exposure.csv.</p>
 <h3>Normal for this user vs the attacker</h3>
 <table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>
 <tr class="normal"><td>198.51.100.20, Example Metro Fibre (AS64500), CA</td><td>normal</td><td>9</td><td>82</td><td>2026-11-02 14:04:00 UTC</td><td>2026-11-13 20:08:00 UTC</td></tr>
@@ -101,23 +154,57 @@ table.evidence tr:target td { background:#fffbeb; }
 <li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
 </ol>
 </section>
-<section><h2>Blast radius</h2>
+
+<section id="blast"><h2>Blast radius</h2>
 <p>Case Zero took every indicator confirmed on taylor.brooks@northwind-dental.example (<code>192[.]0[.]2[.]77</code>, <code>6c5f1e2a-0000-4000-8000-00000000a99e</code>) and searched every other account in these logs for it.</p>
 <p>No other account in these logs touched the attacker's infrastructure or apps.</p>
 
 
 </section>
-<section><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
+<section id="limits"><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
 
-<section><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
+<section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
 <tr><td><code>192[.]0[.]2[.]77</code></td><td>Example Serverless Platform</td><td>AS64512</td><td>US</td><td>yes</td></tr>
 </tbody></table>
 <ul><li>OAuth app <code>Mail Sync Pro</code> (app ID <code>6c5f1e2a-0000-4000-8000-00000000a99e</code>)</li></ul></section>
-<section class="appendix"><h2>Appendix A: evidence records</h2>
+<section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
 <p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
 <table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Source record</th><th></th></tr></thead><tbody>
-<tr id="ev-entra_audit:819015a6edadf4bb"><td>2026-11-10 16:40:00 UTC</td><td>entra_audit</td><td>Consent to application</td><td>taylor.brooks@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:3<br><span class="muted">record Directory_c88f9880-b544-487f-a56c-179315837d30<br>sha256 819015a6edadf4bb&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_audit:819015a6edadf4bb" data-text="consent to application taylor.brooks@northwind-dental.example 198.51.100.20 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36  entra_audit {
+  &quot;additional&quot;: {
+    &quot;appid&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+    &quot;user-agent&quot;: &quot;mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;applicationmanagement&quot;,
+  &quot;correlation_id&quot;: &quot;be8b995d-f33a-4d06-bdd2-a50a42ac3c58&quot;,
+  &quot;initiated_by_user&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;core directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;ae727fe8-391f-40d8-ac22-c84980bda919&quot;,
+      &quot;modified&quot;: [
+        {
+          &quot;name&quot;: &quot;consentcontext.isadminconsent&quot;,
+          &quot;new&quot;: &quot;\&quot;false\&quot;&quot;,
+          &quot;old&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;consentaction.permissions&quot;,
+          &quot;new&quot;: &quot;\&quot;scope: mail.read mail.send offline_access user.read\&quot;&quot;,
+          &quot;old&quot;: null
+        },
+        {
+          &quot;name&quot;: &quot;targetid.serviceprincipalnames&quot;,
+          &quot;new&quot;: &quot;\&quot;6c5f1e2a-0000-4000-8000-00000000a99e\&quot;&quot;,
+          &quot;old&quot;: null
+        }
+      ],
+      &quot;name&quot;: &quot;mail sync pro&quot;,
+      &quot;type&quot;: &quot;serviceprincipal&quot;
+    }
+  ]
+}"><td>2026-11-10 16:40:00 UTC</td><td>entra_audit</td><td>Consent to application</td><td>taylor.brooks@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:3<br><span class="muted">record Directory_c88f9880-b544-487f-a56c-179315837d30<br>sha256 819015a6edadf4bb&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;additional&quot;: {
     &quot;AppId&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
     &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
@@ -151,7 +238,24 @@ table.evidence tr:target td { background:#fffbeb; }
     }
   ]
 }</pre></details></td></tr>
-<tr id="ev-entra_audit:eba6f45dcf9a11c7"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_db42822a-2417-4eed-baaf-f466931cbe42<br>sha256 eba6f45dcf9a11c7&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-entra_audit:eba6f45dcf9a11c7" data-text="user registered security info quinn.larsen@northwind-dental.example 198.51.100.20 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36  entra_audit {
+  &quot;additional&quot;: {
+    &quot;method&quot;: &quot;microsoft authenticator&quot;,
+    &quot;user-agent&quot;: &quot;mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;usermanagement&quot;,
+  &quot;correlation_id&quot;: &quot;430bb653-6a70-43db-8adb-724442673a78&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;authentication methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;a34e1f9c-4f24-47a6-9a55-3b0370fd8187&quot;,
+      &quot;name&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;quinn.larsen@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_db42822a-2417-4eed-baaf-f466931cbe42<br>sha256 eba6f45dcf9a11c7&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;additional&quot;: {
     &quot;Method&quot;: &quot;Microsoft Authenticator&quot;,
     &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
@@ -169,627 +273,977 @@ table.evidence tr:target td { background:#fffbeb; }
     }
   ]
 }</pre></details></td></tr>
-<tr id="ev-ual:16c57dfb71c86ce1"><td>2026-11-10 19:56:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:436<br><span class="muted">record e9faffdd-8c9d-4178-a3c5-c93e3bf390eb<br>sha256 16c57dfb71c86ce1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:16c57dfb71c86ce1" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;e8511bb2-deb1-48ed-b44c-3b54657bfb9d@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:56:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:436<br><span class="muted">record e9faffdd-8c9d-4178-a3c5-c93e3bf390eb<br>sha256 16c57dfb71c86ce1&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;e8511bb2-deb1-48ed-b44c-3b54657bfb9d@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;e8511bb2-deb1-48ed-b44c-3b54657bfb9d@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:18d90cca008f83c6"><td>2026-11-10 19:44:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:424<br><span class="muted">record 4e156471-7112-4bce-a82e-63353ed4505c<br>sha256 18d90cca008f83c6&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:18d90cca008f83c6" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;8b790e04-2051-42da-9c32-cf137384fc8c@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:44:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:424<br><span class="muted">record 4e156471-7112-4bce-a82e-63353ed4505c<br>sha256 18d90cca008f83c6&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;8b790e04-2051-42da-9c32-cf137384fc8c@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;8b790e04-2051-42da-9c32-cf137384fc8c@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:2207737363a7fd51"><td>2026-11-10 19:43:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:422<br><span class="muted">record 1824abd4-b8d0-40fd-bdd3-8f88010fce83<br>sha256 2207737363a7fd51&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:2207737363a7fd51" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;61e8d8ba-1fc8-46f4-b343-29fb4b5efc55@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:43:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:422<br><span class="muted">record 1824abd4-b8d0-40fd-bdd3-8f88010fce83<br>sha256 2207737363a7fd51&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;61e8d8ba-1fc8-46f4-b343-29fb4b5efc55@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;61e8d8ba-1fc8-46f4-b343-29fb4b5efc55@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:26161a64cca7440c"><td>2026-11-10 19:54:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:434<br><span class="muted">record 0650efcc-8fe2-47ec-ac99-14324e2e2ce8<br>sha256 26161a64cca7440c&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:26161a64cca7440c" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;0f7f49a4-bc56-40ae-848d-44735de4029f@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:54:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:434<br><span class="muted">record 0650efcc-8fe2-47ec-ac99-14324e2e2ce8<br>sha256 26161a64cca7440c&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;0f7f49a4-bc56-40ae-848d-44735de4029f@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;0f7f49a4-bc56-40ae-848d-44735de4029f@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:277b12c6b8bd1548"><td>2026-11-10 20:01:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:441<br><span class="muted">record 66e4aff7-f3e9-40fe-a748-d7f2f3edf94f<br>sha256 277b12c6b8bd1548&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:277b12c6b8bd1548" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;a5f882ef-4a25-4998-bcc2-02a79e41ecc0@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 20:01:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:441<br><span class="muted">record 66e4aff7-f3e9-40fe-a748-d7f2f3edf94f<br>sha256 277b12c6b8bd1548&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;a5f882ef-4a25-4998-bcc2-02a79e41ecc0@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;a5f882ef-4a25-4998-bcc2-02a79e41ecc0@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:2aac2a0d68a15bd2"><td>2026-11-10 19:47:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:427<br><span class="muted">record dadb5063-c3d4-4c0f-aec6-ca05a7d3bc59<br>sha256 2aac2a0d68a15bd2&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:2aac2a0d68a15bd2" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;3e5bc873-f27b-4fb3-8125-980b94e007e2@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:47:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:427<br><span class="muted">record dadb5063-c3d4-4c0f-aec6-ca05a7d3bc59<br>sha256 2aac2a0d68a15bd2&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;3e5bc873-f27b-4fb3-8125-980b94e007e2@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;3e5bc873-f27b-4fb3-8125-980b94e007e2@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:2b8f6c192b79fe6c"><td>2026-11-10 19:40:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:419<br><span class="muted">record 17a77112-77ef-4dd7-9534-9c2211fb9876<br>sha256 2b8f6c192b79fe6c&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:2b8f6c192b79fe6c" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;583cc7b5-2608-4e20-a714-c110c4176560@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:40:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:419<br><span class="muted">record 17a77112-77ef-4dd7-9534-9c2211fb9876<br>sha256 2b8f6c192b79fe6c&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;583cc7b5-2608-4e20-a714-c110c4176560@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;583cc7b5-2608-4e20-a714-c110c4176560@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:2c0a35fd0be0f716"><td>2026-11-10 19:50:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:430<br><span class="muted">record 484b27e4-d9ed-4c98-a034-0a1018d3bd74<br>sha256 2c0a35fd0be0f716&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:2c0a35fd0be0f716" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;2626ca75-8274-4ce5-a73b-415bbcd2ad1b@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:50:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:430<br><span class="muted">record 484b27e4-d9ed-4c98-a034-0a1018d3bd74<br>sha256 2c0a35fd0be0f716&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;2626ca75-8274-4ce5-a73b-415bbcd2ad1b@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;2626ca75-8274-4ce5-a73b-415bbcd2ad1b@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:3a780c7d044ef59b"><td>2026-11-10 19:51:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:431<br><span class="muted">record 8fdfa187-3f2d-4064-8585-a4a891d6ae37<br>sha256 3a780c7d044ef59b&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:3a780c7d044ef59b" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;058847ed-fd76-4072-8c60-df4c166e26e1@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:51:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:431<br><span class="muted">record 8fdfa187-3f2d-4064-8585-a4a891d6ae37<br>sha256 3a780c7d044ef59b&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;058847ed-fd76-4072-8c60-df4c166e26e1@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;058847ed-fd76-4072-8c60-df4c166e26e1@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:610bd56deb92f31d"><td>2026-11-10 19:53:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:433<br><span class="muted">record e4355290-1d3b-485e-bba3-290276e1e925<br>sha256 610bd56deb92f31d&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:610bd56deb92f31d" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;0a8d67aa-1018-494f-a02f-a1d404ecd23e@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:53:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:433<br><span class="muted">record e4355290-1d3b-485e-bba3-290276e1e925<br>sha256 610bd56deb92f31d&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;0a8d67aa-1018-494f-a02f-a1d404ecd23e@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;0a8d67aa-1018-494f-a02f-a1d404ecd23e@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:62a635a88c8fc7f6"><td>2026-11-10 19:55:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:435<br><span class="muted">record 54d759d9-43f7-4102-9ecd-32e5a748dc83<br>sha256 62a635a88c8fc7f6&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:62a635a88c8fc7f6" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;7231d2a2-c140-4e82-a733-dbd1358160d8@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:55:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:435<br><span class="muted">record 54d759d9-43f7-4102-9ecd-32e5a748dc83<br>sha256 62a635a88c8fc7f6&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;7231d2a2-c140-4e82-a733-dbd1358160d8@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;7231d2a2-c140-4e82-a733-dbd1358160d8@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:62e1b603714ea190"><td>2026-11-10 19:52:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:432<br><span class="muted">record f4a51c92-ef3c-4947-9d1a-8a89b96c8872<br>sha256 62e1b603714ea190&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:62e1b603714ea190" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;89ad9b30-6d05-40c2-9107-554ea7296a6e@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:52:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:432<br><span class="muted">record f4a51c92-ef3c-4947-9d1a-8a89b96c8872<br>sha256 62e1b603714ea190&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;89ad9b30-6d05-40c2-9107-554ea7296a6e@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;89ad9b30-6d05-40c2-9107-554ea7296a6e@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:6c3c340a502ba628"><td>2026-11-10 19:41:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:420<br><span class="muted">record 649f8d44-0c41-45fe-923f-5637e54bb749<br>sha256 6c3c340a502ba628&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:6c3c340a502ba628" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;4103a4e7-603e-45e9-a2a1-298779c35fd6@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:41:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:420<br><span class="muted">record 649f8d44-0c41-45fe-923f-5637e54bb749<br>sha256 6c3c340a502ba628&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;4103a4e7-603e-45e9-a2a1-298779c35fd6@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;4103a4e7-603e-45e9-a2a1-298779c35fd6@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:7a197e84ac2613e8"><td>2026-11-10 19:45:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:425<br><span class="muted">record aa149d8f-a77c-4f1c-a93f-77e8b9a65895<br>sha256 7a197e84ac2613e8&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:7a197e84ac2613e8" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;24844f91-ec0a-4b91-a7a0-b260ada48ac7@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:45:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:425<br><span class="muted">record aa149d8f-a77c-4f1c-a93f-77e8b9a65895<br>sha256 7a197e84ac2613e8&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;24844f91-ec0a-4b91-a7a0-b260ada48ac7@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;24844f91-ec0a-4b91-a7a0-b260ada48ac7@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:808b3f8b64eab4c7"><td>2026-11-10 19:42:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:421<br><span class="muted">record 62ae6e0c-44fc-4921-843c-2a3df2832e73<br>sha256 808b3f8b64eab4c7&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:808b3f8b64eab4c7" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c3f23c40-6aea-4c5b-82e7-df729f2709e1@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:42:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:421<br><span class="muted">record 62ae6e0c-44fc-4921-843c-2a3df2832e73<br>sha256 808b3f8b64eab4c7&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;c3f23c40-6aea-4c5b-82e7-df729f2709e1@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c3f23c40-6aea-4c5b-82e7-df729f2709e1@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:946f25cd66f71165"><td>2026-11-10 19:46:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:426<br><span class="muted">record c7045e6b-4935-4ef9-8566-c71e98973cbb<br>sha256 946f25cd66f71165&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:946f25cd66f71165" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;678fd871-9fcb-412a-93a3-eb7215b6a807@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:46:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:426<br><span class="muted">record c7045e6b-4935-4ef9-8566-c71e98973cbb<br>sha256 946f25cd66f71165&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;678fd871-9fcb-412a-93a3-eb7215b6a807@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;678fd871-9fcb-412a-93a3-eb7215b6a807@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:97ba619089fd4ccb"><td>2026-11-10 19:58:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:438<br><span class="muted">record 8d24753b-553a-4799-b062-06b1e7e7019f<br>sha256 97ba619089fd4ccb&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:97ba619089fd4ccb" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;16f74240-76f5-4f31-be33-56437a6e663d@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:58:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:438<br><span class="muted">record 8d24753b-553a-4799-b062-06b1e7e7019f<br>sha256 97ba619089fd4ccb&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;16f74240-76f5-4f31-be33-56437a6e663d@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;16f74240-76f5-4f31-be33-56437a6e663d@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:ab96ebd1891c46ea"><td>2026-11-10 19:49:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:429<br><span class="muted">record 9b6b46a3-0cca-42e8-92d8-44529189c5d9<br>sha256 ab96ebd1891c46ea&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:ab96ebd1891c46ea" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;f02693a0-e6d4-4166-a4db-b269dfa1c88f@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:49:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:429<br><span class="muted">record 9b6b46a3-0cca-42e8-92d8-44529189c5d9<br>sha256 ab96ebd1891c46ea&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;f02693a0-e6d4-4166-a4db-b269dfa1c88f@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;f02693a0-e6d4-4166-a4db-b269dfa1c88f@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:ba3a5fa3ccfbe469"><td>2026-11-10 19:57:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:437<br><span class="muted">record 47f88793-950b-4a4e-a1d6-b10f862e6560<br>sha256 ba3a5fa3ccfbe469&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:ba3a5fa3ccfbe469" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;ab078586-d259-443e-8984-b7c70b57934c@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:57:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:437<br><span class="muted">record 47f88793-950b-4a4e-a1d6-b10f862e6560<br>sha256 ba3a5fa3ccfbe469&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;ab078586-d259-443e-8984-b7c70b57934c@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;ab078586-d259-443e-8984-b7c70b57934c@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:be07a1547d976984"><td>2026-11-10 19:59:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:439<br><span class="muted">record eca035c4-ca2e-4730-921f-5d6350104d9f<br>sha256 be07a1547d976984&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:be07a1547d976984" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c2a68614-3101-4669-aca0-e78150428a21@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:59:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:439<br><span class="muted">record eca035c4-ca2e-4730-921f-5d6350104d9f<br>sha256 be07a1547d976984&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;c2a68614-3101-4669-aca0-e78150428a21@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c2a68614-3101-4669-aca0-e78150428a21@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:cd28ce8f10b72298"><td>2026-11-10 20:03:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:443<br><span class="muted">record b6efabd9-e8b5-4c09-88ee-fe2e8781f3f9<br>sha256 cd28ce8f10b72298&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:cd28ce8f10b72298" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;15f1b3d5-2eca-46d4-89e6-0fd6b928f05b@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 20:03:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:443<br><span class="muted">record b6efabd9-e8b5-4c09-88ee-fe2e8781f3f9<br>sha256 cd28ce8f10b72298&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;15f1b3d5-2eca-46d4-89e6-0fd6b928f05b@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;15f1b3d5-2eca-46d4-89e6-0fd6b928f05b@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:ce387428c6481144"><td>2026-11-10 19:48:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:428<br><span class="muted">record 3a6183bb-9132-47d9-bdd2-3ad86ebed5c6<br>sha256 ce387428c6481144&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:ce387428c6481144" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;88337c85-53b8-49df-ba89-036f7605f7c6@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 19:48:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:428<br><span class="muted">record 3a6183bb-9132-47d9-bdd2-3ad86ebed5c6<br>sha256 ce387428c6481144&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;88337c85-53b8-49df-ba89-036f7605f7c6@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;88337c85-53b8-49df-ba89-036f7605f7c6@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:ddacdc671496fd4d"><td>2026-11-10 20:00:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:440<br><span class="muted">record 1a3a2cb1-ce00-4476-9b08-160a69af939d<br>sha256 ddacdc671496fd4d&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:ddacdc671496fd4d" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;198c9951-6308-4eda-aa51-23c8fdb34d14@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 20:00:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:440<br><span class="muted">record 1a3a2cb1-ce00-4476-9b08-160a69af939d<br>sha256 ddacdc671496fd4d&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;198c9951-6308-4eda-aa51-23c8fdb34d14@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;198c9951-6308-4eda-aa51-23c8fdb34d14@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:f43899f60f7dc7a4"><td>2026-11-10 20:02:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:442<br><span class="muted">record 78cf077b-868e-48c3-a1c5-f63ae92b705a<br>sha256 f43899f60f7dc7a4&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:f43899f60f7dc7a4" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;1b00f9f2-603f-4f45-941b-517ffa24bcd0@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 20:02:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:442<br><span class="muted">record 78cf077b-868e-48c3-a1c5-f63ae92b705a<br>sha256 f43899f60f7dc7a4&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;1b00f9f2-603f-4f45-941b-517ffa24bcd0@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;1b00f9f2-603f-4f45-941b-517ffa24bcd0@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
-<tr id="ev-ual:f4e8dbb44b071530"><td>2026-11-10 20:04:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:444<br><span class="muted">record 9a3ef478-712a-435d-91e1-04402f79ab6f<br>sha256 f4e8dbb44b071530&hellip;</span></td><td><details><summary>fields</summary><pre>{
+<tr id="ev-ual:f4e8dbb44b071530" data-text="mailitemsaccessed taylor.brooks@northwind-dental.example 192.0.2.77 client=rest;client=restsystem; exchange ual {
+  &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
+  &quot;client_info&quot;: &quot;client=rest;client=restsystem;&quot;,
+  &quot;logon_type&quot;: 0,
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
+    {
+      &quot;folder&quot;: &quot;\\inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c49d39d7-0c5e-40ec-8c9f-cb1d28ba634a@northwind-dental.example&gt;&quot;
+    }
+  ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
+  &quot;record_type&quot;: 50,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-10 20:04:00 UTC</td><td>ual</td><td>MailItemsAccessed</td><td>taylor.brooks@northwind-dental.example</td><td>192.0.2.77</td><td><code>UnifiedAuditLog/UAL.json</code> index:444<br><span class="muted">record 9a3ef478-712a-435d-91e1-04402f79ab6f<br>sha256 f4e8dbb44b071530&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;app_id&quot;: &quot;6c5f1e2a-0000-4000-8000-00000000a99e&quot;,
   &quot;client_info&quot;: &quot;Client=REST;Client=RESTSystem;&quot;,
-  &quot;folders&quot;: [
-    {
-      &quot;FolderItems&quot;: [
-        {
-          &quot;InternetMessageId&quot;: &quot;&lt;c49d39d7-0c5e-40ec-8c9f-cb1d28ba634a@northwind-dental.example&gt;&quot;
-        }
-      ],
-      &quot;Path&quot;: &quot;\\Inbox&quot;
-    }
-  ],
   &quot;logon_type&quot;: 0,
-  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
-  &quot;operationProperties&quot;: [
+  &quot;mail_access&quot;: &quot;bind&quot;,
+  &quot;mail_folders&quot;: [
+    &quot;\\Inbox&quot;
+  ],
+  &quot;mail_items&quot;: [
     {
-      &quot;Name&quot;: &quot;MailAccessType&quot;,
-      &quot;Value&quot;: &quot;Bind&quot;
+      &quot;folder&quot;: &quot;\\Inbox&quot;,
+      &quot;id&quot;: &quot;&lt;c49d39d7-0c5e-40ec-8c9f-cb1d28ba634a@northwind-dental.example&gt;&quot;
     }
   ],
+  &quot;mail_items_total&quot;: 1,
+  &quot;mailbox_owner&quot;: &quot;taylor.brooks@northwind-dental.example&quot;,
   &quot;record_type&quot;: 50,
   &quot;result_status&quot;: &quot;Succeeded&quot;,
   &quot;workload&quot;: &quot;Exchange&quot;
@@ -797,13 +1251,94 @@ table.evidence tr:target td { background:#fffbeb; }
 </tbody></table>
 <h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li></ul>
 </section>
-<section class="appendix"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>a17b671465f77b77bdaa8cb893271bae17526ec526d26db0442762a93648c8c2</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>138</td><td>138</td><td><code>1946b6b7f962adcc15241dc5cd08a7dce56b68e022c3fe4bb48853c245c91300</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>647</td><td>647</td><td><code>b16bf41f2704a306d768096bfb7fed4375d8b3f557ce72708407fee6f6f1cf00</code></td></tr></tbody></table>
-<p>Produced by case-zero 4.0.0, detection pack <code>d5a598b58e96c66b</code>. Case fingerprint <code>bef35cf37bb6f7e9d562db8c0d415ac01740829691c5bdc49dd650e9df624a13</code>. Running the same version on the same files produces the same fingerprint.</p>
+<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>a17b671465f77b77bdaa8cb893271bae17526ec526d26db0442762a93648c8c2</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>408</td><td>408</td><td><code>5dbc9f9341eacf79e4f02f370b822c5aff089c887d0a2261c601e2d562faf371</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>138</td><td>138</td><td><code>1946b6b7f962adcc15241dc5cd08a7dce56b68e022c3fe4bb48853c245c91300</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>647</td><td>647</td><td><code>b16bf41f2704a306d768096bfb7fed4375d8b3f557ce72708407fee6f6f1cf00</code></td></tr></tbody></table>
+<p>Produced by case-zero 5.0.0, detection pack <code>810191b14acba10d</code>. Case fingerprint <code>8cb92f1728ac8dacdf56a942742babb282b4b1a5460087e6be89693b5025076a</code>. Running the same version on the same files produces the same fingerprint.</p>
 <details><summary>Checks that ran (20)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('casezero-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var themeButton = document.getElementById('theme');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]'));
+  var search = document.getElementById('q');
+  var shown = document.getElementById('shown');
+  var none = document.querySelector('#timeline .none');
+
+  function apply() {
+    var words = (search && search.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var matches = function (el) { var text = el.dataset.text || ''; return words.every(function (w) { return text.indexOf(w) >= 0; }); };
+    var count = 0;
+    steps.forEach(function (step) {
+      var ok = matches(step) && selects.every(function (sel) {
+        if (!sel.value) return true;
+        var have = (step.dataset[sel.dataset.filter] || '').split(' ');
+        return sel.dataset.filter === 'account' ? step.dataset.account === sel.value : have.indexOf(sel.value) >= 0;
+      });
+      step.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    rows.forEach(function (row) { row.classList.toggle('gone', !matches(row)); });
+    if (shown) shown.textContent = count;
+    if (none) none.hidden = count > 0 || !steps.length;
+    var params = new URLSearchParams();
+    if (search && search.value) params.set('q', search.value);
+    selects.forEach(function (sel) { if (sel.value) params.set(sel.dataset.filter, sel.value); });
+    var query = params.toString();
+    if (history.replaceState) history.replaceState(null, '', (query ? '?' + query : location.pathname) + location.hash);
+  }
+
+  function clear() {
+    if (search) search.value = '';
+    selects.forEach(function (sel) { sel.value = ''; });
+    apply();
+  }
+
+  function reveal() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    if (target.classList.contains('gone')) clear();
+    var details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  var initial = new URLSearchParams(location.search);
+  if (search && initial.get('q')) search.value = initial.get('q');
+  selects.forEach(function (sel) { var v = initial.get(sel.dataset.filter); if (v) sel.value = v; });
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+  var clearButton = document.getElementById('clear');
+  if (clearButton) clearButton.addEventListener('click', clear);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && document.activeElement !== search && search) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { clear(); search.blur(); }
+  });
+  window.addEventListener('hashchange', reveal);
+  apply();
+  reveal();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.bar .links a'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
+  }
+})();
 document.querySelectorAll('button.copy').forEach(function (button) {
   button.addEventListener('click', function () {
     var text = button.previousElementSibling.textContent;
