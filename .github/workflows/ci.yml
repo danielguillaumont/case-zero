@@ -53,6 +53,14 @@ jobs:
             case-zero triage "$out/evidence" --ip-context "$out/ground_truth.json" --out "$out/report"
           done
 
+      - name: Build and smoke-test the single-file zipapp
+        working-directory: responder
+        shell: bash
+        run: |
+          python scripts/build_pyz.py "$RUNNER_TEMP/case-zero.pyz"
+          python "$RUNNER_TEMP/case-zero.pyz" demo --out "$RUNNER_TEMP/pyz-demo"
+          test -s "$RUNNER_TEMP/pyz-demo/report/report.html"
+
       - name: Verify the published dataset and that it rebuilds byte for byte
         shell: bash
         run: |

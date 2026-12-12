@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: case-zero.pyz
+          - os: windows-latest
+            artifact: case-zero.exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test before packaging
+        working-directory: responder
+        run: |
+          python -m pip install -e ".[dev]"
+          python -m pytest
+
+      - name: Build zipapp
+        if: matrix.artifact == 'case-zero.pyz'
+        working-directory: responder
+        run: python scripts/build_pyz.py dist/case-zero.pyz
+
+      - name: Build Windows executable
+        if: matrix.artifact == 'case-zero.exe'
+        working-directory: responder
+        run: |
+          python -m pip install pyinstaller
+          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" src/casezero/__main__.py
+
+      - name: Smoke test the artifact
+        working-directory: responder
+        shell: bash
+        run: |
+          if [ "${{ matrix.artifact }}" = "case-zero.pyz" ]; then run="python dist/case-zero.pyz"; else run="dist/case-zero.exe"; fi
+          $run demo --out "$RUNNER_TEMP/demo"
+          test -s "$RUNNER_TEMP/demo/report/report.html"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: responder/dist/${{ matrix.artifact }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cd dist
+          sha256sum case-zero.pyz case-zero.exe > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" case-zero.pyz case-zero.exe SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "Case Zero $GITHUB_REF_NAME" --generate-notes

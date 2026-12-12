@@ -31,6 +31,14 @@ Case Zero fills the gap: **post-incident, no agent, no subscription, nothing lea
 
 ## Try it in 30 seconds
 
+Download `case-zero.exe` (Windows) or `case-zero.pyz` (anything with Python 3.12+) from [Releases](https://github.com/danielguillaumont/case-zero/releases), then:
+
+```powershell
+.\case-zero.exe demo          # or: python case-zero.pyz demo
+```
+
+Or from source:
+
 ```powershell
 cd responder
 py -3.12 -m venv .venv

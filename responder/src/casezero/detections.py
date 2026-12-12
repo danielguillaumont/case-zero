@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from importlib import resources
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -22,7 +23,15 @@ from typing import Any
 from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import Event, Source
 
-PACK_VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+def _pack_source() -> bytes:
+    # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
+    try:
+        return resources.files("casezero").joinpath("detections.py").read_bytes()
+    except (FileNotFoundError, OSError, TypeError):
+        return Path(__file__).read_bytes()
+
+
+PACK_VERSION = hashlib.sha256(_pack_source()).hexdigest()
 
 SEVERITY_ORDER = {"high": 3, "medium": 2, "low": 1, "info": 0}
 PHASES = (
