@@ -39,7 +39,7 @@ It runs locally (no Postgres, no hosted backend) because incident evidence is
 sensitive and the user is often an MSP technician on a laptop.
 
 The v2 application stays in `backend/` and `frontend/` until the responder
-UI replaces it. The tag `v2-soc-archive` marks its final state.
+UI replaces it. The commit `6b29d25` (the last v2 commit on `main`) marks its final state.
 
 ## Consequences
 

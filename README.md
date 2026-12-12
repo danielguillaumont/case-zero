@@ -12,7 +12,7 @@
 ![Containers](https://img.shields.io/badge/containers-Docker-2496ED)
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 
-> **v3 in progress: Case Zero is being rebuilt as an offline first responder for Microsoft 365 business email compromise.** Drop in a tenant's audit and sign-in exports, get a verdict, an evidence-linked storyline and a client-ready report. Start at [`responder/`](responder/README.md) and [ADR 0001](docs/adr/0001-bec-first-responder.md). The v2 SOC simulator below is preserved at tag `v2-soc-archive`.
+> **v3 in progress: Case Zero is being rebuilt as an offline first responder for Microsoft 365 business email compromise.** Drop in a tenant's audit and sign-in exports, get a verdict, an evidence-linked storyline and a client-ready report. Start at [`responder/`](responder/README.md) and [ADR 0001](docs/adr/0001-bec-first-responder.md). The v2 SOC simulator below is preserved at commit `6b29d25` (the last v2 commit on `main`).
 
 **Live Application:**  
 https://case-zero-nine.vercel.app
