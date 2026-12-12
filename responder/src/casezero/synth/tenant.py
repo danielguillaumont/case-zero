@@ -711,8 +711,13 @@ ATTACKS = {
 # ------------------------------------------------------------------ output
 
 
-def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None) -> dict[str, Any]:
-    """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth."""
+def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
+             randomize: bool = False) -> dict[str, Any]:
+    """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
+
+    ``randomize`` redraws the attacker's infrastructure, tooling, timing and
+    naming from a separate random stream (see ``casezero.synth.variants``).
+    """
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
     if ual_format not in {"json", "csv"}:
@@ -724,6 +729,11 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     victim = tenant.rng.choice(victims)
 
     attack = ATTACKS[scenario](tenant, victim) if scenario != "clean" else None
+    ip_context = IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT
+    if randomize and attack:
+        from casezero.synth.variants import randomize as redraw
+
+        ip_context = {**ip_context, **redraw(tenant, attack, ALL_IP_CONTEXT, random.Random(f"variant:{scenario}:{seed}"))}
     for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime")):
         records.sort(key=lambda record, key=key: (record[key], record.get("id", record.get("Id"))))
 
@@ -749,7 +759,7 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "malicious_record_ids": tenant.malicious,
         "benign_control_record_ids": tenant.benign_controls,
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
-        "ip_context": IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT,
+        "ip_context": ip_context,
     }
     if endpoint:
         from casezero.synth.endpoint import write_timeline

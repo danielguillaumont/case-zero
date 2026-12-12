@@ -1,0 +1,25 @@
+case_id,scenario,seed,compromised,victim,technique,endpoint,compromised_host,signins,audit,ual
+clean-001,clean,1,False,,,,,126,4,603
+clean-002,clean,2,False,,,benign,,133,4,585
+clean-003,clean,3,False,,,,,127,4,605
+aitm-001,aitm,1,True,quinn.larsen@northwind-dental.example,Adversary-in-the-middle session theft,,,153,4,601
+aitm-002,aitm,2,True,avery.chen@northwind-dental.example,Adversary-in-the-middle session theft,ransomware,frontdesk-01.northwind.local,138,4,618
+aitm-003,aitm,3,True,jordan.patel@northwind-dental.example,Adversary-in-the-middle session theft,,,141,4,636
+mfa_fatigue-001,mfa_fatigue,1,True,casey.nguyen@northwind-dental.example,MFA fatigue (push bombing),,,133,5,607
+mfa_fatigue-002,mfa_fatigue,2,True,quinn.larsen@northwind-dental.example,MFA fatigue (push bombing),ransomware,frontdesk-01.northwind.local,128,5,589
+mfa_fatigue-003,mfa_fatigue,3,True,quinn.larsen@northwind-dental.example,MFA fatigue (push bombing),,,159,5,608
+oauth_consent-001,oauth_consent,1,True,casey.nguyen@northwind-dental.example,Illicit OAuth consent grant,,,138,5,606
+oauth_consent-002,oauth_consent,2,True,avery.chen@northwind-dental.example,Illicit OAuth consent grant,ransomware,frontdesk-01.northwind.local,145,5,605
+oauth_consent-003,oauth_consent,3,True,quinn.larsen@northwind-dental.example,Illicit OAuth consent grant,,,147,5,632
+device_code-001,device_code,1,True,avery.chen@northwind-dental.example,Device code phishing,,,135,6,632
+device_code-002,device_code,2,True,jordan.patel@northwind-dental.example,Device code phishing,ransomware,frontdesk-01.northwind.local,152,6,645
+device_code-003,device_code,3,True,avery.chen@northwind-dental.example,Device code phishing,,,164,6,631
+spray-001,spray,1,True,taylor.brooks@northwind-dental.example,Password spray,,,159,6,611
+spray-002,spray,2,True,jordan.patel@northwind-dental.example,Password spray,ransomware,frontdesk-01.northwind.local,148,6,606
+spray-003,spray,3,True,casey.nguyen@northwind-dental.example,Password spray,,,132,6,615
+app_persistence-001,app_persistence,1,True,jordan.patel@northwind-dental.example,App credential persistence,,,141,8,623
+app_persistence-002,app_persistence,2,True,taylor.brooks@northwind-dental.example,App credential persistence,ransomware,frontdesk-01.northwind.local,120,8,603
+app_persistence-003,app_persistence,3,True,taylor.brooks@northwind-dental.example,App credential persistence,,,150,8,598
+aitm_spread-001,aitm_spread,1,True,sam.okafor@northwind-dental.example,Adversary-in-the-middle session theft spreading by internal phishing,,,140,6,623
+aitm_spread-002,aitm_spread,2,True,taylor.brooks@northwind-dental.example,Adversary-in-the-middle session theft spreading by internal phishing,ransomware,frontdesk-01.northwind.local,147,6,620
+aitm_spread-003,aitm_spread,3,True,avery.chen@northwind-dental.example,Adversary-in-the-middle session theft spreading by internal phishing,,,155,6,643

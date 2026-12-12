@@ -1,0 +1,4804 @@
+[
+  {
+    "id": "f5dc5b82-0a93-47fa-a120-c2dbcf503997",
+    "createdDateTime": "2026-11-02T13:06:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "926c39ae-7fb6-4f05-8ba8-14fb50fbc185",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "bc281111-8cc1-4061-bc3e-9dfa85e6c5ab"
+  },
+  {
+    "id": "fdb7f15f-8657-4504-b1e2-cfeb43fe6e53",
+    "createdDateTime": "2026-11-02T13:08:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "db48800e-0293-4bd5-8b25-1503aeb03a63",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "df391fc7-c225-4494-bab4-0f88fe2c7dea"
+  },
+  {
+    "id": "2590d2ab-b90e-40e4-a713-e3c8a5ef7e26",
+    "createdDateTime": "2026-11-02T13:26:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a61f14c5-6bfe-45df-aa75-6cdb84a9fee3",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "8ce0c19b-f683-4e3e-9825-dbb2388071e0"
+  },
+  {
+    "id": "6077a81e-9510-47a0-9edf-425721c972a1",
+    "createdDateTime": "2026-11-02T13:28:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "8e320068-3244-4929-8dcd-4c4343b1a616",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "fa152ff0-6087-4736-9ae9-7899614abc8e"
+  },
+  {
+    "id": "aa7a7526-6c13-46b9-ab53-61046fc1afb0",
+    "createdDateTime": "2026-11-02T13:34:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "675f4e18-1dab-490d-b543-1c628e78fde9",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "8a17da4e-b421-4235-bff6-0a98481a0310"
+  },
+  {
+    "id": "956f02d0-4be1-4b4e-a615-f66b12dcc7fd",
+    "createdDateTime": "2026-11-02T13:53:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "670531aa-ec90-4fd3-9cf2-2d32b3300b32",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "399b568c-38a1-4d80-b663-7e030536addc"
+  },
+  {
+    "id": "468db2f6-d9e3-411f-b812-7cc312843ca6",
+    "createdDateTime": "2026-11-02T13:55:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "5b994b00-0703-49c1-a8fb-8322a34b9ce5",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0672f96f-b6f0-47a8-b557-2e5881ba8f0e"
+  },
+  {
+    "id": "0cc97d55-c666-4f2c-9dd8-2d8c8a455901",
+    "createdDateTime": "2026-11-02T14:12:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "d3a7495a-6e83-428a-9398-033c5462828c",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b3182e2c-e31b-45a8-8d2b-598a76729364"
+  },
+  {
+    "id": "38e0acfa-c2b4-4244-9c48-054f6e2b32e2",
+    "createdDateTime": "2026-11-02T14:22:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "4c746c28-67e4-42ad-906f-e1c0ce0fb5f6",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "6d9dec62-e887-4440-86b7-e2d7b5a12199"
+  },
+  {
+    "id": "070fb21b-192c-46e8-b04e-9d1f3becd833",
+    "createdDateTime": "2026-11-02T17:26:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "73722a21-f436-496e-a8ed-ba47af291e0a",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b7978212-a4c2-45d7-9b96-ae635d3c3dfd"
+  },
+  {
+    "id": "c7b4eaa6-ab0b-4213-b202-e0fe7f8175b3",
+    "createdDateTime": "2026-11-02T19:55:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "1dfa2a08-8287-44fd-9044-699ed6b23ca1",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "ed43a1af-f72d-4b0d-8f72-6cfcdc16b540"
+  },
+  {
+    "id": "5576dbf3-4759-425d-b1d8-10b8e5352b48",
+    "createdDateTime": "2026-11-02T20:06:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "d6ea344e-c3f8-4cea-a87c-e8c258cba032",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "35e553cd-91b6-4166-95aa-7c6fe5d37191"
+  },
+  {
+    "id": "45a0b561-ff02-4de4-8dd5-b432c8824aa6",
+    "createdDateTime": "2026-11-02T20:12:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "d5efed89-49bf-4e4f-a831-3251681ac7b3",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f4086aa3-9d0b-41ab-b7cb-adcb3df68c18"
+  },
+  {
+    "id": "7408d952-4b24-44fb-af8f-8aa3e91fd8e3",
+    "createdDateTime": "2026-11-02T20:28:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "808ea5f3-d8b9-4257-8c1b-1281d70493ac",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a19f225b-ee79-42eb-8abc-c4c7e5a92d19"
+  },
+  {
+    "id": "e7378d10-b00b-416f-b462-a0f82d89b9dd",
+    "createdDateTime": "2026-11-03T13:33:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "95cfc661-6666-4adb-a51a-1aa1a2c8989a",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "d71adfd0-47ca-419f-985f-667cb691bcfe"
+  },
+  {
+    "id": "f181a348-c021-48a0-abc8-f8e93f181a2e",
+    "createdDateTime": "2026-11-03T13:37:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.111",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "bbaaa339-d380-4969-8fad-74f39c7e1b5d",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "83bf6dd9-5e05-4004-8fde-d016c191a925"
+  },
+  {
+    "id": "2063cf08-0770-4cab-9216-4af44b358e7b",
+    "createdDateTime": "2026-11-03T13:39:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "0c5ffb9d-b1e4-46c7-84f0-9fa4cdf31bd3",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a7f1dbef-dab7-4275-ba97-8375d6b862e2"
+  },
+  {
+    "id": "1f166760-7252-4b21-891e-f3f6e66dac60",
+    "createdDateTime": "2026-11-03T13:51:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "bb932043-f290-47d5-9092-30490e13937f",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "860617bf-62ac-44a5-b67d-8d5bb4f92378"
+  },
+  {
+    "id": "3a0a9903-360c-4169-90e0-feccfbd013d2",
+    "createdDateTime": "2026-11-03T13:59:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.118",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "cd4c51f3-fee7-43e5-b2ef-b33aae50a414",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "4b152df3-fb86-4402-9bb0-fae927f3244a"
+  },
+  {
+    "id": "8966de14-7cc2-447c-8ab5-44feb29d81ad",
+    "createdDateTime": "2026-11-03T14:12:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "069ffdb0-9e14-4e35-99d3-5356a33fd745",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a80bb775-8438-4e94-a212-821c3f69ab16"
+  },
+  {
+    "id": "459223cd-39ce-4641-b8bb-20558dc575f0",
+    "createdDateTime": "2026-11-03T14:20:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "0165867e-b8be-4a8b-94ba-524d16cd0869",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "d4293219-51b2-42d3-948f-e154d5f40817"
+  },
+  {
+    "id": "c65d2560-3585-4eb9-ab36-3a8e6536f9d2",
+    "createdDateTime": "2026-11-03T14:22:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "ed9ebec3-5090-4203-80e6-6dacaafc35dc",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "26485b5f-caa0-4d64-8bdd-dfc6feb7dea5"
+  },
+  {
+    "id": "151132fc-fb73-46e1-890f-25c714d36102",
+    "createdDateTime": "2026-11-03T14:24:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "09705e0a-0679-41c0-b7f1-0179354cb1bc",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e8e8a1e7-1bd8-4b75-8269-f65fe82ddfdc"
+  },
+  {
+    "id": "231bcb71-5b3e-4a96-ae5f-79c3e3e73985",
+    "createdDateTime": "2026-11-03T17:39:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "44919b05-47f2-4b5f-8972-51e94ef88103",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "dc81a530-a1d0-4d9c-9159-1252ce1a6295"
+  },
+  {
+    "id": "91cfe9df-5aa8-45d5-bf3c-1e058a6280e3",
+    "createdDateTime": "2026-11-03T18:33:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "efb6770c-340c-4fec-bc47-3c9c35bea46c",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "16380ce7-443d-43a6-b45d-0fff00043354"
+  },
+  {
+    "id": "344964e9-86c5-48ad-a8cd-5748d4d63f93",
+    "createdDateTime": "2026-11-03T18:51:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "a05e4fa0-8a4a-4342-a0dc-c8d06969ec82",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "3feac2f9-0174-4f52-9acf-20846ca11079"
+  },
+  {
+    "id": "597ff1f5-9146-43e6-b0f4-9830cabe56d2",
+    "createdDateTime": "2026-11-03T19:24:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "8caa8e1f-8503-4d71-a59a-bdbd42db829f",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "5ea1d09c-f7fc-47c1-8130-caaea8fb27da"
+  },
+  {
+    "id": "4d1093ec-17b9-42a2-b7d7-deb0e7023206",
+    "createdDateTime": "2026-11-03T21:22:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "ae733f0c-a933-4388-846e-fe24e6e51487",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "6d7ddb69-f63c-418a-bb13-0f29f1909aef"
+  },
+  {
+    "id": "885c398f-3e17-49b6-9515-81cefa4e622d",
+    "createdDateTime": "2026-11-04T13:04:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a45a1e18-8cb0-4934-b0e3-d7a0dc7952b7",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9ac89dfd-f639-4b57-be28-4ce0677501be"
+  },
+  {
+    "id": "ce3a702e-97c0-418c-b068-c174b6e67f50",
+    "createdDateTime": "2026-11-04T13:06:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "b06be3b0-ff32-4abf-b5d2-d74758b82955",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "726f9656-6f71-4c2d-aab1-fb897ffc7468"
+  },
+  {
+    "id": "a13bc99d-5c13-4cfd-a90c-01b87d00ea67",
+    "createdDateTime": "2026-11-04T13:49:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "a75da03f-a467-45a2-98a4-084a81268cd9",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "69ad8033-412c-4bb0-8948-39654f2cb44b"
+  },
+  {
+    "id": "2b913a9d-932f-49b5-bd77-f14bc0f51243",
+    "createdDateTime": "2026-11-04T13:50:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "4e80bcc6-9f32-4353-a404-770f65978a6d",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "fced0810-044a-4d6e-af03-c7dac1d8fc87"
+  },
+  {
+    "id": "cfe80eb2-edfc-4f57-a916-548b58459a0f",
+    "createdDateTime": "2026-11-04T13:51:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "2b847761-ac78-4ba4-82e8-f18191060762",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "42ab1bcb-d98e-41a3-8aae-96bd3c2d24d6"
+  },
+  {
+    "id": "e307bd8c-afcc-4aac-bfb3-47f6f77b6913",
+    "createdDateTime": "2026-11-04T14:02:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.118",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "c5ebe231-8a91-4186-83ac-a38ed701695f",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0fb0eec0-9f77-473c-b76d-cc30e867a532"
+  },
+  {
+    "id": "98c9a67c-8cb2-4773-b6f0-281d32ef3a2d",
+    "createdDateTime": "2026-11-04T14:13:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "9c680878-2f6c-436b-85ea-fbd3b076feda",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "5ce50eca-76ce-4c5e-b1ad-d8e7b42e0b96"
+  },
+  {
+    "id": "50e0431e-18c1-4ea6-8911-42b113a10ff6",
+    "createdDateTime": "2026-11-04T14:27:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a4c7ce84-3695-432a-b821-ff6923bb5fc0",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "87382204-5470-4ca0-9dcc-b564a1725ed6"
+  },
+  {
+    "id": "d1d26828-1d8a-4b47-8979-bfd2f71aa378",
+    "createdDateTime": "2026-11-04T14:27:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "39a1d0cb-6f5f-4bbd-b307-83db168eca39",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "12ec0cdf-10fa-465b-a562-d1a3d00e97dc"
+  },
+  {
+    "id": "b7c14a1a-0bf8-4d41-a3c4-476933c042ab",
+    "createdDateTime": "2026-11-04T17:50:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "75b23ccf-de96-4acb-a6a1-0f0ca3dc6324",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b2516463-6dd3-41ca-b23c-ae67b2bcf72d"
+  },
+  {
+    "id": "92c100f4-b255-4d3f-8387-13a2a34e5d8e",
+    "createdDateTime": "2026-11-04T19:13:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "7d5837b3-3243-41aa-841d-924d78a3b924",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9afb179e-91a4-49d5-84ff-bf357c016ca8"
+  },
+  {
+    "id": "efb9bbcc-d4d2-4831-9ffb-34c65ed3c10d",
+    "createdDateTime": "2026-11-04T20:51:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "60b07a37-c12f-42f0-8791-f4d7b32fae64",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "2bc05a22-07f1-4b9c-8ee9-f991aa8242de"
+  },
+  {
+    "id": "2cba623f-e8db-47a0-b1d2-cd879af4fed6",
+    "createdDateTime": "2026-11-04T21:27:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "fbe902e9-b16a-4c22-a278-573991d40d62",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "71da0f3c-7145-4c5c-9d57-4127a7d28994"
+  },
+  {
+    "id": "0e78f0bf-0e27-4d3b-9e16-7e7b2b6127f8",
+    "createdDateTime": "2026-11-04T22:27:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "627961df-c94f-4249-ae0b-35b57d16f4a1",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "961601b1-7817-431d-bb1e-78c3bd531114"
+  },
+  {
+    "id": "eb889251-f059-4302-8570-9d3d9c2357e7",
+    "createdDateTime": "2026-11-05T13:00:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e2dfecc4-2b3f-46ec-b3d4-0a9146864d32",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "936c5bde-3120-4944-8983-795ec3dd5584"
+  },
+  {
+    "id": "0f874361-0e0f-4a18-a264-482015a1a1ba",
+    "createdDateTime": "2026-11-05T13:03:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "f1135759-c539-4db5-a8dc-24c59e4a40d0",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "484df3d6-3f8a-46db-881a-737670032130"
+  },
+  {
+    "id": "8ea86227-a9cb-4b25-86b6-d996f80a5fee",
+    "createdDateTime": "2026-11-05T13:27:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.111",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "b10efd22-cb46-42df-9675-dc7b1e45ddf1",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9725ce5b-c6db-4644-8e09-84530e8b76bf"
+  },
+  {
+    "id": "29b545d8-f57e-4b69-bc9e-aa13cbb6f569",
+    "createdDateTime": "2026-11-05T13:39:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "1fc70213-747e-41cf-94bd-594a2c5b82bb",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "13ee0756-a82a-497d-92e3-3e9495e1f346"
+  },
+  {
+    "id": "8fc7cda9-ddfc-4d27-8a0d-46f1e17db218",
+    "createdDateTime": "2026-11-05T13:44:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "96229269-e5c6-48f9-b3a9-2ecfd2e9c03d",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "4640ef03-9140-4855-b9dd-19bb5fcaed4b"
+  },
+  {
+    "id": "5aaa1a7d-c7ad-4a4f-9474-85dea0bf5680",
+    "createdDateTime": "2026-11-05T14:06:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e6acbbad-2800-4f74-9f40-d6c2072ad01f",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "aa0c56de-9329-4864-970f-4d53b3e5fb00"
+  },
+  {
+    "id": "73add9f6-b16b-4564-b9c6-4fc65f1b0d14",
+    "createdDateTime": "2026-11-05T14:06:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "8938e237-bc33-4e75-9f0a-2107d7bd37fe",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "16ecc5fb-5ee5-45bf-ba01-f5d8b8552267"
+  },
+  {
+    "id": "382b6071-24ae-409c-bd80-546466b5156d",
+    "createdDateTime": "2026-11-05T14:30:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "883372ca-087a-4833-8afc-1df09cab4c44",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "fcef20db-6a5d-4837-9702-3e6e69cbab07"
+  },
+  {
+    "id": "2d2b6423-c4d1-43ce-a4a0-ef3bf3964c1a",
+    "createdDateTime": "2026-11-05T18:06:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "c1841634-839d-407e-af89-34b36d409d40",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "38b87cdb-0ea6-45ac-afd3-303d3146653b"
+  },
+  {
+    "id": "bcbf4dc1-a603-4c29-8c11-9174765677e6",
+    "createdDateTime": "2026-11-05T19:30:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "387303d3-911a-4c4a-befa-7f627debe1e8",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "3e86c551-265f-4d3d-8007-7a972d7d9edf"
+  },
+  {
+    "id": "43bf70d0-22b2-406e-bb8a-6cf5b6ea7605",
+    "createdDateTime": "2026-11-05T20:00:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "880c0e3f-7142-481a-a260-b309ea7e032e",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0a46308d-9484-4a13-867c-c95d209fb62a"
+  },
+  {
+    "id": "b10faf21-c5d4-4757-bda0-b6171f6148f1",
+    "createdDateTime": "2026-11-05T20:03:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "8c706f4f-729b-4163-a6f7-98f2bd5248f3",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "95681f50-1d54-407a-a01c-289b5b4e7ee2"
+  },
+  {
+    "id": "8980b121-6e8d-4fa0-9921-641720f5685c",
+    "createdDateTime": "2026-11-05T21:44:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "dfb3a3ff-dbe7-4e2b-be88-4b2d196e38a6",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "ad15e6e9-4509-45ce-ba92-a30ae6ba3fd2"
+  },
+  {
+    "id": "9a1771aa-5cbe-4e2d-99f5-2334b34cd012",
+    "createdDateTime": "2026-11-06T13:03:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "bcf07f63-f739-4a55-814d-bb46e38a47c9",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e188d205-8c1a-4a96-a775-9bf5cb2051ea"
+  },
+  {
+    "id": "3a55fabb-bdae-4cde-8711-86fae6219086",
+    "createdDateTime": "2026-11-06T13:26:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.111",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "1997a2e1-6c6f-4071-9a3c-9f3a9321b422",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "d237fc28-5e3c-4382-8ff1-76dc02a5d078"
+  },
+  {
+    "id": "d6cca020-2bcf-4ac2-ba8a-5c271fe6e4d6",
+    "createdDateTime": "2026-11-06T13:27:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "701b3e7a-d350-4f0d-ade5-6b898d0ad0c4",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "df2eb26a-980c-4876-a0b0-6c05f26fad56"
+  },
+  {
+    "id": "455ad1b6-2d9e-4b69-a11c-50eb0b58a51c",
+    "createdDateTime": "2026-11-06T13:31:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "55d5d543-6cba-4f9a-85bb-e960d8abf4cf",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "7b1d70ad-a933-4ba8-9b72-a02923d89be0"
+  },
+  {
+    "id": "a7efd9a4-1e7f-463c-9add-691a0a63d30b",
+    "createdDateTime": "2026-11-06T13:37:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.113",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "b7ff24b7-3e48-4717-8694-cb98a07e4328",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f8977143-58ac-49f9-acc8-631a703383b7"
+  },
+  {
+    "id": "d8981b1f-7f39-4aea-b98e-17ea8128325d",
+    "createdDateTime": "2026-11-06T14:01:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "83f7c3b1-61e7-4cf5-a5aa-045c794a3c1b",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9a0215dc-52a6-40ae-b97c-ef6fd388f9c4"
+  },
+  {
+    "id": "e9fcb2fa-a701-46b2-9986-005870eb67e6",
+    "createdDateTime": "2026-11-06T14:13:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "9d1250be-b8d0-4fdd-9ced-e8e937f7eee5",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "dfa48c56-744a-4a6e-b6f6-1161053e17bc"
+  },
+  {
+    "id": "c8fe55a1-299e-4386-9af4-a228a6dfd265",
+    "createdDateTime": "2026-11-06T14:19:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "bb77d638-150f-4756-91c3-d014d99c4f7c",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f60f8dde-7a71-4ab2-b337-75f8ecb5a13b"
+  },
+  {
+    "id": "ebe5ae9b-f925-4d11-b2f7-5acf85b3e307",
+    "createdDateTime": "2026-11-06T17:19:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "a899965f-9a59-46ff-8b7e-675727933f33",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "15771fe9-5143-47c0-a42d-7f181f4fafaa"
+  },
+  {
+    "id": "f8ad81e4-62ef-4b04-9f1e-ad3e14e8a3dd",
+    "createdDateTime": "2026-11-06T18:03:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "9ff18dda-daa2-4ec0-ba97-32e573fca3bf",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "cab8fe6e-e1e4-4e3f-8c12-34e6137364ff"
+  },
+  {
+    "id": "61381729-af90-4010-b0de-644a8f95fdbc",
+    "createdDateTime": "2026-11-06T18:27:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "f8b1eede-3067-4ce1-8021-6f2850a2719a",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "1fdba61a-7b7c-4209-af9c-54665624f09c"
+  },
+  {
+    "id": "5e219115-2cc8-440d-8621-93b507b5f469",
+    "createdDateTime": "2026-11-06T20:01:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "834334e9-db68-4740-8eb7-d731e76b389d",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b31b1f9e-b996-4ed7-bba9-44cfd0ff0336"
+  },
+  {
+    "id": "04ae2f36-8dc5-4f3d-afa5-982e57b7f9f0",
+    "createdDateTime": "2026-11-06T21:31:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "e2335155-f287-47d3-af62-0e8c9d4301b7",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a9a7fb39-400a-4449-9e06-dd80393cf4a9"
+  },
+  {
+    "id": "3ca19e83-981b-4b1c-a98a-4b7a1985f7a1",
+    "createdDateTime": "2026-11-09T13:01:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "57a2521c-da1b-46f3-8769-c19e61105a56",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "dc4175ee-994d-48cc-8fbe-bcad373a5656"
+  },
+  {
+    "id": "9b434d3c-67d8-4558-9c1f-2092cb6b6cb1",
+    "createdDateTime": "2026-11-09T13:18:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "fd1a2a10-c859-49f0-8819-a4b44b237b72",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "2bf1cd05-45e1-44df-9c1a-3a240750ff17"
+  },
+  {
+    "id": "993ef7e4-2539-40e9-bce2-90c54d875115",
+    "createdDateTime": "2026-11-09T13:32:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a4b793ee-40ab-4be0-a0d2-750e6880576f",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "fcb3ee92-1902-4fcd-9e27-a3e7f2840732"
+  },
+  {
+    "id": "1904887c-3742-4da4-83fe-64ca645dd540",
+    "createdDateTime": "2026-11-09T13:33:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "30943733-a8da-4e19-be53-e284059097ee",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "c3dd4521-fe74-4753-821d-4e7e036aa881"
+  },
+  {
+    "id": "e0a9e198-899c-431b-9215-f03ee44a201b",
+    "createdDateTime": "2026-11-09T13:45:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "cb5fc6d4-7355-4caa-a123-aa686be9837c",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "866383c3-23e8-4480-8bc5-cdeb1a0bdbba"
+  },
+  {
+    "id": "a6cb5da3-d5b3-4acd-9ef8-a138ba63c697",
+    "createdDateTime": "2026-11-09T13:58:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "f6d3f502-78de-40c3-8fa4-736495c0a173",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0d8e1a5a-8326-4dd6-ab63-45eaf818521b"
+  },
+  {
+    "id": "b713912a-5dd0-434d-9a92-02173e4cb1a5",
+    "createdDateTime": "2026-11-09T14:02:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "203.0.113.50",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "14ed2295-39ce-4a69-aed3-891a83b594fd",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "US"
+    },
+    "autonomousSystemNumber": 64502,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "82fd8aec-8112-49bc-a4f0-120d6a3fc46c"
+  },
+  {
+    "id": "3680ea76-de4b-4932-a60c-5b2c2511c5ef",
+    "createdDateTime": "2026-11-09T14:04:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "203.0.113.50",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "7d3bd665-3419-414b-b057-13c9958a244d",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "US"
+    },
+    "autonomousSystemNumber": 64502,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "5da42935-c8e8-4f3c-822e-a9f586b2457a"
+  },
+  {
+    "id": "97567173-737f-44a3-a1d4-beb6ee958c81",
+    "createdDateTime": "2026-11-09T14:23:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.113",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "ebeb256b-60eb-4e25-b0ab-3c67350032a4",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f60d77a3-622b-490c-82c9-568464597166"
+  },
+  {
+    "id": "c09b1087-740f-4b60-aaa1-ced07de13fcc",
+    "createdDateTime": "2026-11-09T16:45:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "55140743-8f9a-426e-97dc-a0714896e297",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "405b971a-7c2c-48e5-bf18-c1f8d3112fcd"
+  },
+  {
+    "id": "157f3ed5-34ec-4c7c-a7bd-b66baee99329",
+    "createdDateTime": "2026-11-09T17:58:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "8f9a5028-7cfe-4d97-a295-2898fea49c9a",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "2e3904d9-33ad-49d5-bc96-c318c4266be9"
+  },
+  {
+    "id": "78610fab-7346-4f6d-b18c-e056f452aa11",
+    "createdDateTime": "2026-11-09T20:04:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "bce47608-6e15-4f0d-8649-84c526b4afef",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "c9bd4898-e407-421f-8de2-0b861bed4468"
+  },
+  {
+    "id": "7a522266-cc3b-46a7-959d-7d056087489a",
+    "createdDateTime": "2026-11-09T20:33:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "33deb3bc-f3c5-4002-a324-19d8fb5baeed",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "3e9fa6b2-01a1-405e-81b9-d67017a76e5d"
+  },
+  {
+    "id": "605a1dfa-ceb2-458d-86b0-329adc47ad4d",
+    "createdDateTime": "2026-11-09T21:18:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "cef1d280-0caa-436a-b564-0eaef75b28e1",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a987e30b-50b6-4e3d-a4aa-88b11072b81d"
+  },
+  {
+    "id": "f9585b39-ccb4-4bf6-81a9-1385f829e100",
+    "createdDateTime": "2026-11-10T13:12:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "203.0.113.50",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "40d1422f-af7d-4fa4-9388-3a7d2d838af0",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "US"
+    },
+    "autonomousSystemNumber": 64502,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "4cf8f85f-4d37-4616-880d-dcd4e9502f66"
+  },
+  {
+    "id": "d3cb0fd0-1c05-4fe9-9d98-16286f437513",
+    "createdDateTime": "2026-11-10T13:22:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "2f9bdc4a-7322-4604-bd72-4ede5c6a0a74",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "3e62b531-7f5b-4272-88a5-6e75aa17adfc"
+  },
+  {
+    "id": "76828ba8-05ac-4249-9f74-d56bc187bf22",
+    "createdDateTime": "2026-11-10T13:30:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.113",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a721479f-57f5-4c40-8973-6155659e213e",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "593d2839-1e5c-4f4b-b940-399b0647b0ec"
+  },
+  {
+    "id": "7e91d3c1-1ffd-43c8-a200-a04c98d93c56",
+    "createdDateTime": "2026-11-10T13:32:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "6271b1ed-c736-4aa7-aaed-8f2ed0dcde33",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "67f07e1b-25b8-44bd-8b51-0293654f1a8d"
+  },
+  {
+    "id": "1177d5c8-8300-405a-914f-288c077b1eb8",
+    "createdDateTime": "2026-11-10T13:33:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "caac8ee0-472f-4fc0-9290-743ebdd46e08",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "edc7af4f-15ce-487b-bfe1-c7575151e14d"
+  },
+  {
+    "id": "600b2760-33c0-4b7f-a48a-c8bfc3a8da28",
+    "createdDateTime": "2026-11-10T13:35:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "35330c1b-8845-4461-85cf-bd2e3c07810c",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "63a30ee0-ea6b-47c5-a919-661f131beb87"
+  },
+  {
+    "id": "287392b2-cd5d-4eb5-a0bc-f407f5dba1f6",
+    "createdDateTime": "2026-11-10T13:51:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.118",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "97abacef-da98-4af1-a7fc-3e9ada6c5fcb",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "c3ad71fc-7a3e-494f-a89e-57b1792bbbbf"
+  },
+  {
+    "id": "7d783058-faa7-42d1-8c17-0695cea44a26",
+    "createdDateTime": "2026-11-10T14:18:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e59f8b75-75f0-43ba-90e5-b5a699633e14",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "bff2209a-bce5-4a9d-a203-e7c9adf5f3e8"
+  },
+  {
+    "id": "86b6f067-21b4-4d6f-9275-6f2fd0701a88",
+    "createdDateTime": "2026-11-10T14:25:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "54d81141-940f-465b-bb1e-7dabdf22480e",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b311ab33-5222-4ec8-8edf-0091ee836e5a"
+  },
+  {
+    "id": "41383f09-cc66-40f9-8599-c938559017b1",
+    "createdDateTime": "2026-11-10T16:12:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "dd09340b-6949-4289-b1ed-8948d45da8cf",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "4982761d-1cba-4c8d-bc42-1da761692ee7"
+  },
+  {
+    "id": "6583088f-9d44-4e0f-9f08-8b7f6bd80a72",
+    "createdDateTime": "2026-11-10T18:18:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "e6b4e649-afbc-4dd4-b9e2-7161a53abce2",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "17de51ef-b90a-473b-953e-3c635a0be872"
+  },
+  {
+    "id": "dab7fd20-8681-43b2-b325-aee21ce96db5",
+    "createdDateTime": "2026-11-10T19:25:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "bc079fd0-ced6-4180-9d10-2550b5c35ddc",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b104105d-9183-4e90-9198-4fb386948b3a"
+  },
+  {
+    "id": "6883a77e-6fbe-46ad-bc6a-d82bc1b3c583",
+    "createdDateTime": "2026-11-10T19:35:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "3ad58631-9d91-4d21-9cf2-ca068bf5dc9b",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b592abce-5e91-46c0-81f7-de53d8e4653b"
+  },
+  {
+    "id": "adff68a2-fd35-40ef-8afa-5673485b39eb",
+    "createdDateTime": "2026-11-10T20:22:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "f1e19d68-4193-4cd8-91fc-22e9eb61fe7a",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "45c3de92-5e60-41f7-bd30-2a8cb48c739f"
+  },
+  {
+    "id": "a5fae695-26e4-4297-8838-bfb7f9a03565",
+    "createdDateTime": "2026-11-11T13:20:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "f3849b1c-8119-4fba-b4e1-8a2099627820",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f88df186-919f-41c8-885b-ce1ba08f2591"
+  },
+  {
+    "id": "09e81c3a-0b2a-41ed-b37d-721d25d70ea1",
+    "createdDateTime": "2026-11-11T13:22:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "df6c2457-b490-4ad4-b5d5-cec31e921a51",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "2eb39e0d-6093-4add-a80c-9881982f4833"
+  },
+  {
+    "id": "d98f0c41-d686-4fac-9940-2f2b1d318b6e",
+    "createdDateTime": "2026-11-11T13:22:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "5f276bb4-4866-4014-8166-e463fdf972f4",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "82e51bd5-325c-4828-b986-3c06874bbc9f"
+  },
+  {
+    "id": "4207087d-96f3-438c-a14a-26a6a0574c76",
+    "createdDateTime": "2026-11-11T13:33:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.111",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "960e9ddf-3d8f-4272-90d8-b2db77f3d270",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "c11a7797-fff7-42bd-8ed9-c239b274ad1d"
+  },
+  {
+    "id": "5a329b27-f10b-4471-a9e5-f55e0249e8b9",
+    "createdDateTime": "2026-11-11T13:49:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "4539c4ba-b43f-4ca7-8298-1b4156299764",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "8712210a-463a-4bf0-b326-d14e3dd556d2"
+  },
+  {
+    "id": "503c263e-a0d0-43f4-9d1a-725ff440cdc0",
+    "createdDateTime": "2026-11-11T13:57:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "90b8ac8c-4915-4ce5-8e6a-4a30ff52c991",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "94dd026c-ad68-4883-8ff2-240d39968285"
+  },
+  {
+    "id": "fda6a1ee-5aaf-4e1f-b3c6-3770cffbb3d7",
+    "createdDateTime": "2026-11-11T13:58:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "c9adf5e4-e857-4caf-ba23-b3e7dc81aad9",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "71f340d4-763e-4a5b-8cd9-2ac5a04e327f"
+  },
+  {
+    "id": "4a0226a3-00ee-46ed-9a57-1e82b22e0cc5",
+    "createdDateTime": "2026-11-11T14:08:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e88adc9a-5b42-4e7a-853e-932c0f485885",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "b6577b7b-3a32-404d-aaeb-adadd7d9c6a6"
+  },
+  {
+    "id": "795e26ab-ef7d-4cd4-b5f4-66b41cfaab7a",
+    "createdDateTime": "2026-11-11T19:20:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "c28a299d-15d6-49ec-a3e6-d88e2105b513",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "2a09e47a-acb8-40bc-8644-b32b33f07db0"
+  },
+  {
+    "id": "cef2e75b-1e54-4a4b-a972-d9b2c7d44b2d",
+    "createdDateTime": "2026-11-11T20:22:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "22197e36-b986-4a03-96e9-8f7d4a959967",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "ec2c32d2-9b61-40c5-9e80-506cc992be07"
+  },
+  {
+    "id": "e2b13013-db55-40cf-ad7f-13ecc1b8272f",
+    "createdDateTime": "2026-11-11T20:22:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "f1322534-b084-4a73-b775-b5694e251e98",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "7e2b5e65-9ad9-4054-9d0c-2b2eaf49f611"
+  },
+  {
+    "id": "0b223f14-9911-4178-b6a7-a411adce567f",
+    "createdDateTime": "2026-11-11T21:58:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "4a669e6d-a492-4e93-afc6-da738002d154",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e4173fbd-3f5d-4417-a24d-45ececde3982"
+  },
+  {
+    "id": "0c1a0802-5c28-4bed-84ed-30e9bbbd04da",
+    "createdDateTime": "2026-11-11T22:08:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "55a8e1ab-693b-4137-9869-d567717beb97",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "85635906-36fa-4c79-a79b-b3d605d1f5cf"
+  },
+  {
+    "id": "9d7a17f6-4502-462a-8f9b-ab33dade9c03",
+    "createdDateTime": "2026-11-12T13:07:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "250599e4-5fd4-408f-bfee-480fce1e10d7",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "345f1d8d-d842-40fd-b1b9-4564fbe1721e"
+  },
+  {
+    "id": "99498897-5eac-4a96-bf69-216117877287",
+    "createdDateTime": "2026-11-12T13:23:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "09e2ea00-f3b5-4d21-97e0-4a798a182e6d",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e5a82900-5da8-460f-bf24-55e1c8855a73"
+  },
+  {
+    "id": "9bc51421-4104-452f-9038-c79f2d77d37c",
+    "createdDateTime": "2026-11-12T13:27:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e52b5738-7b4a-4840-9eef-b88f8671f4dc",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f5abc6a2-74f9-41e3-801a-de9f69c05c0c"
+  },
+  {
+    "id": "ffb5b5f5-6bbb-402e-8dea-349f74ee2784",
+    "createdDateTime": "2026-11-12T13:39:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "a2f3baf0-2d37-4d01-8c9c-f3badbaff485",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "17a09d59-8e35-4354-af71-29903cdae397"
+  },
+  {
+    "id": "8f93b509-fcbc-4024-bdaf-15ee71150e9b",
+    "createdDateTime": "2026-11-12T13:45:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e4ca2901-a65a-4d94-9518-80bf5d390c10",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "cc2ee2ee-9f4a-4485-8f00-810d68188e61"
+  },
+  {
+    "id": "4238dedf-eb64-431c-a5c1-a39a58a86210",
+    "createdDateTime": "2026-11-12T13:47:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "886be17b-872c-4e0f-8a71-f9e96b904e79",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "58d670ab-fcbb-4951-b616-58c0d16ec572"
+  },
+  {
+    "id": "8aa5a83d-8004-4152-ad71-36725321a615",
+    "createdDateTime": "2026-11-12T13:49:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "df21a062-85b8-4f79-a520-ee9260cdea8f",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e479cd29-f9d0-40a4-972b-a3b5a5bce12e"
+  },
+  {
+    "id": "14d7c2cc-130e-482f-a0a9-fdd8aac41ccd",
+    "createdDateTime": "2026-11-12T13:55:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "b41aabb6-a67b-4d74-bdd2-2cb90da5aff4",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0f921127-a0f6-401f-b26f-697950cae6ce"
+  },
+  {
+    "id": "2f6c7b90-b21e-4ab4-84b5-dcd8adcec61f",
+    "createdDateTime": "2026-11-12T13:55:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Browser",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "correlationId": "ad6969b9-663b-4fee-8729-9ee2a67fb307",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 50126,
+      "failureReason": "Error validating credentials due to invalid username or password."
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "Chrome 131.0.0",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a5dbdbfc-a8a9-4922-8ef3-9305c8a8618a"
+  },
+  {
+    "id": "42d9a4be-3e1c-4178-b918-57adcba710bf",
+    "createdDateTime": "2026-11-12T13:57:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "9b753aee-95b5-4bd1-9047-691b01942a4b",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "8669a5ea-3a29-4921-84a2-1d699d1abc44"
+  },
+  {
+    "id": "6ba1df7b-33b1-47ff-8810-0843903ec849",
+    "createdDateTime": "2026-11-12T16:39:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "0b6408fc-5ad1-4d30-8887-a4c0a81c8529",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9c0d5577-1374-44a0-9377-cf0075e5b939"
+  },
+  {
+    "id": "7a480d90-c8b8-4361-b4e6-b2bf315ba83c",
+    "createdDateTime": "2026-11-12T16:55:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "725af2ab-371c-4537-ad33-375c037adb74",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "9ab69dc1-de5e-42f9-a204-c052f00f2d64"
+  },
+  {
+    "id": "fb16fee0-7e8b-4b56-9eca-7a6da11c559e",
+    "createdDateTime": "2026-11-12T17:23:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "01940490-ce7a-465e-b812-46488f749d24",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "05c9c03b-a407-4529-9e0f-3a0f288d7f6e"
+  },
+  {
+    "id": "509af31e-9c3d-4c9f-8006-ca62a510dfd4",
+    "createdDateTime": "2026-11-12T18:07:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "840721d9-7c4d-4095-b12b-cee8477827e3",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0dc08ddb-8814-4f95-8eb0-dbf5e5880dc1"
+  },
+  {
+    "id": "e79129ec-1bd3-4aae-9101-42787e71f6a7",
+    "createdDateTime": "2026-11-12T18:57:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "f51ddf58-60fb-4f65-8d95-bb27e7991cb3",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f05a7df5-4134-46b0-80cd-9efffc1701f7"
+  },
+  {
+    "id": "33d0fbee-5dbd-45c4-ac13-bf1f69d6b4bc",
+    "createdDateTime": "2026-11-13T04:35:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "OfficeHome",
+    "appId": "4765445b-32c6-49b0-83e6-1d93765276ca",
+    "ipAddress": "198.19.12.116",
+    "clientAppUsed": "Browser",
+    "userAgent": "python-httpx/0.7.7",
+    "correlationId": "89dd28c1-8e23-4fb8-8085-2a3bd4a05969",
+    "isInteractive": true,
+    "authenticationRequirement": "multiFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "SG"
+    },
+    "autonomousSystemNumber": 65430,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {
+      "authMethod": "Previously satisfied"
+    },
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e74f468a-38da-4965-90ad-b52b6c87808f"
+  },
+  {
+    "id": "7dae946e-7f63-455d-a7b2-f7a67d1b2ebb",
+    "createdDateTime": "2026-11-13T04:39:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Office 365 Exchange Online",
+    "appId": "00000002-0000-0ff1-ce00-000000000000",
+    "ipAddress": "198.19.12.116",
+    "clientAppUsed": "Browser",
+    "userAgent": "python-httpx/0.7.7",
+    "correlationId": "11182831-6bb0-498c-b6b1-d680d0871620",
+    "isInteractive": false,
+    "authenticationRequirement": "multiFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "SG"
+    },
+    "autonomousSystemNumber": 65430,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {
+      "authMethod": "Previously satisfied"
+    },
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e74f468a-38da-4965-90ad-b52b6c87808f"
+  },
+  {
+    "id": "60fb561d-aab2-46a4-85d8-a7941cfe1950",
+    "createdDateTime": "2026-11-13T05:06:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Office 365 Exchange Online",
+    "appId": "00000002-0000-0ff1-ce00-000000000000",
+    "ipAddress": "198.19.12.116",
+    "clientAppUsed": "Browser",
+    "userAgent": "python-httpx/0.7.7",
+    "correlationId": "a13738da-c024-4cdf-aa8c-f04623c71e21",
+    "isInteractive": false,
+    "authenticationRequirement": "multiFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "SG"
+    },
+    "autonomousSystemNumber": 65430,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {
+      "authMethod": "Previously satisfied"
+    },
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e74f468a-38da-4965-90ad-b52b6c87808f"
+  },
+  {
+    "id": "c2f1b8d7-bd5a-42a3-adc1-857d423ff158",
+    "createdDateTime": "2026-11-13T06:10:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Office 365 Exchange Online",
+    "appId": "00000002-0000-0ff1-ce00-000000000000",
+    "ipAddress": "198.19.12.116",
+    "clientAppUsed": "Browser",
+    "userAgent": "python-httpx/0.7.7",
+    "correlationId": "4e3ae4c5-f8d8-4e3e-a45c-27334ad8a4c0",
+    "isInteractive": false,
+    "authenticationRequirement": "multiFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": null,
+      "countryOrRegion": "SG"
+    },
+    "autonomousSystemNumber": 65430,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {
+      "authMethod": "Previously satisfied"
+    },
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "e74f468a-38da-4965-90ad-b52b6c87808f"
+  },
+  {
+    "id": "7a03252d-5a10-4348-a44b-4fdd4d5224c0",
+    "createdDateTime": "2026-11-13T13:02:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "32bcd0d8-76d5-4620-8188-e8f04a209608",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "498f05df-eb22-4061-bc5e-1e692ab7af9c",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "55fbea95-292b-4b73-b81f-9b1b13d7efbc"
+  },
+  {
+    "id": "f50d4908-bb1f-4d64-b5ef-2d2d8fedc6d2",
+    "createdDateTime": "2026-11-13T13:21:00Z",
+    "userPrincipalName": "avery.chen@northwind-dental.example",
+    "userDisplayName": "Avery Chen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.113",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "9e3addc5-bd87-4250-9927-040aaf1d24bc",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "b64f064f-473e-4234-b035-82e61abecbf3",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "59a44c86-6d47-427a-98bf-491db2aafbb6"
+  },
+  {
+    "id": "6191c072-32fb-483b-a207-40e28d5601c8",
+    "createdDateTime": "2026-11-13T13:41:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "5fb43df9-93a8-48b8-95f9-9ba5999506ce",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "39bf7d3a-aae4-4c9e-bfa9-24c43e692250",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "495842ef-3d31-4487-a5fc-e21f46d269c6"
+  },
+  {
+    "id": "2bc484d0-802f-4467-a83d-47b26edd0e11",
+    "createdDateTime": "2026-11-13T13:47:00Z",
+    "userPrincipalName": "sam.okafor@northwind-dental.example",
+    "userDisplayName": "Sam Okafor",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "49edacd0-a60d-45eb-bb78-bb3c3de41eeb",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "8905decb-83a7-47b3-bba5-275f486b259a",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "c6da07d3-e0e7-4887-9e9d-7db665fa9ba1"
+  },
+  {
+    "id": "51957b11-bf67-46d6-82df-f698f63d5c04",
+    "createdDateTime": "2026-11-13T14:13:00Z",
+    "userPrincipalName": "quinn.larsen@northwind-dental.example",
+    "userDisplayName": "Quinn Larsen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e3a1b075-819f-4a3a-94ca-74cd86560a69",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "349bc200-c549-423c-952f-d58594744ce5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "a0746344-0bd0-47de-b314-aa6d95a6f9ef"
+  },
+  {
+    "id": "786a494e-6c5e-4092-849e-c25e6d5e78ce",
+    "createdDateTime": "2026-11-13T14:15:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "5f1e6159-c29b-470b-982b-11d229262483",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "1d704007-b90f-40ce-9703-54c70ce241ab",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "f86b5ca7-60e2-401c-8cbd-6236970840a0"
+  },
+  {
+    "id": "2125a3fb-d737-4f7b-ad5a-f97103028175",
+    "createdDateTime": "2026-11-13T14:22:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "1d9814d3-c55c-4d00-8e6c-7c851f105965",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "c3f260e8-d5e9-4a75-af98-e40c57df20dd",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "09441357-b47c-4592-adbd-63310552889f"
+  },
+  {
+    "id": "07ae9369-4e20-4897-818a-6a5a3fb471ae",
+    "createdDateTime": "2026-11-13T14:24:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Microsoft Office",
+    "appId": "d3590ed6-52b3-4102-aeff-aad2292ab01c",
+    "ipAddress": "198.51.100.20",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)",
+    "correlationId": "e7e86b7d-c867-473a-bd49-8ddbd770a339",
+    "isInteractive": true,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64500,
+    "deviceDetail": {
+      "deviceId": "f9de2663-dc13-486b-a8af-17fd3a25b0d5",
+      "operatingSystem": "Windows10",
+      "browser": "",
+      "isCompliant": true
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "85b632dd-6245-4f95-bc03-adda07bcf064"
+  },
+  {
+    "id": "60f19ea3-3e5c-44c9-815d-b3987dd834a9",
+    "createdDateTime": "2026-11-13T19:02:00Z",
+    "userPrincipalName": "riley.martin@northwind-dental.example",
+    "userDisplayName": "Riley Martin",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "4a716b47-9fd9-42f6-adcb-51a22f3ad136",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "ec58dd02-1e5c-4b1a-97c4-32c18af01c20"
+  },
+  {
+    "id": "b4f43b2b-63fd-4a74-8bee-f458e5049ad1",
+    "createdDateTime": "2026-11-13T19:41:00Z",
+    "userPrincipalName": "taylor.brooks@northwind-dental.example",
+    "userDisplayName": "Taylor Brooks",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.109",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "d8b4980d-8a52-4b18-8961-34ab3901a681",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "58d3cd73-41fd-4bc2-95be-e2d5afd00043"
+  },
+  {
+    "id": "2d2016c0-ef42-4cae-bb96-fb9e59a643e2",
+    "createdDateTime": "2026-11-13T20:24:00Z",
+    "userPrincipalName": "morgan.silva@northwind-dental.example",
+    "userDisplayName": "Morgan Silva",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.114",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "9f88916f-b9c1-4adb-8742-ce8f45c8a7b0",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "02e8ca64-5b1d-42cb-88ed-a3887482a08b"
+  },
+  {
+    "id": "e62fa768-429b-4101-ba9b-2b4fdad3204d",
+    "createdDateTime": "2026-11-13T21:22:00Z",
+    "userPrincipalName": "jordan.patel@northwind-dental.example",
+    "userDisplayName": "Jordan Patel",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.107",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "f7c01dde-7ea5-46ec-859d-c1ddc4eb4b62",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "0a48093d-2d8d-4e95-9ed9-01ce1443bfaa"
+  },
+  {
+    "id": "566bea24-1f11-4939-a236-cebb8ba88111",
+    "createdDateTime": "2026-11-13T22:15:00Z",
+    "userPrincipalName": "casey.nguyen@northwind-dental.example",
+    "userDisplayName": "Casey Nguyen",
+    "appDisplayName": "Outlook Mobile",
+    "appId": "27922004-5251-4030-b22d-91ecd9a37ea4",
+    "ipAddress": "198.51.100.102",
+    "clientAppUsed": "Mobile Apps and Desktop clients",
+    "userAgent": "Outlook-iOS/2.0",
+    "correlationId": "109b5563-b2b4-41df-91a3-1b4eee6aa788",
+    "isInteractive": false,
+    "authenticationRequirement": "singleFactorAuthentication",
+    "conditionalAccessStatus": "notApplied",
+    "status": {
+      "errorCode": 0,
+      "failureReason": null
+    },
+    "location": {
+      "city": "Toronto",
+      "countryOrRegion": "CA"
+    },
+    "autonomousSystemNumber": 64501,
+    "deviceDetail": {
+      "deviceId": "",
+      "operatingSystem": "Ios",
+      "browser": "",
+      "isCompliant": false
+    },
+    "mfaDetail": {},
+    "riskLevelDuringSignIn": "none",
+    "riskState": "none",
+    "uniqueTokenIdentifier": "5b6eb56d-0a52-4bbe-9856-2251f9471621"
+  }
+]

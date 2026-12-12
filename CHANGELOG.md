@@ -15,10 +15,14 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 - `aitm_spread` scenario: AiTM on one account, internal phishing, then a second account taken over behind a residential proxy that only the pivot ties to the first.
 - **Exports for the rest of the response.** Every triage also writes `timeline.csv` (Timesketch's CSV import format, one row per cited record with its provenance), `indicators.csv` and `indicators.stix.json` (STIX 2.1 indicators for attacker IPs and forwarding addresses). All three are deterministic and guarded against spreadsheet formula injection.
 - **Executive summary** at the top of the report: dates, accounts compromised or suspected, what the attacker did, footholds left behind, and the open actions. It prints on its own page for the owner, the insurer or counsel.
+- **Held-out evaluation.** `case-zero generate --randomize` (and `casezero.synth.variants`) redraws the attacker's infrastructure, user agent, timing and inbox rule names per seed. A third of the draws are residential proxies, and some use a real browser user agent. `case-zero evaluate` grades the pack on those seeds per scenario and per detection, with thresholds that CI enforces on 100 seeds per scenario.
+- **`bec-synth-v2`**: 24 cases covering all eight scenarios with randomized attackers, plus the scoreboard in its datasheet. v1 is unchanged.
 - Sign-in parsing keeps `authenticationProtocol` and `originalTransferMethod`.
 - `case.json` carries `schema_version` and is described by a JSON Schema in `docs/schema/`.
 
 ### Fixed
+
+- An AiTM sign-in through a residential proxy stayed at *likely*, even when an inbox rule was then created from the same never-seen address. The verdict now confirms on a same-source chain. The held-out scoreboard found this gap.
 
 - Clearing forwarding (`Set-Mailbox -ForwardingSmtpAddress $null`) was reported as forwarding to an external address.
 

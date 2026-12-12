@@ -1,0 +1,188 @@
+[
+  {
+    "id": "Directory_34424801-a798-41bd-94e8-5dfedb9eb905",
+    "category": "UserManagement",
+    "correlationId": "6c536170-2fcd-4bdd-9331-2e825100be57",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "User registered security info",
+    "activityDateTime": "2026-11-03T14:05:00Z",
+    "loggedByService": "Authentication Methods",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "af129023-652d-49f4-8c2a-cd1c44a80378",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "36f62aad-393e-4dc2-9eea-37a754162e72",
+        "type": "User",
+        "displayName": "quinn.larsen@northwind-dental.example",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example"
+      }
+    ],
+    "additionalDetails": [
+      {
+        "key": "User-Agent",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      {
+        "key": "Method",
+        "value": "Microsoft Authenticator"
+      }
+    ]
+  },
+  {
+    "id": "Directory_778aaeac-ddc5-4432-a736-e55aa0da3f40",
+    "category": "GroupManagement",
+    "correlationId": "556c71b3-bd0a-4a4c-a521-e2959798f719",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-03T15:40:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "30f05d7d-75d2-46a3-a3ec-8acd6c17b3e5",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "589346eb-78f1-438d-ab8c-c0cc2bc1694c",
+        "type": "User",
+        "userPrincipalName": "jordan.patel@northwind-dental.example"
+      },
+      {
+        "id": "b56fd1a4-e4b3-4be4-af26-339cf697ac98",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_4944f765-19af-4a48-ac55-e240e8b3394b",
+    "category": "GroupManagement",
+    "correlationId": "3a8b7660-f0ed-4767-8577-b58b347c3854",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-06T15:05:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "513c82de-feb0-4e4c-978e-e1caa6536ad8",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "c824e1c8-6983-4824-b7e2-8d9b094f7eb4",
+        "type": "User",
+        "userPrincipalName": "morgan.silva@northwind-dental.example"
+      },
+      {
+        "id": "ad61b41b-c835-4b4e-944a-7018511306f5",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_101d4cc0-952a-49bb-bad3-54062ad651b1",
+    "category": "GroupManagement",
+    "correlationId": "474eb420-171d-4185-9b79-e0c95929c715",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-11T15:16:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "a4e4f869-01f6-448c-8a06-7eacab6a1b6c",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "75d1f87a-1b01-4303-b57c-386061702d6f",
+        "type": "User",
+        "userPrincipalName": "taylor.brooks@northwind-dental.example"
+      },
+      {
+        "id": "7d4ccaad-dd16-4abb-a78a-50f3a29d559e",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_93e4e8e7-aefb-4af3-b063-81bc1eb828fc",
+    "category": "ApplicationManagement",
+    "correlationId": "d4cbfc6f-4506-4cf3-b3a4-3307aedc7001",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Consent to application",
+    "activityDateTime": "2026-11-12T21:00:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "f2b8a747-00fd-4ba0-880b-297f927585c5",
+        "userPrincipalName": "casey.nguyen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "a0f5691b-ce49-4c77-8264-e2939896ec5a",
+        "type": "ServicePrincipal",
+        "displayName": "Mail Sync Pro",
+        "modifiedProperties": [
+          {
+            "displayName": "ConsentContext.IsAdminConsent",
+            "oldValue": null,
+            "newValue": "\"False\""
+          },
+          {
+            "displayName": "ConsentAction.Permissions",
+            "oldValue": null,
+            "newValue": "\"Scope: Mail.Read Mail.Send offline_access User.Read\""
+          },
+          {
+            "displayName": "TargetId.ServicePrincipalNames",
+            "oldValue": null,
+            "newValue": "\"6c5f1e2a-0000-4000-8000-00000000a99e\""
+          }
+        ]
+      }
+    ],
+    "additionalDetails": [
+      {
+        "key": "User-Agent",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      {
+        "key": "AppId",
+        "value": "6c5f1e2a-0000-4000-8000-00000000a99e"
+      }
+    ]
+  }
+]

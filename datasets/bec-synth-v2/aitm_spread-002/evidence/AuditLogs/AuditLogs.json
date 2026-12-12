@@ -1,0 +1,194 @@
+[
+  {
+    "id": "Directory_65b6b2ef-fccc-4194-b2de-469f74aa7f46",
+    "category": "UserManagement",
+    "correlationId": "9960a385-0205-46d0-b8fd-b0b13da2288c",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "User registered security info",
+    "activityDateTime": "2026-11-03T14:05:00Z",
+    "loggedByService": "Authentication Methods",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "9f17fb1d-a06c-4dc0-a92b-175b80f78218",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "c2a80234-7161-4c45-84c9-a5a8ee7ca1f8",
+        "type": "User",
+        "displayName": "quinn.larsen@northwind-dental.example",
+        "userPrincipalName": "quinn.larsen@northwind-dental.example"
+      }
+    ],
+    "additionalDetails": [
+      {
+        "key": "User-Agent",
+        "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      },
+      {
+        "key": "Method",
+        "value": "Microsoft Authenticator"
+      }
+    ]
+  },
+  {
+    "id": "Directory_ae5971df-820d-48ed-97f0-63aba9bc204d",
+    "category": "GroupManagement",
+    "correlationId": "4bf8a6b3-f783-4125-a545-08ae95eb7bc4",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-03T15:31:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "1d1ace7f-c693-4271-a66a-15ec99e4f71b",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "2c7ede91-c213-4057-bdc1-4555ea2ea5bc",
+        "type": "User",
+        "userPrincipalName": "jordan.patel@northwind-dental.example"
+      },
+      {
+        "id": "4b49695d-3824-4b7b-9ea6-c5b43aee181f",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_cd18d0d6-aed8-4295-9858-babaa13c8d28",
+    "category": "GroupManagement",
+    "correlationId": "8e95bd5b-0600-4600-b73d-570dd271c603",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-06T15:18:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "ff34754d-6e37-4236-b209-caf2d0872683",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "1863e028-a3fc-4a50-8ab1-bdeea9c01369",
+        "type": "User",
+        "userPrincipalName": "morgan.silva@northwind-dental.example"
+      },
+      {
+        "id": "fb59ae90-7ba8-4840-9ce0-e2c3589997ea",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_462c4ce2-5b22-4186-93b1-dfbaa072d293",
+    "category": "ApplicationManagement",
+    "correlationId": "6cb272f4-2cb0-4fc6-b086-43c3fe326e5d",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Update application – Certificates and secrets management",
+    "activityDateTime": "2026-11-07T16:00:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "5d7f9552-4019-479c-9371-e4a6e4c2b893",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "cae65614-2688-4497-b12c-38e4baadea5c",
+        "type": "Application",
+        "displayName": "Clinic Scheduling Connector"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_080bd057-7e53-449a-8580-246847bdd7a7",
+    "category": "RoleManagement",
+    "correlationId": "1a383f0a-9515-4cf8-9b20-271168cf8138",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to role",
+    "activityDateTime": "2026-11-08T14:00:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "a7a01641-7200-4a7c-992d-5ef3da783a31",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "58df3ed4-f7d0-4a44-9c1e-a9ee63a562d9",
+        "type": "User",
+        "userPrincipalName": "sam.okafor@northwind-dental.example"
+      },
+      {
+        "id": "1ae0a5a4-c152-4699-919d-f2eaba029012",
+        "type": "Role",
+        "displayName": "Helpdesk Administrator"
+      }
+    ],
+    "additionalDetails": []
+  },
+  {
+    "id": "Directory_04086fff-9b07-4976-a8d2-3d7a841345e3",
+    "category": "GroupManagement",
+    "correlationId": "930458e0-be43-4a0e-aabe-4453d300f051",
+    "result": "success",
+    "resultReason": "",
+    "activityDisplayName": "Add member to group",
+    "activityDateTime": "2026-11-11T15:29:00Z",
+    "loggedByService": "Core Directory",
+    "operationType": "Add",
+    "initiatedBy": {
+      "app": null,
+      "user": {
+        "id": "c849c847-4bcf-4732-9ced-9e83d219a6ed",
+        "userPrincipalName": "avery.chen@northwind-dental.example",
+        "ipAddress": "198.51.100.20"
+      }
+    },
+    "targetResources": [
+      {
+        "id": "5efadc97-c22b-4ee4-a161-5f76226fe4a5",
+        "type": "User",
+        "userPrincipalName": "sam.okafor@northwind-dental.example"
+      },
+      {
+        "id": "aa745c8f-d4cc-4de9-9141-55deb65b0abf",
+        "type": "Group",
+        "displayName": "Front Desk"
+      }
+    ],
+    "additionalDetails": []
+  }
+]
