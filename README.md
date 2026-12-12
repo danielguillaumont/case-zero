@@ -61,6 +61,14 @@ Verdict: Compromised (confirmed)
 
 The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
+### Not a forensics specialist? Use the guide
+
+```powershell
+.\case-zero.exe guide        # asks for the export folder or ZIP, or type 'demo'
+```
+
+`case-zero guide` walks through the first hour in five plain steps: find the evidence, check what it covers (each log explained in one line, with what a gap means), work out what happened, open the report, and the next three things to do for the worst account, with the exact commands. Each step prints the command it runs, so the guided run teaches the expert path. `--yes` runs it without questions.
+
 ## Use it on a real tenant
 
 **Fastest: collect straight from Microsoft Graph.** Read-only, signs in with a device code (MFA works), no app registration needed:
