@@ -10,7 +10,9 @@ from pathlib import Path
 from casezero import __version__
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
+from casezero.report import render
 from casezero.synth import SCENARIOS, generate
+from casezero.triage import TriageInput, run
 
 
 def _cmd_ingest(args: argparse.Namespace) -> int:
@@ -60,6 +62,49 @@ def _print_summary(report: dict) -> None:
         print(f"  ! {issue['file']} {issue['locator']}: {issue['reason']}")
 
 
+def _cmd_triage(args: argparse.Namespace) -> int:
+    try:
+        case = run(
+            TriageInput(
+                evidence=Path(args.evidence),
+                ip_context=Path(args.ip_context) if args.ip_context else None,
+                ip_db=Path(args.ip_db) if args.ip_db else None,
+                tenant_domains=tuple(args.domain or ()),
+            )
+        )
+    except (NotADirectoryError, InputLimitError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "case.json").write_text(json.dumps(case, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "report.html").write_text(render(case), encoding="utf-8")
+
+    print(f"Verdict: {case['verdict_text']}")
+    for account in case["accounts"]:
+        if account["verdict"] == "no_evidence":
+            continue
+        print(f"  {account['user']}: {account['verdict_text']}")
+        for key in ("first_access", "mfa_bypass", "persistence", "still_active"):
+            print(f"    {key.replace('_', ' ')}: {account['answers'][key]['answer']}")
+    print(f"Report: {out / 'report.html'}")
+    print(f"Case fingerprint: {case['case_sha256']}")
+    return 0
+
+
+def _cmd_demo(args: argparse.Namespace) -> int:
+    """Generate a synthetic incident and triage it: the 30 second tour."""
+    out = Path(args.out)
+    generate(args.scenario, args.seed, out)
+    print(f"Generated a synthetic '{args.scenario}' incident in {out / 'evidence'}")
+    args.evidence = str(out / "evidence")
+    args.ip_context = str(out / "ground_truth.json")
+    args.ip_db = None
+    args.domain = None
+    args.out = str(out / "report")
+    return _cmd_triage(args)
+
+
 def _cmd_generate(args: argparse.Namespace) -> int:
     truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format)
     counts = truth["counts"]
@@ -81,6 +126,20 @@ def build_parser() -> argparse.ArgumentParser:
     ingest_cmd.add_argument("--json", action="store_true", help="Print the full report as JSON.")
     ingest_cmd.add_argument("--max-issues", type=int, default=50, help="Issues to show (default 50).")
     ingest_cmd.set_defaults(func=_cmd_ingest)
+
+    triage_cmd = commands.add_parser("triage", help="Answer the first-hour questions and write the incident report.")
+    triage_cmd.add_argument("evidence", help="Folder with UAL, Entra sign-in and Entra audit exports.")
+    triage_cmd.add_argument("--out", default="case-zero-report", help="Output folder for report.html and case.json.")
+    triage_cmd.add_argument("--ip-db", help="Offline iptoasn.com TSV (ip2asn-combined.tsv) for ASN and hosting lookups.")
+    triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
+    triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
+    triage_cmd.set_defaults(func=_cmd_triage)
+
+    demo_cmd = commands.add_parser("demo", help="Generate a synthetic incident and write its report.")
+    demo_cmd.add_argument("--scenario", choices=[s for s in SCENARIOS if s != "clean"], default="aitm")
+    demo_cmd.add_argument("--seed", type=int, default=7)
+    demo_cmd.add_argument("--out", default="case-zero-demo")
+    demo_cmd.set_defaults(func=_cmd_demo)
 
     gen_cmd = commands.add_parser("generate", help="Write a synthetic tenant with a labeled attack.")
     gen_cmd.add_argument("--scenario", choices=SCENARIOS, required=True)
