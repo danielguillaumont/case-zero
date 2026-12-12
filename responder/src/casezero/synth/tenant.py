@@ -485,7 +485,7 @@ ATTACKS = {"aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_c
 # ------------------------------------------------------------------ output
 
 
-def generate(scenario: str, seed: int, out: Path, ual_format: str = "json") -> dict[str, Any]:
+def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth."""
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
@@ -525,6 +525,10 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json") -> d
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
         "ip_context": IP_CONTEXT,
     }
+    if endpoint:
+        from casezero.synth.endpoint import write_timeline
+
+        truth["endpoint"] = write_timeline(endpoint, seed, evidence)
     _write_json(out / "ground_truth.json", truth)
     return truth
 

@@ -90,11 +90,15 @@ For every affected account:
 
 Plus a timeline of the attacker's steps, the user's normal IPs and clients next to the attacker's, a remediation checklist with the PowerShell and Graph commands to run, defanged indicators, and an explicit list of **what these logs cannot tell you** (no MailItemsAccessed without Audit Premium, missing log sources, short windows).
 
+## Windows endpoints too
+
+When the incident reached a PC, add a Hayabusa timeline to the evidence folder (`hayabusa json-timeline -d <EVTX folder> -L -o timeline.jsonl`, from a KAPE or Velociraptor collection). Case Zero folds those alerts into the same report, one section per host. It covers how far the attack got (execution, credential access, lateral movement, impact), which accounts were involved, what was set up to persist, and what to do next. Mailbox and endpoint evidence sit side by side in one case.
+
 ## How it works
 
 ```mermaid
 flowchart LR
-    A["Log export<br/>UAL · Entra sign-ins · Entra audit"] --> B["Ingest<br/>row-level provenance"]
+    A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
     B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
     C --> D["Per-user baseline<br/>what is normal"]
     D --> E["Detection pack<br/>13 deterministic checks"]
@@ -130,7 +134,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-269 tests run in CI on every push.
+281 tests run in CI on every push.
 
 ## Repository layout
 
@@ -144,5 +148,4 @@ The grading suite runs 20 seeds of every scenario and requires that:
 ## Roadmap
 
 * Publish the synthetic BEC dataset on its own so others can test against it.
-* Windows endpoint triage by reading Hayabusa JSONL from KAPE or Velociraptor collections into the same storyline and report.
 * Optional narrative writing by an LLM, limited to citing evidence IDs and never deciding the verdict.

@@ -18,6 +18,7 @@ class Source(StrEnum):
     UNIFIED_AUDIT_LOG = "ual"
     ENTRA_SIGNIN = "entra_signin"
     ENTRA_AUDIT = "entra_audit"
+    ENDPOINT = "endpoint"  # Hayabusa timelines from Windows event logs
 
 
 @dataclass(frozen=True, slots=True)

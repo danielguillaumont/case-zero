@@ -13,6 +13,14 @@ import json
 from typing import Any
 
 PHASE_LABEL = {
+    "reconnaissance": "Reconnaissance",
+    "resource_development": "Resource development",
+    "execution": "Execution",
+    "privilege_escalation": "Privilege escalation",
+    "credential_access": "Credential access",
+    "discovery": "Discovery",
+    "lateral_movement": "Lateral movement",
+    "command_and_control": "Command and control",
     "initial_access": "Initial access",
     "persistence": "Persistence",
     "defense_evasion": "Defense evasion",
@@ -20,6 +28,14 @@ PHASE_LABEL = {
     "exfiltration": "Exfiltration",
     "impact": "Impact",
 }
+HOST_QUESTIONS = (
+    ("compromised", "Was the host compromised?"),
+    ("first_access", "What was the first serious alert?"),
+    ("mfa_bypass", "Which accounts were involved?"),
+    ("persistence", "What did they set up to keep access?"),
+    ("touched", "How far did the attack get?"),
+    ("still_active", "Is it still a risk?"),
+)
 QUESTIONS = (
     ("compromised", "Was the account compromised?"),
     ("first_access", "When and how did the attacker first get in?"),
@@ -107,7 +123,8 @@ def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
 
 def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
     rows = []
-    for key, question in QUESTIONS:
+    is_host = (account["user"] or "").startswith("host:")
+    for key, question in (HOST_QUESTIONS if is_host else QUESTIONS):
         answer = account["answers"][key]
         rows.append(
             f'<div class="qa"><div class="q">{e(question)}</div><div class="a">{e(answer["answer"])}'
@@ -133,7 +150,7 @@ def _account_section(case: dict[str, Any], account: dict[str, Any]) -> str:
         f'{e(account["verdict_text"])}</span></h2>',
         '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
         '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
-        _baseline_split(case, account),
+        "" if is_host else _baseline_split(case, account),
         '<h3>Do this now</h3>', '<ol class="fixes">', *fixes, '</ol>',
         '</section>',
     ])

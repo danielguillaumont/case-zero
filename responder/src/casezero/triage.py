@@ -29,7 +29,10 @@ VERDICT_TEXT = {
     "possible": "Possible compromise, needs review",
     "no_evidence": "No evidence of compromise in these logs",
 }
-POST_PHASES = {"persistence", "defense_evasion", "collection", "exfiltration", "impact"}
+POST_PHASES = {
+    "execution", "persistence", "privilege_escalation", "defense_evasion", "credential_access", "lateral_movement",
+    "collection", "command_and_control", "exfiltration", "impact",
+}
 REMEDIATION_OPERATIONS = {
     "reset password", "reset user password", "change user password", "update user password",
     "remove-inboxrule", "disable-inboxrule", "revoke-mgusersigninsession", "invalidate all refresh tokens for a user",
@@ -119,7 +122,7 @@ def analyze(
         ],
         "skipped_detections": skipped,
         "evidence": {event_id: by_id[event_id].to_json() for event_id in sorted(cited) if event_id in by_id},
-        "baselines": {a["user"]: baseline.profile(a["user"]) for a in accounts if a["user"]},
+        "baselines": {a["user"]: baseline.profile(a["user"]) for a in accounts if a["user"] and not a["user"].startswith("host:")},
         "ip_context": {
             ip: vars_of(enricher.info(ip))
             for ip in sorted({ip for f in findings for ip in f.ips} | {ip for a in accounts for ip in a["attacker_ips"]})
@@ -156,7 +159,7 @@ def _account(
     high = [f for f in findings if f.severity == "high"]
     high_initial = [f for f in high if f.phase == "initial_access"]
     high_post = [f for f in high if f.phase in POST_PHASES]
-    distinct_high = {f.detection for f in high}
+    distinct_high = {(f.detection, f.title) for f in high}
 
     if high_initial and high_post or (len(distinct_high) >= 2 and high_post):
         verdict = "confirmed"
@@ -173,6 +176,9 @@ def _account(
     cited = {event_id for f in serious for event_id in f.evidence}
     attributed_ids = {e.event_id for e in attributed} | cited
     activity = sorted((by_id[i] for i in attributed_ids if i in by_id), key=lambda e: e.timestamp)
+
+    if user and user.startswith("host:"):
+        return _host_account(user, verdict, findings, serious, high, by_id, log_end)
 
     answers = {
         "compromised": {
@@ -202,6 +208,50 @@ def _account(
         "storyline": storyline,
         "remediation": _remediation(user, findings, attacker_ips) if verdict != "no_evidence" else [],
         "finding_counts": dict(Counter(f.severity for f in findings)),
+    }
+
+
+def _host_account(host, verdict, findings, serious, high, by_id, log_end) -> dict[str, Any]:
+    """Endpoint hosts get the same shape of answers, phrased for a machine."""
+    ordered = sorted(serious or findings, key=lambda f: f.timestamp)
+    persistence = [f for f in serious if f.phase in ("persistence", "privilege_escalation")]
+    tactics = sorted({f.phase for f in serious})
+    users = sorted({u for f in serious for u in f.facts.get("users", [])})
+    last = max((f.timestamp for f in serious), default=None)
+    first = ordered[0] if ordered else None
+    answers = {
+        "compromised": {"answer": VERDICT_TEXT[verdict].replace("account", "host"),
+                        "evidence": sorted({i for f in (high or serious) for i in f.evidence[:3]})},
+        "first_access": {"answer": f"{_iso(first.timestamp)}: {first.summary}" if first else "No alert of medium or higher.",
+                         "timestamp": _iso(first.timestamp) if first else None, "evidence": first.evidence[:3] if first else []},
+        "mfa_bypass": {"answer": ("Accounts named in the alerts: " + ", ".join(users[:8]) + ". Treat their passwords as stolen.")
+                                 if users else "No account names recorded in the alerts.", "evidence": []},
+        "persistence": {"answer": "; ".join(f"{f.title}: {f.summary}" for f in persistence) or "None found in these alerts.",
+                        "items": [{"detection": f.detection, "summary": f.summary, "timestamp": _iso(f.timestamp),
+                                   "facts": f.facts, "evidence": f.evidence[:10]} for f in persistence],
+                        "evidence": [i for f in persistence for i in f.evidence[:5]]},
+        "touched": {"answer": "Attack stages seen: " + (", ".join(t.replace("_", " ") for t in tactics) or "none") + ".",
+                    "evidence": []},
+        "still_active": {"answer": (f"Last alert at {_iso(last)}. Isolate the host until it is reimaged or cleared."
+                                    if last else "Not applicable."), "evidence": []},
+    }
+    remediation = [
+        {"step": "Isolate the host from the network", "why": "Stops lateral movement and command and control.",
+         "command": f"# EDR console: isolate {host.removeprefix('host:')}"},
+        {"step": "Reset passwords for accounts used on the host", "why": "Credential theft is the usual next step.",
+         "command": "# " + (", ".join(users[:10]) or "review 4624 logons on the host")},
+        {"step": "Preserve a triage collection before reimaging", "why": "Insurers and IR firms will ask for it.",
+         "command": "# KAPE !SANS_Triage or Velociraptor Windows.KapeFiles.Targets"},
+    ] if verdict != "no_evidence" else []
+    return {
+        "user": host, "verdict": verdict, "verdict_text": VERDICT_TEXT[verdict], "attacker_ips": sorted({ip for f in high for ip in f.ips}),
+        "first_attacker_activity": _iso(first.timestamp) if first else None, "last_attacker_activity": _iso(last),
+        "answers": answers,
+        "storyline": [{"timestamp": _iso(f.timestamp), "phase": f.phase, "severity": f.severity, "title": f.title,
+                       "summary": f.summary, "evidence": f.evidence[:25], "detection": f.detection}
+                      # Hosts are noisy: routine low alerts stay in the appendix, not the story.
+                      for f in sorted(findings, key=lambda f: f.timestamp) if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER["medium"]],
+        "remediation": remediation, "finding_counts": dict(Counter(f.severity for f in findings)),
     }
 
 
