@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 MAX_FILE_BYTES = 2 * 1024**3  # streaming formats
-MAX_JSON_ARRAY_BYTES = 512 * 1024**2  # arrays are loaded whole
+CHUNK_CHARS = 1024 * 1024
 MAX_RECORDS_PER_FILE = 5_000_000
 MAX_LINE_BYTES = 4 * 1024**2
 
@@ -56,7 +56,7 @@ def iter_records(path: Path, display_name: str, issues: list[ReadIssue]) -> Iter
         raise InputLimitError(f"{display_name} is {size} bytes; the limit is {MAX_FILE_BYTES}.")
     container = detect_container(path)
     if container == "json_array":
-        yield from _iter_json_array(path, display_name, size, issues)
+        yield from _iter_json_array(path, display_name, size, issues)  # streamed, so any size up to MAX_FILE_BYTES
     elif container == "ndjson":
         yield from _iter_ndjson(path, display_name, issues)
     else:
@@ -64,26 +64,65 @@ def iter_records(path: Path, display_name: str, issues: list[ReadIssue]) -> Iter
 
 
 def _iter_json_array(path: Path, name: str, size: int, issues: list[ReadIssue]):
-    if size > MAX_JSON_ARRAY_BYTES:
-        raise InputLimitError(
-            f"{name} is a {size} byte JSON array; arrays over {MAX_JSON_ARRAY_BYTES} bytes "
-            "must be re-exported as NDJSON or CSV."
-        )
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        issues.append(ReadIssue(name, "file", f"invalid JSON: {exc}"))
-        return
-    if not isinstance(data, list):
-        issues.append(ReadIssue(name, "file", "expected a JSON array of records"))
-        return
-    if len(data) > MAX_RECORDS_PER_FILE:
-        raise InputLimitError(f"{name} has {len(data)} records; the limit is {MAX_RECORDS_PER_FILE}.")
-    for index, item in enumerate(data):
-        if isinstance(item, dict):
-            yield f"index:{index}", item
-        else:
-            issues.append(ReadIssue(name, f"index:{index}", "record is not a JSON object"))
+    """Stream the records of a top-level JSON array without loading the file.
+
+    Records are decoded one at a time from a sliding buffer, so memory stays
+    near one record plus one chunk however large the export is.
+    """
+    decoder = json.JSONDecoder()
+    count = 0
+    index = 0
+    with path.open("r", encoding="utf-8-sig", errors="replace") as handle:
+        buffer = handle.read(CHUNK_CHARS)
+        position = buffer.index("[") + 1
+        eof = False
+
+        def refill() -> bool:
+            nonlocal buffer, position, eof
+            if eof:
+                return False
+            more = handle.read(CHUNK_CHARS)
+            if not more:
+                eof = True
+                return False
+            buffer = buffer[position:] + more
+            position = 0
+            return True
+
+        while True:
+            while True:  # skip whitespace and the comma between records
+                while position < len(buffer) and buffer[position] in " \t\r\n,":
+                    position += 1
+                if position < len(buffer) or not refill():
+                    break
+            if position >= len(buffer):
+                issues.append(ReadIssue(name, f"index:{index}", "invalid JSON: the array is not closed"))
+                return
+            if buffer[position] == "]":
+                return
+            while True:
+                try:
+                    item, end = decoder.raw_decode(buffer, position)
+                    break
+                except json.JSONDecodeError as exc:
+                    if len(buffer) - position > MAX_LINE_BYTES:
+                        issues.append(ReadIssue(name, f"index:{index}", "record exceeds size limit; rest of file skipped"))
+                        return
+                    if not refill():
+                        issues.append(ReadIssue(name, f"index:{index}", f"invalid JSON: {exc.msg}"))
+                        return
+            position = end
+            if isinstance(item, dict):
+                count += 1
+                if count > MAX_RECORDS_PER_FILE:
+                    raise InputLimitError(f"{name} has more than {MAX_RECORDS_PER_FILE} records.")
+                yield f"index:{index}", item
+            else:
+                issues.append(ReadIssue(name, f"index:{index}", "record is not a JSON object"))
+            index += 1
+            if position > CHUNK_CHARS:
+                buffer = buffer[position:]
+                position = 0
 
 
 def _iter_ndjson(path: Path, name: str, issues: list[ReadIssue]):
