@@ -7,6 +7,7 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 ### Added
 
 - **Footholds older than the logs.** Case Zero reads the mailbox configuration as it stands now: `Get-InboxRule` and `Get-Mailbox` exports, Extractor-Suite's `Get-MailboxRules` and `Get-MailboxRulesGraph`, and Graph `messageRules`. Two new checks, *inbox rule still in place* and *mailbox forwarding still in place*, flag rules that forward outside the tenant, hide or delete mail, or target payment keywords, and external mailbox forwarding. When the creation is in the logs, the finding only confirms the rule is still active. When it isn't, the finding is high and the report says the foothold is older than the evidence.
+- **`case-zero sweep <folder>`** triages one evidence folder or ZIP per tenant in parallel processes and writes a portfolio page ranked by urgency, with accounts at risk, footholds, people to warn, coverage gaps and a link to each tenant's full report, plus `portfolio.csv` and `portfolio.json`. It exits 1 when any tenant needs action. A failed export is listed and never stops the sweep.
 - `case-zero collect` also reads every mailbox's inbox rules from Graph (read-only, `MailboxSettings.Read`), with the target folder's name. Mailboxes it can't open are counted and skipped.
 - `verify` treats a fresh configuration export as direct proof: a rule or forwarding still configured fails the check, and one that's gone passes.
 - Coverage reports whether mailbox configuration was supplied.

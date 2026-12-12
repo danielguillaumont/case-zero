@@ -237,6 +237,24 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _cmd_sweep(args: argparse.Namespace) -> int:
+    """Triage every tenant under a folder and write a portfolio page."""
+    from casezero.sweep import sweep
+
+    out = Path(args.out)
+    print(f"Sweeping {args.folder}...")
+    try:
+        portfolio = sweep(Path(args.folder), out, workers=args.workers, ip_db=args.ip_db)
+    except (NotADirectoryError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    counts = portfolio["counts"]
+    print(f"{len(portfolio['tenants'])} tenant(s): {counts['confirmed']} compromised, {counts['likely']} likely, "
+          f"{counts['possible']} worth a look, {counts['no_evidence']} no evidence, {counts['failed']} failed.")
+    print(f"Portfolio: {out / 'index.html'}")
+    return 1 if portfolio["attention"] else 0
+
+
 def _cmd_bench(args: argparse.Namespace) -> int:
     """Time triage on a tenant-sized synthetic month and grade its verdict."""
     import tempfile
@@ -360,6 +378,13 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Fail below this share of true attacker IPs found (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
+
+    sweep_cmd = commands.add_parser("sweep", help="Triage every tenant under a folder (one evidence folder or ZIP each).")
+    sweep_cmd.add_argument("folder", help="Folder with one evidence folder or .zip per tenant.")
+    sweep_cmd.add_argument("--out", default="case-zero-sweep", help="Output folder for the portfolio and each report.")
+    sweep_cmd.add_argument("--workers", type=int, help="Tenants triaged in parallel (default: CPU count, max 16).")
+    sweep_cmd.add_argument("--ip-db", help="Offline IP-to-ASN database (CSV) used for every tenant.")
+    sweep_cmd.set_defaults(func=_cmd_sweep)
 
     bench_cmd = commands.add_parser("bench", help="Time triage on a tenant-sized synthetic month (default 1,000 mailboxes).")
     bench_cmd.add_argument("--seats", type=int, default=1000, help="Mailboxes in the tenant (8-20000).")
