@@ -4,6 +4,10 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-12
+
+v6 takes Case Zero past what the log export can see and past one tenant at a time: it reads the mailbox configuration as it stands now to find footholds planted before the logs begin, sweeps a folder of tenants into one ranked portfolio, says what changed since the last run, turns the case into hunting queries for Defender XDR, Sentinel and Purview, and walks a non-specialist through the first hour. The plan is in [docs/roadmap/v6-plan.md](docs/roadmap/v6-plan.md).
+
 ### Added
 
 - **`case-zero guide`** walks a non-specialist through the first hour: where the evidence is (or `demo`), what it covers in plain words and whether to carry on past a gap, the verdict, the report, and the next three steps with their commands. `--yes` answers every question with the default.
