@@ -119,6 +119,10 @@ For every affected account:
 
 Plus a timeline of the attacker's steps, the user's normal IPs and clients next to the attacker's, a remediation checklist with the PowerShell and Graph commands to run, defanged indicators, and an explicit list of **what these logs cannot tell you** (no MailItemsAccessed without Audit Premium, missing log sources, short windows).
 
+## Who else was hit
+
+BEC rarely stops at one mailbox. After the per-account verdicts, Case Zero takes every IP and OAuth app confirmed on a compromised account and searches every other account in the logs for it. An account that signed in from the attacker's residential proxy two days later is confirmed even when nothing else about the sign-in looks wrong. Accounts that only saw failed attempts are listed as targeted. Mail the attacker sent from the compromised account is listed with the message trace command that finds its recipients. All of this lands in a **Blast radius** section of the report.
+
 ## Windows endpoints too
 
 When the incident reached a PC, add a Hayabusa timeline to the evidence folder (`hayabusa json-timeline -d <EVTX folder> -L -o timeline.jsonl`, from a KAPE or Velociraptor collection). Case Zero folds those alerts into the same report, one section per host. It covers how far the attack got (execution, credential access, lateral movement, impact), which accounts were involved, what was set up to persist, and what to do next. Mailbox and endpoint evidence sit side by side in one case.
@@ -130,7 +134,7 @@ flowchart LR
     A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
     B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
     C --> D["Per-user baseline<br/>what is normal"]
-    D --> E["Detection pack<br/>19 deterministic checks"]
+    D --> E["Detection pack<br/>19 checks + blast-radius pivot"]
     E --> F["Verdict engine<br/>first-hour answers"]
     F --> G["report.html + case.json"]
 ```
@@ -156,7 +160,7 @@ flowchart LR
 
 ## How it's tested
 
-There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of six attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, an illicit OAuth consent grant, device code phishing with files shared out, a password spray that ends in invoice fraud, or a secret planted on an app. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords, a genuine MFA registration, an admin's Azure CLI device code sign-in, a certificate rollover, a role change and a file shared with a partner.
+There is no openly licensed, realistic BEC dataset, so Case Zero ships a seeded generator (`case-zero generate`) that builds a two-week tenant and hides one of seven attacks in it: adversary-in-the-middle session theft, MFA fatigue with forwarding, an illicit OAuth consent grant, device code phishing with files shared out, a password spray that ends in invoice fraud, a secret planted on an app, or an AiTM compromise that spreads to a second account through internal phishing. Each tenant also contains benign look-alikes: a harmless inbox rule, a real business trip abroad, mistyped passwords, a genuine MFA registration, an admin's Azure CLI device code sign-in, a certificate rollover, a role change and a file shared with a partner.
 
 The grading suite runs 20 seeds of every scenario and requires that:
 
@@ -165,7 +169,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-495 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+565 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 

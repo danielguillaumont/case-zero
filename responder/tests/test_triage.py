@@ -16,7 +16,7 @@ from casezero.synth import generate
 from casezero.triage import TriageInput, analyze, run
 
 SEEDS = range(1, 21)
-ATTACKS = ("aitm", "mfa_fatigue", "oauth_consent", "device_code", "spray", "app_persistence")
+ATTACKS = ("aitm", "mfa_fatigue", "oauth_consent", "device_code", "spray", "app_persistence", "aitm_spread")
 
 
 def _triage(tmp_path: Path, scenario: str, seed: int, with_context: bool = True):
@@ -47,8 +47,10 @@ def test_attack_is_confirmed_on_the_right_account_only(tmp_path, scenario, seed)
     truth, case = _triage(tmp_path, scenario, seed)
     accounts = {a["user"]: a for a in case["accounts"]}
     assert case["verdict"] == "confirmed"
-    assert accounts[truth["victim"]]["verdict"] == "confirmed"
-    others = [a for user, a in accounts.items() if user != truth["victim"] and a["verdict"] != "no_evidence"]
+    victims = {truth["victim"]} | {v["user"] for v in truth["attack"].get("additional_victims", [])}
+    for victim in victims:
+        assert accounts[victim]["verdict"] == "confirmed", victim
+    others = [a for user, a in accounts.items() if user not in victims and a["verdict"] != "no_evidence"]
     assert others == [], f"false positives on {[(a['user'], a['verdict']) for a in others]}"
 
 
@@ -67,7 +69,12 @@ def test_key_attacker_records_are_cited(tmp_path, scenario, seed):
     if attack["first_malicious_signin"]:
         first = account["answers"]["first_access"]
         assert _record_ids(case, first["evidence"]) == {attack["first_malicious_signin"]}
-    assert set(attack["attacker_ips"]) <= set(account["attacker_ips"]) or not attack["first_malicious_signin"]
+    assert set(attack["attacker_ips"]) <= set(case["blast_radius"]["indicators"]["ips"]) or not attack["first_malicious_signin"]
+    for extra in attack.get("additional_victims", []):
+        second = next(a for a in case["accounts"] if a["user"] == extra["user"])
+        assert _record_ids(case, second["answers"]["first_access"]["evidence"]) == {extra["first_malicious_signin"]}
+        for item in extra["persistence"]:
+            assert item["record_id"] in cited
 
 
 @pytest.mark.parametrize("seed", SEEDS)
@@ -103,6 +110,27 @@ def test_v4_answers_name_the_technique(tmp_path):
             "identity.app_credential_added"} <= detections
     steps = " ".join(s["step"] for s in device["accounts"][0]["remediation"])
     assert "device code flow" in steps and "sharing links" in steps
+
+
+@pytest.mark.parametrize("seed", range(1, 6))
+def test_blast_radius_links_the_second_victim_to_the_first(tmp_path, seed):
+    truth, case = _triage(tmp_path, "aitm_spread", seed)
+    second = truth["attack"]["additional_victims"][0]["user"]
+    blast = case["blast_radius"]
+    assert blast["origin_accounts"] == [truth["victim"]]
+    row = next(r for r in blast["accounts"] if r["user"] == second)
+    assert row["relation"] == "compromised" and row["linked_to"] == [truth["victim"]]
+    assert "203.0.113.77" in row["indicators"]
+    pivots = [f for f in case["findings"] if f["detection"] == "pivot.shared_infrastructure"]
+    assert {f["user"] for f in pivots} == {second}
+    assert blast["messages_sent"][0]["user"] == truth["victim"]
+
+
+def test_blast_radius_lists_spray_targets(tmp_path):
+    truth, case = _triage(tmp_path, "spray", 2)
+    rows = case["blast_radius"]["accounts"]
+    assert {r["relation"] for r in rows} == {"targeted"}
+    assert len(rows) == 7 and truth["victim"] not in {r["user"] for r in rows}
 
 
 def test_v4_lookalikes_stay_low(tmp_path):

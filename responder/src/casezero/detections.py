@@ -638,6 +638,55 @@ def _hayabusa(ctx: Context):
 # -------------------------------------------------------------------- helpers
 
 
+# ---------------------------------------------------------------- blast radius
+
+PIVOT = Detection(
+    "pivot.shared_infrastructure", "Activity from infrastructure already tied to the attacker", "initial_access",
+    (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG),
+    lambda ctx: [],
+    "Second pass after the per-account verdicts: any other account that signed in from, or was used from, an IP "
+    "confirmed as attacker infrastructure on a compromised account, or that an attacker-linked OAuth app read.",
+)
+
+
+def pivot(ctx: Context, ips: dict[str, str], app_ids: dict[str, str], compromised: set[str]) -> list[Finding]:
+    """Findings for accounts outside ``compromised`` that touch the attacker's IPs or apps.
+
+    ``ips`` and ``app_ids`` map each indicator to the account it was confirmed on.
+    """
+    findings: list[Finding] = []
+    linked = [e for e in ctx.events if e.user and e.user not in compromised and not e.user.startswith("host:")
+              and ((e.ip in ips and e.success is not False) or str(e.details.get("app_id") or "").lower() in app_ids)]
+    for (user, key), events in _group(linked, lambda e: (e.user, e.ip if e.ip in ips else "app:" + str(e.details.get("app_id")).lower())).items():
+        if key.startswith("app:"):
+            app_id = key[4:]
+            first = events[0]
+            findings.append(Finding(
+                PIVOT.id, PIVOT.title, "high", "collection", user, first.timestamp,
+                f"{len(events)} operation(s) on this account by OAuth app {app_id}, the app the attacker used on "
+                f"{app_ids[app_id]}.",
+                [e.event_id for e in events][:50], [], {"app_id": app_id, "linked_to": app_ids[app_id]},
+            ))
+            continue
+        ip = key
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        signins = [e for e in events if e.source is Source.ENTRA_SIGNIN and e.success]
+        other = [e for e in events if e.source is not Source.ENTRA_SIGNIN]
+        first = events[0]
+        what = []
+        if signins:
+            what.append(f"{len(signins)} successful sign-in(s)")
+        if other:
+            what.append(f"{len(other)} other operation(s)")
+        findings.append(Finding(
+            PIVOT.id, PIVOT.title, "high", "initial_access", user, first.timestamp,
+            f"{' and '.join(what)} from {_ip_label(ctx, ip)}, the attacker's infrastructure on {ips[ip]}.",
+            [e.event_id for e in (signins + other)][:50], [ip], {"linked_to": ips[ip], "signins": len(signins), "operations": len(other)},
+        ))
+    return findings
+
+
 def _group(events: Iterable[Event], key: Callable[[Event], Any]) -> dict[Any, list[Event]]:
     groups: dict[Any, list[Event]] = defaultdict(list)
     for event in events:

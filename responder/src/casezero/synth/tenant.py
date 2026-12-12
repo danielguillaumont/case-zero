@@ -65,11 +65,12 @@ V2_IP_CONTEXT: dict[str, dict[str, Any]] = {
     "192.0.2.91": {"asn": 64513, "org": "Example Residential Proxy", "country": "US", "hosting": True},
     "192.0.2.120": {"asn": 64514, "org": "Example Anonymous VPN", "country": "DE", "hosting": True},
     "192.0.2.150": {"asn": 64515, "org": "Example GPU Cloud", "country": "SG", "hosting": True},
+    "203.0.113.77": {"asn": 64516, "org": "Example Residential ISP", "country": "US", "hosting": False},
 }
 ALL_IP_CONTEXT = {**IP_CONTEXT, **V2_IP_CONTEXT}
 
 V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
-V2_SCENARIOS = ("device_code", "spray", "app_persistence")
+V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
 SCENARIOS = V1_SCENARIOS + V2_SCENARIOS
 
 
@@ -654,9 +655,56 @@ def _app_persistence(tenant: Tenant, victim: str) -> dict[str, Any]:
     }
 
 
+def _aitm_spread(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """AiTM on one account, then internal phishing lands a second account behind a residential proxy.
+
+    The second account looks almost normal: a browser user agent, a non-hosting
+    IP and MFA satisfied by the stolen session. Only the shared proxy ties it to
+    the first account, which is what the blast-radius pivot is for.
+    """
+    _v2_lookalikes(tenant, victim)
+    first_attack = _aitm(tenant, victim)
+    proxy = "203.0.113.77"
+    t0 = START + timedelta(days=9, hours=3, minutes=5)
+    lure = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=2 * n), victim, "Send", ip=proxy, ClientInfoString="Client=OWA",
+            MailboxOwnerUPN=victim, LogonType=0, Item={"Subject": "Shared with you: Q4 bonus schedule"}, label="malicious",
+        )
+        for n in range(3)
+    ]
+    candidates = [f"{h}@{DOMAIN}" for h, _ in USERS if f"{h}@{DOMAIN}" not in (victim, f"{USERS[3][0]}@{DOMAIN}")]
+    second = tenant.rng.choice(candidates)
+    t1 = START + timedelta(days=11, hours=15, minutes=40)
+    session = tenant.new_id()
+    entry = tenant.signin(
+        t1, second, proxy, WINDOWS_CHROME, app="OfficeHome", auth_requirement="multiFactorAuthentication",
+        mfa_method="Previously satisfied", session_id=session, label="malicious",
+    )
+    rule = tenant.ual_record(
+        t1 + timedelta(minutes=6), second, "New-InboxRule", record_type=1, ip=proxy, ClientInfoString="Client=OWA",
+        ObjectId=f"{second}\\..",
+        Parameters=[
+            {"Name": "Name", "Value": ".."},
+            {"Name": "SubjectOrBodyContainsWords", "Value": "invoice;payment;bank"},
+            {"Name": "MoveToFolder", "Value": "Conversation History"},
+            {"Name": "MarkAsRead", "Value": "True"},
+        ],
+        label="malicious",
+    )
+    first_attack["technique"] = "Adversary-in-the-middle session theft spreading by internal phishing"
+    first_attack["attacker_ips"] = first_attack["attacker_ips"] + [proxy]
+    first_attack["actions"] = first_attack["actions"] + [{"type": "internal_phishing", "record_ids": lure}]
+    first_attack["additional_victims"] = [{
+        "user": second, "first_malicious_signin": entry, "attacker_ips": [proxy],
+        "persistence": [{"type": "inbox_rule", "record_id": rule, "detail": "hide payment mail in Conversation History"}],
+    }]
+    return first_attack
+
+
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
-    "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence,
+    "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
 }
 
 

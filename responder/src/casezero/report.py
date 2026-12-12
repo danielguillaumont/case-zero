@@ -98,6 +98,7 @@ def render(case: dict[str, Any]) -> str:
         parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
                      'Low severity observations, if any, are listed in the appendix.</p></section>')
 
+    parts.append(_blast(case))
     parts.append(_limitations(case))
     parts.append(_suppressed(case))
     parts.append(_indicators(case, affected))
@@ -183,6 +184,46 @@ def _baseline_split(case: dict[str, Any], account: dict[str, Any]) -> str:
 def _limitations(case: dict[str, Any]) -> str:
     items = "".join(f'<li><strong>{e(n["topic"])}.</strong> {e(n["detail"])}</li>' for n in case["cannot_determine"])
     return f'<section><h2>What these logs cannot tell us</h2><ul class="limits">{items}</ul></section>'
+
+
+RELATION_TEXT = {
+    "compromised": "Compromised through the same attacker",
+    "exposed": "Used from attacker infrastructure, not confirmed",
+    "targeted": "Targeted: failed attempts only",
+}
+
+
+def _blast(case: dict[str, Any]) -> str:
+    blast = case.get("blast_radius")
+    if not blast or not (blast["indicators"]["ips"] or blast["indicators"]["oauth_app_ids"]):
+        return ""
+    rows = "".join(
+        f'<tr><td>{e(r["user"])}</td><td>{e(RELATION_TEXT[r["relation"]])}</td>'
+        f'<td>{r["successful_signins"]} ok / {r["failed_signins"]} failed / {r["other_operations"]} other</td>'
+        f'<td>{", ".join("<code>" + e(defang(i)) + "</code>" for i in r["indicators"])}</td>'
+        f'<td>{e(", ".join(r["linked_to"]))}</td><td>{_evidence_links(r["evidence"])}</td></tr>'
+        for r in blast["accounts"]
+    )
+    targeted = [r for r in blast["accounts"] if r["relation"] == "targeted"]
+    sent = "".join(
+        f'<li>{e(m["user"])} sent {m["count"]} message(s) from attacker infrastructure. Run a message trace to find '
+        f'who received them: <code>Get-MessageTraceV2 -SenderAddress \'{e(m["user"])}\' -StartDate (Get-Date).AddDays(-10)</code> '
+        f'{_evidence_links(m["evidence"])}</li>'
+        for m in blast["messages_sent"]
+    )
+    indicators = ", ".join(f"<code>{e(defang(i))}</code>" for i in blast["indicators"]["ips"] + blast["indicators"]["oauth_app_ids"])
+    return "\n".join([
+        '<section><h2>Blast radius</h2>',
+        f'<p>Case Zero took every indicator confirmed on {e(", ".join(blast["origin_accounts"]) or "the compromised accounts")} '
+        f'({indicators}) and searched every other account in these logs for it.</p>',
+        ('<table class="grid"><thead><tr><th>Account</th><th>Relation</th><th>Sign-ins and activity</th><th>Indicators</th>'
+         f'<th>Linked to</th><th>Evidence</th></tr></thead><tbody>{rows}</tbody></table>') if rows else
+        '<p>No other account in these logs touched the attacker\'s infrastructure or apps.</p>',
+        (f'<p class="muted">{len(targeted)} account(s) were only targeted. Check that each has MFA enforced and '
+         'reset any password that may be reused.</p>') if targeted else '',
+        f'<h3>Mail sent by the attacker</h3><ul>{sent}</ul>' if sent else '',
+        '</section>',
+    ])
 
 
 def _suppressed(case: dict[str, Any]) -> str:

@@ -18,7 +18,7 @@ from typing import Any
 from casezero import __version__
 from casezero.baseline import Baseline
 from casezero.allowlist import Allowlist, load as load_allowlist
-from casezero.detections import DETECTIONS, PACK_VERSION, SEVERITY_ORDER, Finding, run_all
+from casezero.detections import DETECTIONS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.ingest import IngestResult, ingest
 from casezero.model import Event, Source
@@ -90,18 +90,42 @@ def analyze(
     by_id = {event.event_id: event for event in events}
     findings: list[Finding] = []
     suppressed: list[dict[str, Any]] = []
-    for finding in raw_findings:
-        rule = allowlist.match(finding, by_id, enricher) if allowlist else None
-        if rule is None:
-            findings.append(finding)
-        else:
-            suppressed.append({**finding.to_json(), "suppressed_by": rule.id, "reason": rule.reason})
+
+    def keep(batch: list[Finding]) -> list[Finding]:
+        kept = []
+        for finding in batch:
+            rule = allowlist.match(finding, by_id, enricher) if allowlist else None
+            if rule is None:
+                kept.append(finding)
+            else:
+                suppressed.append({**finding.to_json(), "suppressed_by": rule.id, "reason": rule.reason})
+        return kept
+
+    findings = keep(raw_findings)
     log_end = events[-1].timestamp if events else None
 
-    accounts = []
-    for user, user_findings in _by_user(findings).items():
-        accounts.append(_account(user, user_findings, events, by_id, baseline, log_end))
-    accounts.sort(key=lambda a: (VERDICTS.index(a["verdict"]), a["user"] or ""))
+    def build_accounts() -> list[dict[str, Any]]:
+        built = [_account(user, user_findings, events, by_id, baseline, log_end)
+                 for user, user_findings in _by_user(findings).items()]
+        built.sort(key=lambda a: (VERDICTS.index(a["verdict"]), a["user"] or ""))
+        return built
+
+    accounts = build_accounts()
+    # Blast radius: pivot on what the attacker used against confirmed accounts,
+    # until no new account joins (bounded: each round needs a new compromised account).
+    ctx = Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in domains})
+    for _ in range(5):
+        ips, apps = _indicators(accounts, findings)
+        compromised = {a["user"] for a in accounts if a["verdict"] == "confirmed" and a["user"]}
+        seen = {(f.user, f.ips[0] if f.ips else f.facts.get("app_id")) for f in findings if f.detection == PIVOT.id}
+        new = [f for f in keep(pivot(ctx, ips, apps, compromised))
+               if (f.user, f.ips[0] if f.ips else f.facts.get("app_id")) not in seen]
+        if not new:
+            break
+        findings = sorted(findings + new, key=lambda f: (f.timestamp, -SEVERITY_ORDER[f.severity], f.detection))
+        accounts = build_accounts()
+    ips, apps = _indicators(accounts, findings)
+    blast = _blast_radius(accounts, events, ips, apps)
 
     overall = accounts[0]["verdict"] if accounts else "no_evidence"
     summary = ingested.summary()
@@ -110,6 +134,8 @@ def analyze(
     for account in accounts:
         for answer in account["answers"].values():
             cited.update(answer.get("evidence", []))
+    for linked in blast["accounts"]:
+        cited.update(linked["evidence"])
     case = {
         "schema_version": SCHEMA_VERSION,
         "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION},
@@ -133,11 +159,12 @@ def analyze(
         "accounts": accounts,
         "findings": [f.to_json() for f in findings],
         "suppressed": suppressed,
+        "blast_radius": blast,
         "allowlist": allowlist.summary() if allowlist else None,
         "cannot_determine": _limitations(ingested, events, skipped, findings, enricher),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
-            for d in DETECTIONS
+            for d in [*DETECTIONS, PIVOT]
         ],
         "skipped_detections": skipped,
         "evidence": {event_id: by_id[event_id].to_json() for event_id in sorted(cited) if event_id in by_id},
@@ -151,6 +178,73 @@ def analyze(
         json.dumps(case, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     ).hexdigest()
     return case
+
+
+def _indicators(accounts: list[dict[str, Any]], findings: list[Finding]) -> tuple[dict[str, str], dict[str, str]]:
+    """Attacker IPs and OAuth app IDs from confirmed accounts, each mapped to the account it was first seen on.
+
+    On a confirmed account, every IP behind a medium or high finding is attributed to the attacker.
+    """
+    ips: dict[str, str] = {}
+    apps: dict[str, str] = {}
+    confirmed = sorted((a for a in accounts if a["verdict"] == "confirmed" and a["user"] and not a["user"].startswith("host:")),
+                       key=lambda a: (a["first_attacker_activity"] or "", a["user"]))
+    for account in confirmed:
+        user = account["user"]
+        for f in sorted((f for f in findings if f.user == user), key=lambda f: f.timestamp):
+            if SEVERITY_ORDER[f.severity] < SEVERITY_ORDER["medium"]:
+                continue
+            for ip in f.ips:
+                ips.setdefault(ip, user)
+            if f.detection == "identity.oauth_consent" and f.facts.get("app_id"):
+                apps.setdefault(str(f.facts["app_id"]).lower(), user)
+    return ips, apps
+
+
+def _blast_radius(accounts, events: list[Event], ips: dict[str, str], apps: dict[str, str]) -> dict[str, Any]:
+    verdicts = {a["user"]: a["verdict"] for a in accounts}
+    origin = {u for u in ips.values()} | {u for u in apps.values()}
+    linked: dict[str, dict[str, Any]] = {}
+    sent: dict[str, list[str]] = {}
+    for event in events:
+        if not event.user or event.user.startswith("host:"):
+            continue
+        hit = event.ip in ips or str(event.details.get("app_id") or "").lower() in apps
+        if not hit:
+            continue
+        if event.user in origin and event.operation in ("Send", "SendAs", "SendOnBehalf"):
+            sent.setdefault(event.user, []).append(event.event_id)
+        if event.user in origin:
+            continue
+        entry = linked.setdefault(event.user, {
+            "user": event.user, "verdict": verdicts.get(event.user, "no_evidence"), "successful_signins": 0,
+            "failed_signins": 0, "other_operations": 0, "indicators": set(), "linked_to": set(),
+            "first_seen": None, "evidence": [],
+        })
+        if event.source is Source.ENTRA_SIGNIN:
+            entry["successful_signins" if event.success else "failed_signins"] += 1
+        else:
+            entry["other_operations"] += 1
+        indicator = event.ip if event.ip in ips else str(event.details.get("app_id")).lower()
+        entry["indicators"].add(indicator)
+        entry["linked_to"].add(ips.get(indicator) or apps.get(indicator))
+        entry["first_seen"] = entry["first_seen"] or _iso(event.timestamp)
+        if len(entry["evidence"]) < 20:
+            entry["evidence"].append(event.event_id)
+    rows = []
+    for entry in linked.values():
+        entry["relation"] = ("compromised" if entry["verdict"] in ("confirmed", "likely") else
+                             "targeted" if not entry["successful_signins"] and not entry["other_operations"] else "exposed")
+        entry["indicators"] = sorted(entry["indicators"])
+        entry["linked_to"] = sorted(u for u in entry["linked_to"] if u)
+        rows.append(entry)
+    rows.sort(key=lambda r: (["compromised", "exposed", "targeted"].index(r["relation"]), r["user"]))
+    return {
+        "indicators": {"ips": sorted(ips), "oauth_app_ids": sorted(apps)},
+        "origin_accounts": sorted(origin),
+        "accounts": rows,
+        "messages_sent": [{"user": u, "count": len(ids), "evidence": ids[:20]} for u, ids in sorted(sent.items())],
+    }
 
 
 def vars_of(info) -> dict[str, Any] | None:
