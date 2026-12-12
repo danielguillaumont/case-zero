@@ -25,6 +25,7 @@ LABEL = {
     Source.ENTRA_SIGNIN: "Entra sign-in logs",
     Source.ENTRA_AUDIT: "Entra audit logs",
     Source.ENDPOINT: "Endpoint timeline",
+    Source.MESSAGE_TRACE: "Message trace",
 }
 
 
@@ -87,6 +88,12 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
           "messages the attacker opened.", warn=True)
     check("Sent mail (Send)", fields["send"] > 0, f"{fields['send']:,} records.",
           "None. Mailbox send auditing may be off, so fraud email can't be traced from the audit log.", warn=True)
+    trace = sources[Source.MESSAGE_TRACE.value]
+    check("Message trace", trace["present"],
+          f"{trace['records']:,} records, {_day(trace['first'])} to {_day(trace['last'])}, so recipients of the "
+          "attacker's mail can be listed.",
+          "Not provided. Add a Get-MessageTraceV2 or historical search export to list who received the attacker's "
+          "mail.", warn=True)
     if signins:
         check("Sign-in network (ASN)", fields["signin_asn"] > 0,
               f"{fields['signin_asn']:,} of {len(signins):,} sign-ins carry an ASN.",

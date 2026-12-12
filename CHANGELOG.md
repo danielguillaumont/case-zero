@@ -9,6 +9,9 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 - **`case-zero doctor`** checks an export before triage. It shows each log source's time span, record count and gaps over three days, flags missing fields (`MailItemsAccessed`, sent mail, sign-in ASN and protocol), and names the checks each gap disables. It exits 1 when a log source is missing.
 - **Coverage in every report and case.** The report has a new "What the evidence covers" section, and `case.json` has a `coverage` object (schema 1.1). When an attacker's activity starts within a day of the first record of a source, or sits next to a gap, the limitations say so.
 - **What did they read?** A new first-hour answer per account, built from `MailItemsAccessed`. Bind records become an exact list of messages (InternetMessageId, folder, size, first read, IP and client), and Sync records become folders downloaded whole. Throttled auditing is called out, because Exchange stops logging reads for a day once it throttles. The report lists the messages, the executive summary counts them, and `exposure.csv` hands the list to counsel for the breach-notification review.
+- **Who received the fraud mail?** Case Zero reads Exchange Online message trace exports: `Get-MessageTraceV2` or `Get-MessageTrace` through `Export-Csv`, the admin center download, and the historical search CSV. It joins each attacker `Send` to its traced message, by InternetMessageId or by sender, subject and time. Each traced message is taken once, so three identical fraud emails map to three messages. The report gets a **People to warn** section, with internal and external recipients and delivery status, and `notify.csv` carries the same list. Colleagues who received internal phishing join the blast radius as *phished*. Without a trace, the report says how to get one.
+- The held-out scoreboard now also reports **attacker IPs found**: the share of the attacker's true IPs that make it into the case's indicators. CI requires at least 95%.
+- `generate --message-trace` (and `message_trace=True`) writes a matching trace for any synthetic tenant: normal mail, fraud to customers, internal phishing and inbound noise.
 - **ZIP evidence.** `triage`, `verify`, `ingest` and `doctor` read a `.zip` directly. Extraction refuses paths that escape the archive, skips symlinks, and caps entry count, total size and compression ratio.
 
 ## [4.0.0] - 2026-12-12
@@ -33,6 +36,7 @@ v4 closes the gaps found in v3: tuning for known-good activity, current tradecra
 
 ### Fixed
 
+- A per-user baseline counted any value seen on two calendar days as normal. An attacker session that crossed midnight UTC therefore taught the baseline that the attacker's IP was normal for the victim. The days must now span at least 24 hours. On held-out seeds this lifts attacker-IP recall for `aitm_spread` from 99.5% to 100%.
 - An AiTM sign-in through a residential proxy stayed at *likely*, even when an inbox rule was then created from the same never-seen address. The verdict now confirms on a same-source chain. The held-out scoreboard found this gap.
 
 - Clearing forwarding (`Set-Mailbox -ForwardingSmtpAddress $null`) was reported as forwarding to an external address.

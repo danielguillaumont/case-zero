@@ -21,7 +21,7 @@ from casezero.allowlist import Allowlist, load as load_allowlist
 from casezero.detections import DETECTIONS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
-from casezero import exposure
+from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import Event, Source
@@ -64,7 +64,7 @@ def tenant_domains_from(events: list[Event]) -> set[str]:
     """Domains that own mailboxes in this tenant: the UPN domains of active users."""
     counts: Counter[str] = Counter()
     for event in events:
-        if event.user and "@" in event.user:
+        if event.user and "@" in event.user and event.source is not Source.MESSAGE_TRACE:
             counts[event.user.rsplit("@", 1)[1]] += 1
     total = sum(counts.values())
     return {domain for domain, count in counts.items() if count >= max(5, total * 0.01)}
@@ -130,6 +130,15 @@ def analyze(
         accounts = build_accounts()
     ips, apps = _indicators(accounts, findings)
     blast = _blast_radius(accounts, events, ips, apps)
+    sends = [by_id[i] for i in blast.pop("send_ids")]
+    verdicts = {a["user"]: a["verdict"] for a in accounts}
+    traced = mailflow.match(sends, events, {d.lower() for d in domains})
+    notify = {
+        "trace_present": any(e.source is Source.MESSAGE_TRACE for e in events),
+        "messages": traced,
+        "people": mailflow.notify_list(traced, verdicts),
+    }
+    _add_phished(blast, notify["people"], verdicts)
 
     overall = accounts[0]["verdict"] if accounts else "no_evidence"
     summary = ingested.summary()
@@ -140,6 +149,9 @@ def analyze(
             cited.update(answer.get("evidence", []))
     for linked in blast["accounts"]:
         cited.update(linked["evidence"])
+    for message in traced:
+        cited.add(message["event_id"])
+        cited.update(message["trace_evidence"])
     coverage = measure(events, skipped)
     case = {
         "schema_version": SCHEMA_VERSION,
@@ -165,6 +177,7 @@ def analyze(
         "findings": [f.to_json() for f in findings],
         "suppressed": suppressed,
         "blast_radius": blast,
+        "notify": notify,
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
@@ -250,7 +263,24 @@ def _blast_radius(accounts, events: list[Event], ips: dict[str, str], apps: dict
         "origin_accounts": sorted(origin),
         "accounts": rows,
         "messages_sent": [{"user": u, "count": len(ids), "evidence": ids[:20]} for u, ids in sorted(sent.items())],
+        "send_ids": [i for _, ids in sorted(sent.items()) for i in ids],
     }
+
+
+def _add_phished(blast: dict[str, Any], people: list[dict[str, Any]], verdicts: dict[str, str]) -> None:
+    """Colleagues who received the attacker's mail join the blast radius, unless already in it."""
+    present = {row["user"] for row in blast["accounts"]} | set(blast["origin_accounts"])
+    for person in people:
+        if not person["internal"] or person["address"] in present:
+            continue
+        blast["accounts"].append({
+            "user": person["address"], "verdict": verdicts.get(person["address"], "no_evidence"),
+            "successful_signins": 0, "failed_signins": 0, "other_operations": 0, "indicators": [],
+            "linked_to": sorted(person["senders"]), "first_seen": person["first"], "evidence": person["evidence"][:20],
+            "relation": "phished",
+        })
+    order = ["compromised", "exposed", "phished", "targeted"]
+    blast["accounts"].sort(key=lambda r: (order.index(r["relation"]), r["user"]))
 
 
 def vars_of(info) -> dict[str, Any] | None:

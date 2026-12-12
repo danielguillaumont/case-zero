@@ -19,6 +19,7 @@ class Source(StrEnum):
     ENTRA_SIGNIN = "entra_signin"
     ENTRA_AUDIT = "entra_audit"
     ENDPOINT = "endpoint"  # Hayabusa timelines from Windows event logs
+    MESSAGE_TRACE = "message_trace"  # Exchange Online message trace exports
 
 
 @dataclass(frozen=True, slots=True)

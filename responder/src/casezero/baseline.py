@@ -13,12 +13,15 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from casezero.enrich import Enricher
 from casezero.model import Event, Source
 
 MIN_DAYS = 2  # distinct days for a per-user attribute to count as normal
+# ...and those days must span at least this long. Without it, an attacker
+# session that crosses midnight UTC would look like two days of normal use.
+MIN_SPAN = timedelta(hours=24)
 TENANT_MIN_USERS = 3  # distinct users for a tenant-wide attribute to count as normal
 ATTRIBUTES = ("ip", "asn", "country", "ua_family", "device")
 
@@ -87,6 +90,10 @@ def attributes_of(event: Event, enricher: Enricher) -> dict[str, str]:
     return values
 
 
+def _spans(stats: "AttributeStats") -> bool:
+    return bool(stats.first_seen and stats.last_seen and stats.last_seen - stats.first_seen >= MIN_SPAN)
+
+
 class Baseline:
     def __init__(self, events: list[Event], enricher: Enricher):
         self.enricher = enricher
@@ -120,9 +127,9 @@ class Baseline:
                 # Hosting infrastructure only counts as normal when it is
                 # truly routine for this user, not a burst on one day.
                 stats = self.stats(user, attribute, value)
-                return bool(stats and len(stats.days) >= max(4, MIN_DAYS * 2))
+                return bool(stats and len(stats.days) >= max(4, MIN_DAYS * 2) and _spans(stats))
         stats = self.stats(user, attribute, value)
-        if stats and len(stats.days) >= MIN_DAYS:
+        if stats and len(stats.days) >= MIN_DAYS and _spans(stats):
             return True
         return len(self.tenant_users.get((attribute, value), ())) >= TENANT_MIN_USERS
 

@@ -101,6 +101,7 @@ def render(case: dict[str, Any]) -> str:
         parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
                      'Low severity observations, if any, are listed in the appendix.</p></section>')
 
+    parts.append(_notify(case))
     parts.append(_blast(case))
     parts.append(_limitations(case))
     parts.append(_suppressed(case))
@@ -292,7 +293,38 @@ RELATION_TEXT = {
     "compromised": "Compromised through the same attacker",
     "exposed": "Used from attacker infrastructure, not confirmed",
     "targeted": "Targeted: failed attempts only",
+    "phished": "Received mail from a compromised account",
 }
+
+
+def _notify(case: dict[str, Any]) -> str:
+    notify = case.get("notify")
+    sent = sum(m["count"] for m in case.get("blast_radius", {}).get("messages_sent", []))
+    if not notify or not (notify["messages"] or sent):
+        return ""
+    people = notify["people"]
+    if not people:
+        hint = ("No trace row matched the attacker's messages." if notify["trace_present"] else
+                "Add a message trace export (Get-MessageTraceV2) to the evidence to list every recipient.")
+        return (f'<section><h2>People to warn</h2><p>The attacker sent {len(notify["messages"])} message(s). '
+                f'{e(hint)}</p></section>')
+    rows = []
+    for person in people:
+        tags = (["compromised"] if person["compromised"] else []) + (["internal"] if person["internal"] else ["external"])
+        rows.append(f'<tr><td>{e(person["address"])}</td><td>{e(", ".join(tags))}</td><td>{person["messages"]}</td>'
+                    f'<td>{_time(person["first"])}</td><td>{e("; ".join(person["subjects"][:3]))}</td>'
+                    f'<td>{e(", ".join(person["statuses"][:3]))}</td></tr>')
+    external = sum(not p["internal"] for p in people)
+    unmatched = sum(not m["recipients"] for m in notify["messages"])
+    return "\n".join([
+        '<section class="notify"><h2>People to warn</h2>',
+        f'<p>{len(people)} recipient(s) of the attacker\'s mail, {external} outside the organization. Warn them by phone '
+        'or a channel the attacker can\'t reach, and ask external recipients to hold any payment change.'
+        + (f' {unmatched} attacker message(s) had no matching trace row.' if unmatched else "") + '</p>',
+        '<table class="grid"><thead><tr><th>Recipient</th><th>Who</th><th>Messages</th><th>First</th><th>Subject</th>'
+        '<th>Delivery</th></tr></thead>', f'<tbody>{"".join(rows)}</tbody></table>',
+        '<p class="muted">Also in notify.csv.</p></section>',
+    ])
 
 
 def _blast(case: dict[str, Any]) -> str:

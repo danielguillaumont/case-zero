@@ -712,7 +712,7 @@ ATTACKS = {
 
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
-             randomize: bool = False) -> dict[str, Any]:
+             randomize: bool = False, message_trace: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
@@ -761,6 +761,13 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
         "ip_context": ip_context,
     }
+    if message_trace:
+        from casezero.synth import trace
+
+        users = sorted(f"{handle}@{DOMAIN}" for handle, _ in USERS)
+        rows, attacker_mail = trace.build(tenant.ual, truth, users, DOMAIN, random.Random(f"trace:{scenario}:{seed}"))
+        trace.write(rows, evidence)
+        truth["message_trace"] = {"rows": len(rows), "attacker_mail": attacker_mail}
     if endpoint:
         from casezero.synth.endpoint import write_timeline
 

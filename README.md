@@ -75,6 +75,7 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
    * **Unified Audit Log:** Microsoft-Extractor-Suite's UAL export (JSON), or a Purview audit search export (CSV).
    * **Entra sign-in logs:** Microsoft-Extractor-Suite or Graph `signIns` JSON (beta adds user agent and ASN), or the Entra portal CSV download.
    * **Entra audit logs:** Microsoft-Extractor-Suite or Graph `directoryAudits` JSON.
+   * **Message trace (optional, recommended):** `Get-MessageTraceV2 | Export-Csv`, or the historical search CSV. With it, the report lists every recipient of the attacker's mail.
 2. Check what the export covers, then run the triage. Both accept a folder or the `.zip` the export tool produced:
 
    ```powershell
@@ -130,6 +131,7 @@ Every triage also writes these files next to the report:
 |---|---|
 | `timeline.csv` | Import into [Timesketch](https://timesketch.org/) (or any spreadsheet). One row per cited log record, with the findings that cite it and the file, locator and SHA-256 it came from. |
 | `indicators.csv` | Attacker IPs, user agents, forwarding addresses, inbox rule names and OAuth app IDs, with first-seen times and the accounts they touched. |
+| `notify.csv` | Everyone who received the attacker's mail, internal or external, with delivery status. It needs a message trace in the evidence. |
 | `exposure.csv` | Every message the attacker opened (by InternetMessageId) and every folder they downloaded whole, for the breach-notification review. |
 | `indicators.stix.json` | A STIX 2.1 bundle of the IP and email indicators, ready for a TIP, MISP or a blocklist. |
 

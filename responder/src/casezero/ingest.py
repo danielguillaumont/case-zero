@@ -22,6 +22,8 @@ EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
 MAX_FILES = 10_000
 
 
+OPTIONAL_SOURCES = (Source.ENDPOINT, Source.MESSAGE_TRACE)
+
 @dataclass(slots=True)
 class FileReport:
     path: str
@@ -45,14 +47,15 @@ class IngestResult:
 
     def summary(self) -> dict[str, Any]:
         by_source = Counter(event.source.value for event in self.events)
-        users = sorted({event.user for event in self.events if event.user})
+        # A message trace names every sender that mailed the tenant, so it doesn't count toward accounts.
+        users = sorted({event.user for event in self.events if event.user and event.source is not Source.MESSAGE_TRACE})
         first: datetime | None = self.events[0].timestamp if self.events else None
         last: datetime | None = self.events[-1].timestamp if self.events else None
         return {
             "events": len(self.events),
             "by_source": dict(sorted(by_source.items())),
             "missing_sources": sorted(
-                source.value for source in Source if source is not Source.ENDPOINT and source.value not in by_source
+                source.value for source in Source if source not in OPTIONAL_SOURCES and source.value not in by_source
             ),
             "users": len(users),
             "first_event": first.isoformat().replace("+00:00", "Z") if first else None,
