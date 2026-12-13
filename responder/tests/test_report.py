@@ -93,3 +93,37 @@ def test_clean_report_has_no_empty_timeline(tmp_path):
     nav = page.split('<nav class="bar"', 1)[1].split("</nav>", 1)[0]
     for anchor in nav.split('href="#')[1:]:
         assert f'id="{anchor.split(chr(34))[0]}"' in page
+
+
+def test_workbench_lists_every_cited_record_with_pivots(tmp_path):
+    import re
+
+    generate("aitm_spread", 7, tmp_path)
+    case = analyze(ingest(tmp_path / "evidence"), overrides=load_overrides(tmp_path / "ground_truth.json"))
+    page = render(case)
+    bench = page.split('<section id="workbench">', 1)[1].split("</section>", 1)[0]
+    rows = re.findall(r"<tr data-account=", bench)
+    assert len(rows) == len(case["evidence"]) > 0
+    assert 'href="#workbench"' in page and page.index('id="workbench"') < page.index('id="evidence"')
+    for account in case["accounts"]:
+        for ip in account["attacker_ips"]:
+            assert f'data-k=ip data-v="{ip}"' in bench  # attacker IPs are one-click pivots
+    for event_id in case["evidence"]:
+        assert f'href="#ev-{event_id}"' in bench
+
+
+def test_workbench_escapes_pivot_values(tmp_path):
+    generate("aitm", 4, tmp_path)
+    case = analyze(ingest(tmp_path / "evidence"), overrides=load_overrides(tmp_path / "ground_truth.json"))
+    event = next(iter(case["evidence"].values()))
+    event["details"]["host"] = '"><img src=x onerror=alert(1)>'
+    page = render(case)
+    assert "<img src=x" not in page
+    assert 'data-host="&quot;&gt;&lt;img src=x onerror=alert(1)&gt;"' in page
+
+
+def test_clean_report_has_no_workbench(tmp_path):
+    generate("clean", 3, tmp_path)
+    case = analyze(ingest(tmp_path / "evidence"))
+    if not case["evidence"]:
+        assert 'id="workbench"' not in render(case)

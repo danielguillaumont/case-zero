@@ -7,7 +7,8 @@ cron. For each tenant it
    your own export job writes), or a read-only collection from Google
    Workspace or Okta with a token from the environment;
 2. skips the tenant when the evidence hasn't changed since the last pass;
-3. triages it, keeps the case under ``<state>/<tenant>/cases/<time>/`` and
+3. triages it with the attacker infrastructure confirmed at the other
+   tenants (and any feeds you list under ``intel``), keeps the case under ``<state>/<tenant>/cases/<time>/`` and
    compares it with the last one;
 4. raises an alert only for change that matters: an account newly confirmed or
    likely compromised (or one that got worse), a new rule or forwarding in
@@ -59,6 +60,8 @@ class Config:
     tenants: list[Tenant]
     webhook: dict[str, Any] | None = None
     ip_db: Path | None = None
+    share_intel: bool = True
+    intel: list[Path] = field(default_factory=list)
 
 
 def safe(name: str) -> str:
@@ -109,7 +112,8 @@ def load(path: Path) -> Config:
         if not url.startswith("https://"):
             raise WatchError("The webhook URL must start with https://.")
         webhook = {**webhook, "url": url}
-    return Config(resolve(raw.get("state") or "case-zero-watch"), tenants, webhook, resolve(raw.get("ip_db")))
+    return Config(resolve(raw.get("state") or "case-zero-watch"), tenants, webhook, resolve(raw.get("ip_db")),
+                  bool(raw.get("share_intel", True)), [p for p in (resolve(x) for x in raw.get("intel") or []) if p])
 
 
 def newest(drop: Path) -> Path:
@@ -268,9 +272,26 @@ def run_once(config: Config, post: Post | None = None, transport=None, stamp: st
     from casezero.collect import urllib_transport
 
     transport = transport or urllib_transport
+    from casezero.intel import Feed, export_rows, load as load_intel
+
     stamp = stamp or _now()
     config.state.mkdir(parents=True, exist_ok=True)
     results = []
+    # The portfolio feed: attacker infrastructure from every tenant's latest case, plus any feeds you supply.
+    portfolio = load_intel(config.intel) if config.intel else Feed()
+
+    def share(label: str, case: dict[str, Any]) -> None:
+        if config.share_intel:
+            for row in export_rows(case, label):
+                portfolio.add(row["type"], row["value"], row["context"], row["first_seen"], label, "portfolio")
+
+    for tenant in config.tenants:
+        status_file = config.state / safe(tenant.name) / "status.json"
+        if status_file.is_file():
+            last = json.loads(status_file.read_text(encoding="utf-8"))
+            last_case = config.state / safe(tenant.name) / "cases" / str(last.get("case")) / "case.json"
+            if last_case.is_file():
+                share(tenant.name, json.loads(last_case.read_text(encoding="utf-8")))
     for tenant in config.tenants:
         home = config.state / safe(tenant.name)
         home.mkdir(parents=True, exist_ok=True)
@@ -280,11 +301,14 @@ def run_once(config: Config, post: Post | None = None, transport=None, stamp: st
         try:
             evidence = _evidence_for(tenant, home, stamp, transport)
             mark = fingerprint(evidence)
-            if tenant.evidence and mark == status.get("fingerprint"):
+            feed = portfolio.without_case(tenant.name)
+            known = sorted(f"{k}:{v}" for k, values in feed.entries.items() for v in values)
+            intel_mark = hashlib.sha256("\n".join(known).encode()).hexdigest()
+            if tenant.evidence and mark == status.get("fingerprint") and intel_mark == status.get("intel"):
                 results.append({**row, "result": "unchanged", "verdict": status.get("verdict")})
                 continue
             case = run(TriageInput(evidence=evidence, ip_db=config.ip_db, tenant_domains=tuple(tenant.domains),
-                                   allowlist=tenant.allowlist))
+                                   allowlist=tenant.allowlist, feed=feed if len(feed) else None))
         except Exception as exc:  # noqa: BLE001 - one tenant's failure must not stop the others
             results.append({**row, "result": "failed", "error": f"{type(exc).__name__}: {exc}"[:500]})
             continue
@@ -297,7 +321,8 @@ def run_once(config: Config, post: Post | None = None, transport=None, stamp: st
         (folder / "report.html").write_text(render(case), encoding="utf-8")
         exports.write_all(case, folder)
         found = alerts(previous, case)
-        status = {"fingerprint": mark, "case": stamp, "verdict": case["verdict"], "case_sha256": case["case_sha256"],
+        share(tenant.name, case)
+        status = {"fingerprint": mark, "intel": intel_mark, "case": stamp, "verdict": case["verdict"], "case_sha256": case["case_sha256"],
                   "evidence": str(evidence)}
         status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         row.update(result="alert" if found else "quiet", verdict=case["verdict"], case=str(folder), alerts=found)

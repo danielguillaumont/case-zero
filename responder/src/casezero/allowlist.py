@@ -26,7 +26,8 @@ File format (TOML):
     app_ids = ["00000000-0000-0000-0000-000000000000"]
 
 Every rule kind also accepts `detections = ["signin.new_country", ...]` to
-limit it to particular checks.
+limit it to particular checks, and `expires = 2026-12-31` to cover only
+activity before that date.
 """
 
 from __future__ import annotations
@@ -46,9 +47,9 @@ from casezero.model import Event
 KINDS = ("network", "travel", "automation")
 MAX_RULES = 1000
 _ALLOWED_KEYS = {
-    "network": {"reason", "cidrs", "asns", "users", "detections"},
-    "travel": {"reason", "users", "countries", "from", "to", "detections"},
-    "automation": {"reason", "users", "app_ids", "detections"},
+    "network": {"reason", "cidrs", "asns", "users", "detections", "expires"},
+    "travel": {"reason", "users", "countries", "from", "to", "detections", "expires"},
+    "automation": {"reason", "users", "app_ids", "detections", "expires"},
 }
 
 
@@ -65,6 +66,7 @@ class Rule:
     start: datetime | None = None
     end: datetime | None = None
     app_ids: frozenset[str] = frozenset()
+    expires: datetime | None = None
 
     def describe(self) -> str:
         bits = []
@@ -82,6 +84,8 @@ class Rule:
             bits.append("for " + ", ".join(sorted(self.users)))
         if self.detections:
             bits.append("only " + ", ".join(sorted(self.detections)))
+        if self.expires:
+            bits.append(f"until {(self.expires - timedelta(days=1)).date().isoformat()}")
         return "; ".join(bits)
 
 
@@ -103,6 +107,8 @@ class Allowlist:
             if rule.detections and finding.detection not in rule.detections:
                 continue
             if rule.users and (finding.user or "") not in rule.users:
+                continue
+            if rule.expires and finding.timestamp >= rule.expires:
                 continue
             if _matches(rule, finding, by_id, enricher):
                 return rule
@@ -195,6 +201,7 @@ def parse(data: dict[str, Any]) -> list[Rule]:
                 "reason": reason.strip()[:300],
                 "users": _strings(raw.get("users"), where, "users"),
                 "detections": _strings(raw.get("detections"), where, "detections"),
+                "expires": _day(raw["expires"], where, "expires") + timedelta(days=1) if "expires" in raw else None,
             }
             if kind == "network":
                 networks = []

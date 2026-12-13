@@ -174,6 +174,28 @@ class App:
                                      f'<div class="row"><button class="ghost">{"Rebuild" if built else "Build"} '
                                      f'{e(title.lower())}</button>{link}</div>'))
         steps = "".join(f"<div>{a}</div>" for a in actions)
+        from casezero.decisions import candidates
+
+        decide_rows = []
+        for number, f in enumerate(candidates(case), 1):
+            decide_rows.append(
+                f'<tr><td>{e(f["severity"])}</td><td>{e(f["user"])}</td><td>{e(f["title"])}<br>'
+                f'<span class="muted">{e(f["timestamp"])}</span></td><td>'
+                + self.form(f"/case/{case_id}/decide",
+                            f'<input type="hidden" name="finding" value="{number}">'
+                            '<input type="text" name="reason" placeholder="Why it is expected" required>'
+                            '<input type="text" name="by" placeholder="Your name" required>'
+                            + ('<label class="muted"><input type="checkbox" name="force" value="1"> it is a high-severity '
+                               'action inside the account, and I am sure</label>' if f["severity"] == "high" else "")
+                            + '<button class="ghost">Mark expected</button>') + '</td></tr>')
+        decided = case.get("suppressed") or []
+        decisions = (
+            '<div class="card"><h2>Is something here expected?</h2><p class="muted">Mark a finding as expected and '
+            'Case Zero writes the narrowest rule that covers it, records who decided and why, and re-runs the triage. '
+            'The finding stays visible in the report under Suppressed.</p>'
+            + (f'<table>{"".join(decide_rows)}</table>' if decide_rows else '<p>No medium or high findings.</p>')
+            + (f'<p class="muted">{len(decided)} finding(s) already marked expected.</p>' if decided else "")
+            + '</div>')
         return self.page(meta.get("name", case_id), (
             f'<div class="card"><h1>{e(meta.get("name", case_id))}</h1><p class="verdict">{e(case["verdict_text"])}</p>'
             + (f"<table>{rows}</table>" if rows else "<p>No account shows medium or high severity activity.</p>")
@@ -182,7 +204,24 @@ class App:
             + steps + f'<p><a href="{e(self.url(f"/case/{case_id}/download/report.zip"))}">Download the report and '
               f'exports</a> · <a href="{e(self.url(f"/case/{case_id}/report.html"))}" target="_blank" rel="noopener">'
               f'Open the report in its own tab</a> · <a href="{e(self.url("/"))}">All cases</a></p></div>'
-            + f'<iframe title="Report" src="{e(self.url(f"/case/{case_id}/report.html"))}"></iframe>'))
+            + decisions + f'<iframe title="Report" src="{e(self.url(f"/case/{case_id}/report.html"))}"></iframe>'))
+
+    def decide(self, case_id: str, number: int, reason: str, by: str, force: bool) -> None:
+        from casezero import exports
+        from casezero.decisions import combined_allowlist, decide
+        from casezero.report import render
+        from casezero.triage import TriageInput, run
+
+        folder = self.cases / case_id
+        report = folder / "report"
+        decide(report, number, reason, by, None, force)
+        meta = self._meta(folder)
+        case = run(TriageInput(evidence=Path(meta["evidence"]), allowlist=combined_allowlist(report, None)))
+        (report / "case.json").write_text(json.dumps(case, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        (report / "report.html").write_text(render(case), encoding="utf-8")
+        exports.write_all(case, report)
+        meta.update(verdict=case["verdict"], verdict_text=case["verdict_text"])
+        (folder / "case-zero-app.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     def build(self, case_id: str, step: str) -> None:
         folder = self.cases / case_id / "report"
@@ -342,6 +381,14 @@ class Handler(BaseHTTPRequestHandler):
                 path = Path(form.get("path", [""])[0])
                 label = (form.get("label", [""])[0] or form.get("name", [""])[0] or path.stem).strip()[:120]
                 case_id = self.app.triage(path, label)
+                return self._redirect(f"/case/{case_id}")
+            if len(parts) == 3 and parts[0] == "case" and parts[2] == "decide" and (case_id := self._case_id(parts[1])):
+                try:
+                    self.app.decide(case_id, int(form.get("finding", ["0"])[0]), form.get("reason", [""])[0],
+                                    form.get("by", [""])[0], form.get("force", [""])[0] == "1")
+                except ValueError as exc:
+                    return self._html(self.app.page("Not recorded", f'<div class="card bad">{e(exc)}</div><p><a href='
+                                                    f'"{e(self.app.url("/case/" + case_id))}">Back to the case</a></p>'), 400)
                 return self._redirect(f"/case/{case_id}")
             if len(parts) == 3 and parts[0] == "case" and parts[2] in STEPS and (case_id := self._case_id(parts[1])):
                 self.app.build(case_id, parts[2])

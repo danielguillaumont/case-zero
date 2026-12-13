@@ -110,3 +110,21 @@ def test_unknown_case_and_traversal_are_not_found(running) -> None:
     base, _, _ = running
     assert _open(base + f"/case/..%2F..%2Fetc/report.html?t={TOKEN}")[0] == 404
     assert _open(base + f"/case/20260101T000000Z-nope?t={TOKEN}")[0] == 404
+
+
+def test_mark_expected_from_the_app(running) -> None:
+    base, app, tmp_path = running
+    generate("aitm", 2, tmp_path / "gen2")
+    evidence = tmp_path / "gen2" / "evidence"
+    _, headers, _ = _open(base + "/triage", urlencode({"path": str(evidence), "label": "Acme", "t": TOKEN}).encode())
+    case_path = headers["Location"].split("?")[0]
+    _, _, page = _open(base + headers["Location"])
+    assert b"Mark expected" in page
+    status, _, body = _open(base + f"{case_path}/decide",
+                            urlencode({"finding": "999", "reason": "x", "by": "Dana", "t": TOKEN}).encode())
+    assert status == 400 and b"no finding 999" in body
+    status, _, _ = _open(base + f"{case_path}/decide",
+                         urlencode({"finding": "1", "reason": "Office VPN", "by": "Dana", "t": TOKEN}).encode())
+    assert status == 303
+    _, _, page = _open(base + f"{case_path}?t={TOKEN}")
+    assert b"already marked expected" in page

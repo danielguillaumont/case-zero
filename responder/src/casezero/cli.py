@@ -74,6 +74,7 @@ def _cmd_triage(args: argparse.Namespace) -> int:
                 ip_db=Path(args.ip_db) if args.ip_db else None,
                 tenant_domains=tuple(args.domain or ()),
                 allowlist=Path(args.allow) if getattr(args, "allow", None) else None,
+                intel=tuple(Path(p) for p in (getattr(args, "intel", None) or ())),
             )
         )
     except (NotADirectoryError, FileNotFoundError, InputLimitError, ValueError) as exc:
@@ -257,6 +258,61 @@ def _cmd_app(args: argparse.Namespace) -> int:
         pass
     finally:
         server.server_close()
+    return 0
+
+
+def _cmd_decide(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from casezero.decisions import DecisionError, candidates, combined_allowlist, decide
+
+    folder = Path(args.folder)
+    case_path = folder / "case.json"
+    if not case_path.is_file():
+        print(f"error: no case.json in {folder}", file=sys.stderr)
+        return 2
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    if args.list or args.finding is None:
+        for number, f in enumerate(candidates(case), 1):
+            print(f"  {number:>3}. [{f['severity']}] {f['user']}: {f['title']} at {f['timestamp']}")
+        if not candidates(case):
+            print("No medium or high findings to decide on.")
+        return 0
+    try:
+        expires = date.fromisoformat(args.expires) if args.expires else None
+        record = decide(folder, args.finding, args.reason or "", args.by or "", expires, args.force)
+    except (DecisionError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"Recorded: {record['finding']['title']} for {record['finding']['user']} is expected ({record['reason']}).")
+    if not args.evidence:
+        print(f"Re-run the triage with --allow {folder / 'decisions.allow.toml'} to apply it.")
+        return 0
+    allow = combined_allowlist(folder, Path(args.allow) if args.allow else None)
+    return main(["triage", args.evidence, "--out", str(folder), "--allow", str(allow)]
+                + (["--ip-context", args.ip_context] if args.ip_context else []))
+
+
+def _cmd_intel(args: argparse.Namespace) -> int:
+    from casezero.intel import export_rows, to_csv
+
+    rows = []
+    for source in args.cases:
+        path = Path(source)
+        path = path / "case.json" if path.is_dir() else path
+        try:
+            case = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"error: {path}: {exc}", file=sys.stderr)
+            return 2
+        rows += export_rows(case, args.label or None)
+    seen, unique = set(), []
+    for row in rows:
+        if (row["type"], row["value"]) not in seen:
+            seen.add((row["type"], row["value"]))
+            unique.append(row)
+    Path(args.out).write_text(to_csv(unique), encoding="utf-8")
+    print(f"Wrote {len(unique)} indicator(s) to {args.out}. No account names or message content are included.")
     return 0
 
 
@@ -509,6 +565,8 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--ip-context", help="JSON file of known IP context, keyed by IP.")
     triage_cmd.add_argument("--domain", action="append", help="Tenant email domain (repeatable). Inferred when omitted.")
     triage_cmd.add_argument("--allow", help="Allowlist TOML of known networks, planned travel and sanctioned automation.")
+    triage_cmd.add_argument("--intel", action="append", help="Attacker-infrastructure feed from 'case-zero intel export' "
+                                                         "(repeatable).")
     triage_cmd.add_argument("--previous", help="An earlier case.json for this tenant: adds a 'Since last run' section.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
@@ -549,6 +607,25 @@ def build_parser() -> argparse.ArgumentParser:
     app_cmd.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (default: a free one).")
     app_cmd.add_argument("--no-browser", action="store_true", help="Print the link instead of opening the browser.")
     app_cmd.set_defaults(func=_cmd_app)
+    intel_cmd = commands.add_parser("intel", help="Export attacker infrastructure from cases, to use with triage --intel.")
+    intel_sub = intel_cmd.add_subparsers(dest="intel_command", required=True)
+    intel_export = intel_sub.add_parser("export", help="Write a feed of attacker IPs, hosts, senders and domains.")
+    intel_export.add_argument("cases", nargs="+", help="Report folders or case.json files.")
+    intel_export.add_argument("--out", default="intel.csv", help="Output CSV (default intel.csv).")
+    intel_export.add_argument("--label", help="Name to record as the source case (default: the case fingerprint).")
+    intel_export.set_defaults(func=_cmd_intel)
+    decide_cmd = commands.add_parser("decide", help="Mark a finding as expected, with a reason, and re-triage.")
+    decide_cmd.add_argument("folder", help="The folder triage wrote.")
+    decide_cmd.add_argument("--list", action="store_true", help="List the findings you can decide on, numbered.")
+    decide_cmd.add_argument("--finding", type=int, help="Number of the finding from --list.")
+    decide_cmd.add_argument("--reason", help="Why it is expected, e.g. 'Owner's new phone on home broadband'.")
+    decide_cmd.add_argument("--by", help="Who is making the decision.")
+    decide_cmd.add_argument("--expires", help="Last day the decision covers, e.g. 2026-12-31.")
+    decide_cmd.add_argument("--force", action="store_true", help="Allow suppressing a high-severity post-access finding.")
+    decide_cmd.add_argument("--evidence", help="The evidence folder or ZIP, to re-triage with the decision applied.")
+    decide_cmd.add_argument("--allow", help="Your own allowlist, kept alongside the decisions.")
+    decide_cmd.add_argument("--ip-context", help="IP context JSON used for the original triage.")
+    decide_cmd.set_defaults(func=_cmd_decide)
     letters_cmd = commands.add_parser("letters", help="Draft (never send) warnings to partners and staff and an incident summary.")
     letters_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
     letters_cmd.add_argument("--org", help="Your organisation's name as it should appear in the letters.")
