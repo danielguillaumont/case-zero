@@ -32,7 +32,7 @@ INVISIBLE = re.compile(
     "\U000e0000-\U000e007f]"
 )
 # C0 controls except tab and newline, DEL, and C1 controls (which include the 8-bit CSI, U+009B).
-_TERMINAL_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+_TERMINAL_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 # Line and paragraph separators break "one value per line" layouts.
 _SEPARATORS = re.compile("[\u2028\u2029\x85]")
 
