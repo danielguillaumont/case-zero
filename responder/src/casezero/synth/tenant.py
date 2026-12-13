@@ -79,6 +79,12 @@ SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCE
 CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean") + FRAUD_SCENARIOS  # no account should be flagged
 
 
+def _noise_context(ip: str) -> dict[str, Any]:
+    from casezero.synth.noise import NOISE_IP_CONTEXT
+
+    return NOISE_IP_CONTEXT[ip]
+
+
 def _iso(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + "Z"
 
@@ -117,7 +123,7 @@ class Tenant:
         label: str | None = None,
     ) -> str:
         record_id = self.new_id()
-        context = ALL_IP_CONTEXT[ip]
+        context = ALL_IP_CONTEXT.get(ip) or _noise_context(ip)
         reasons = {
             0: None,
             50126: "Error validating credentials due to invalid username or password.",
@@ -803,11 +809,12 @@ ATTACKS = {
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
              randomize: bool = False, message_trace: bool = False, snapshot: bool = False,
-             web: bool = False) -> dict[str, Any]:
+             web: bool = False, noise: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
     naming from a separate random stream (see ``casezero.synth.variants``).
+    ``noise`` adds the benign mess of a real tenant (see ``casezero.synth.noise``).
     """
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
@@ -829,6 +836,12 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         from casezero.synth.variants import randomize as redraw
 
         ip_context = {**ip_context, **redraw(tenant, attack, ALL_IP_CONTEXT, random.Random(f"variant:{scenario}:{seed}"))}
+    noisy = None
+    if noise:
+        from casezero.synth import noise as noisegen
+
+        noisy = noisegen.add(tenant, context, victim, random.Random(f"noise:{scenario}:{seed}"))
+        ip_context = {**ip_context, **noisegen.NOISE_IP_CONTEXT}
     for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime")):
         records.sort(key=lambda record, key=key: (record[key], record.get("id", record.get("Id"))))
 
@@ -856,6 +869,8 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
         "ip_context": ip_context,
     }
+    if noisy:
+        truth["noise"] = noisy
     if randomize and attack and attack.get("lookalike"):
         attack["lookalike"]["domain"] = random.Random(f"variant:{scenario}:{seed}").choice(LOOKALIKES)
         attack["variant"] = {"ip_map": {}, "lookalike": attack["lookalike"]["domain"]}

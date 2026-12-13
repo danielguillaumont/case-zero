@@ -440,7 +440,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"error: --seeds: {exc}", file=sys.stderr)
         return 2
-    result = evaluate(seeds, randomize=not args.fixed)
+    result = evaluate(seeds, randomize=not args.fixed, noise=args.noise)
     text = markdown(result)
     print(text, end="")
     if args.out:
@@ -692,6 +692,8 @@ def build_parser() -> argparse.ArgumentParser:
     eval_cmd = commands.add_parser("evaluate", help="Grade the detection pack on held-out synthetic incidents.")
     eval_cmd.add_argument("--seeds", default="1001-1100", help="Seed range or list, e.g. 1001-1100 or 5,9,12.")
     eval_cmd.add_argument("--fixed", action="store_true", help="Use the fixed attacker values the tests use.")
+    eval_cmd.add_argument("--noise", action="store_true", help="Add the benign mess of a real tenant: carrier IP churn, "
+                                                               "VPN, travel, shared mailboxes, service accounts, resets.")
     eval_cmd.add_argument("--out", help="Write the scoreboard as Markdown, plus a .json beside it.")
     eval_cmd.add_argument("--min-detection", type=float, default=0.0, help="Fail below this victim detection rate (0-1).")
     eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")

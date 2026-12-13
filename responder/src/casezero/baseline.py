@@ -152,6 +152,16 @@ class Baseline:
                 return info
         return None
 
+    def known_device(self, event: Event, before: datetime | None = None) -> bool:
+        """The sign-in carries a registered device ID that is part of this user's normal.
+
+        A stolen session or password replayed from attacker infrastructure doesn't carry the victim's
+        device ID; a user on a privacy VPN or a hotel network does. Primary refresh token theft from the
+        device itself would, which is why this lowers severity rather than clearing a finding.
+        """
+        device = event.details.get("device_id")
+        return bool(device) and self.established(event.user, "device", str(device), before)
+
     def routine(self, user: str | None, ip: str | None) -> bool:
         """The address is part of the user's routine: four or more days across the evidence, not hosting."""
         info = self.enricher.info(ip)
