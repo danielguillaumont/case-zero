@@ -4,6 +4,30 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [19.0.0] - 2026-12-13
+
+v19 covers what happens after the report: who must be told, by when, with what, and the review. Details are in [docs/reporting.md](docs/reporting.md).
+
+### Added
+
+- **`case-zero clocks`.** Every notification deadline from the moments you give it (aware, determined, classified as major, extortion paid):
+  - GDPR and UK GDPR (72 hours);
+  - NIS2 (24-hour early warning, 72-hour notification, final report one month later);
+  - DORA (4 hours from classification, capped at 24 hours from awareness; 72-hour intermediate report; one-month final report; noon next working day for weekends and bank holidays, off with `--dora-strict`);
+  - SEC Form 8-K Item 1.05 (four business days, skipping US federal holidays, by 5:30 p.m. Eastern);
+  - NYDFS (72 hours; 24 hours and 30 days for extortion payments);
+  - HIPAA (60 days).
+
+  Deadlines are shown in your time zone with the hours left. The command writes `clocks.json` and exits 1 when one has passed. Every rule is checked against worked examples, including time zones, month ends, weekends, Thanksgiving and Juneteenth.
+- **The notification fact sheet.** `notification-facts.md` lists, per regime, the facts its report needs, filled from the case with the records behind each one. Facts the evidence can't support are marked in bold, never guessed, and so are the items only a person can supply.
+- **`case-zero review`.** A post-incident review draft aligned with NIST SP 800-61 Rev. 3. It has:
+  - an executive timeline from the phishing page to the cleanup check, with time to detect and time to first response;
+  - the ATT&CK techniques;
+  - the root cause and the controls that would have stopped it;
+  - the CSF 2.0 Respond and Recover outcomes, each marked met, partial or open from the case, the journal, the custody bundle and the cleanup check;
+  - the deadlines, and questions for the meeting.
+- **ATT&CK Navigator layer.** Every triage writes `attack-layer.json`. Each technique is scored by its strongest finding, and the comments carry the detections, accounts and first sighting. 44 detections map to Enterprise ATT&CK techniques they are direct evidence of.
+
 ## [18.0.0] - 2026-12-13
 
 v18 answers the question every incident ends with: how did they get in, and could it happen again? Details are in [docs/root-cause.md](docs/root-cause.md).

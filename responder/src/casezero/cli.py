@@ -184,6 +184,89 @@ def _cmd_posture(args: argparse.Namespace) -> int:
     return 1 if any(c["status"] == GAP for c in result["checks"]) else 0
 
 
+def _report_inputs(folder: Path) -> tuple[dict, list[dict]]:
+    case = json.loads((folder / "case.json").read_text(encoding="utf-8"))
+    journal: list[dict] = []
+    if (folder / "journal.jsonl").is_file():
+        from casezero.journal import verify as verify_journal
+
+        chain = verify_journal(folder)
+        journal = chain["entries"]  # only the entries the hash chain vouches for
+        if not chain["ok"]:
+            print(f"warning: journal: {chain['broken']['reason']}; entries after the break are left out.", file=sys.stderr)
+    return case, journal
+
+
+def _clock_times(args: argparse.Namespace):
+    from datetime import date
+
+    from casezero.clocks import Times, parse_time, parse_zone
+
+    zone = parse_zone(args.tz)
+    return Times(
+        aware=parse_time(args.aware, zone),
+        determined=parse_time(args.determined, zone) if args.determined else None,
+        classified=parse_time(args.classified, zone) if args.classified else None,
+        extortion_paid=parse_time(args.extortion_paid, zone) if args.extortion_paid else None,
+        zone=zone,
+        holidays=frozenset(date.fromisoformat(d) for d in (args.holiday or ())),
+        dora_strict=args.dora_strict,
+    )
+
+
+def _cmd_clocks(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from casezero.clocks import ClockError, compute, markdown, parse_time, parse_zone
+
+    folder = Path(args.report)
+    try:
+        case, journal = _report_inputs(folder)
+        times = _clock_times(args)
+        now = parse_time(args.now, parse_zone(args.tz)) if args.now else datetime.now(timezone.utc)
+        result = compute(case, times, [r.strip() for r in args.regimes.split(",") if r.strip()], now, journal)
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    (folder / "clocks.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "notification-facts.md").write_text(markdown(result), encoding="utf-8")
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+    marks = {"overdue": "OVERDUE", "due_soon": "SOON   ", "open": "       ", "not_started": "-      "}
+    print(f"Aware {result['aware']}; times in {result['zone']}")
+    for regime in result["regimes"]:
+        for row in regime["deadlines"]:
+            left = f"{row['hours_left']:>7.1f} h" if row["hours_left"] is not None else "        "
+            print(f"  {marks[row['status']]} {row['due_local'] or 'not started':<22} {left}  {regime['name']}: {row['report']}")
+    blanks = sum(1 for r in result["regimes"] for f in r["facts"] if f["value"] is None) + \
+        sum(len(r["by_hand"]) for r in result["regimes"])
+    print(f"Fact sheet: {folder / 'notification-facts.md'} ({blanks} item(s) to fill in by hand)")
+    print(result["disclaimer"])
+    return 1 if any(d["status"] == "overdue" for r in result["regimes"] for d in r["deadlines"]) else 0
+
+
+def _cmd_review(args: argparse.Namespace) -> int:
+    from casezero.clocks import parse_time, parse_zone
+    from casezero.review import markdown
+
+    folder = Path(args.report)
+    try:
+        case, journal = _report_inputs(folder)
+        aware = parse_time(args.aware, parse_zone(args.tz)) if args.aware else None
+        verify = json.loads(Path(args.verify).read_text(encoding="utf-8")) if args.verify else None
+        clocks = json.loads((folder / "clocks.json").read_text(encoding="utf-8")) if (folder / "clocks.json").is_file() else None
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if aware is None and clocks:
+        aware = parse_time(clocks["aware"])
+    text = markdown(case, journal, aware, verify, (folder / "custody.json").is_file(), clocks)
+    (folder / "review.md").write_text(text, encoding="utf-8")
+    print(f"Post-incident review draft: {folder / 'review.md'}")
+    return 0
+
+
 def _cmd_collect(args: argparse.Namespace) -> int:
     try:
         if args.platform == "okta":
@@ -796,6 +879,34 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
     collect_cmd.add_argument("--allow", help="Allowlist TOML used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
+
+    clocks_cmd = commands.add_parser("clocks", help="Every notification deadline (GDPR, NIS2, DORA, SEC, NYDFS, HIPAA) "
+                                                    "and a fact sheet filled from the case.")
+    clocks_cmd.add_argument("report", help="Report folder written by triage (holds case.json).")
+    clocks_cmd.add_argument("--aware", required=True, help="When the organization became aware, e.g. 2026-12-13T09:00Z.")
+    clocks_cmd.add_argument("--determined", help="When it determined the incident was material (SEC) or a cybersecurity "
+                                                 "incident (NYDFS).")
+    clocks_cmd.add_argument("--classified", help="When it classified the incident as major (DORA). Default: --aware.")
+    clocks_cmd.add_argument("--extortion-paid", help="When an extortion payment was made (NYDFS).")
+    clocks_cmd.add_argument("--regimes", default="gdpr,nis2", help="Comma-separated: gdpr, uk_gdpr, nis2, dora, sec, nydfs, hipaa.")
+    clocks_cmd.add_argument("--tz", default="UTC", help="Time zone for times without an offset and for the output: UTC, "
+                                                        "+01:00 or an IANA name such as Europe/Paris.")
+    clocks_cmd.add_argument("--holiday", action="append", help="A public holiday (YYYY-MM-DD) for DORA's next-working-day "
+                                                               "rule (repeatable). Weekends always count.")
+    clocks_cmd.add_argument("--dora-strict", action="store_true", help="No weekend extension for DORA initial and "
+                                                                       "intermediate reports (credit institutions, CCPs, "
+                                                                       "trading venues, NIS2 entities).")
+    clocks_cmd.add_argument("--now", help="Count time left from this moment instead of now.")
+    clocks_cmd.add_argument("--json", action="store_true", help="Print the result as JSON.")
+    clocks_cmd.set_defaults(func=_cmd_clocks)
+
+    review_cmd = commands.add_parser("review", help="Draft the post-incident review: timeline, root cause, ATT&CK, "
+                                                    "NIST CSF 2.0 outcomes.")
+    review_cmd.add_argument("report", help="Report folder written by triage.")
+    review_cmd.add_argument("--aware", help="When the organization became aware (default: from clocks.json).")
+    review_cmd.add_argument("--tz", default="UTC", help="Time zone for --aware without an offset.")
+    review_cmd.add_argument("--verify", help="verify.json from case-zero verify, for the recovery outcomes.")
+    review_cmd.set_defaults(func=_cmd_review)
 
     posture_cmd = commands.add_parser("posture", help="Check the tenant's settings against the controls that stop BEC, "
                                                       "before or after an incident (reads collect's TenantConfiguration).")
