@@ -221,6 +221,20 @@ writes a containment pack next to the case: one PowerShell script per compromise
 * **The rest is yours.** Tenant-wide changes (blocking IPs, Conditional Access, an admin consent) and anything the logs can't identify exactly (which MFA method to delete) are manual steps with the place to do them. Google Workspace accounts get a checklist for the Admin console.
 * Every run leaves a transcript and a `steps.json` record. Values from the evidence are written as inert PowerShell literals, and CI parses and runs every script against stubs to prove it.
 
+## The letters, drafted
+
+```powershell
+case-zero letters .\report --org "Northwind Dental" --contact "Dana Reyes, 555-0100"
+```
+
+drafts the messages people actually have to send, and sends none of them:
+
+* a warning to everyone outside the organisation who got mail from a compromised account, and to every partner whose domain was imitated, asking them not to act on payment instructions and to call on a known number;
+* a notice to staff who got the attacker's mail, the phishing email or a message from a lookalike domain;
+* `incident-summary.md` for the insurer or counsel: what happened, when, which accounts, how they got in, what was read and sent, whether access is still open and what the logs can't tell, with the evidence IDs beside each part.
+
+Every fact comes from the case, and unknowns are written as unknowns. Each letter comes as plain text and as an unsent `.eml` that opens as a draft in Outlook or Apple Mail.
+
 ## Prove the cleanup worked
 
 After remediation, export the logs again and check the closed case against them:
