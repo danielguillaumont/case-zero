@@ -215,6 +215,19 @@ The [threat model](docs/threat-model.md) lists every input, what an attacker cou
 
 ![v12: evidence trust, hostile text and the evasive scoreboard](docs/screenshots/v12-attack-proof.png)
 
+## It learns your tenant
+
+Rules catch what someone has seen before. Case Zero also learns what is normal in the tenant in front of it, from the same logs, on your machine:
+
+* **Behaviour profiles.** For every user: time of day, network, country, browser or client, application and kind of action, smoothed toward the rest of the tenant so a new starter doesn't look like an intruder. Surprise is measured in bits, with the features that drove it.
+* **Sessions and sequences.** Events grouped into sessions and scored against a sequence model of the tenant's own habits. A sign-in followed by a new inbox rule and bulk mail reading is a chain this tenant rarely produces.
+* **Calibrated confidence.** Every finding carries a probability that it rests on attacker activity, and why: "high severity from an address the user never used". It orders and explains; it never adds, removes or re-grades a finding.
+* **Leads.** A report section for sessions no rule flagged that the profiles find very unusual, each with its reasons and evidence. Leads are not findings and change no verdict.
+
+The [model card](docs/model-card.md) covers the inputs, the training data and its hash, the evaluation and the limits. The scoreboard measures calibration on held-out seeds, and runs a rule-blind test: with every rule switched off, how many victims the statistics alone reach.
+
+![v13: calibrated confidence and leads](docs/screenshots/v13-learns.png)
+
 ## Tune it to the tenant
 
 A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:
@@ -517,7 +530,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, and v12 makes Case Zero attack-proof ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, and v13 learns each tenant ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)).
 
 ## Security
 

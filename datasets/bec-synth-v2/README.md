@@ -135,6 +135,18 @@ Overall: victims caught 100.0%, finding precision 99.8%, attacker IPs found 100.
 
 The first run of this board found a gap. With the scripted client and hosting network hidden, `app_persistence` victims stayed at *likely*: 1% confirmed. v12 confirms an account when two different serious actions, such as adding itself as an app's owner and then a credential, come from one address it has never used. `dormant_rule` stays at *likely* by design, as on the standard board.
 
+### Learned profiles (v13)
+
+Every finding carries a calibrated confidence and every case lists leads: sessions no rule cited that the tenant's own profiles find very unusual ([model card](../../docs/model-card.md)). On the same held-out seeds:
+
+| Board | Calibration error | Leads on real cases | Rule-blind leads on attacker activity | Victims reached with every rule off |
+|---|---:|---:|---:|---:|
+| Standard (1001-1100) | 4.5% | 1 (0 on attacker activity) | 99.9% of 978 | 67.2% |
+| Noisy (2001-2050) | 4.0% | 278 (0 on attacker activity) | 63.1% of 754 | 65.5% |
+| Evasive (1001-1100) | 4.7% | 1 (0 on attacker activity) | 99.8% of 597 | 45.1% |
+
+The rules cite every attacker session in these cases, so what's left for leads is benign but unusual. On noisy tenants that is mostly the helpdesk password reset followed by MFA re-registration, about one lead per three cases. The rule-blind column is the measure of what the statistics add: with no rule at all, they still point at the attacker in most victims, and almost never at anyone else on tidy tenants.
+
 `dormant_rule` stays at *likely* by design. The only evidence is a forwarding rule in the configuration export with no sign-in or creation record behind it, so Case Zero says the account was compromised at some point before the logs begin and doesn't claim more. It runs from v6 on, with message trace and configuration exports supplied for every scenario. From v7 the scoreboard also covers Google Workspace (`gws_*`), Microsoft 365 behind Okta (`okta_*`) and vendor impersonation from a lookalike domain (`vendor_fraud`, where no account is compromised and the check is that the lookalike lands in the money trail). From v8 every scenario also gets browser history or proxy logs, and the adversary-in-the-middle ones carry the phishing click and its email, so the scoreboard reports how many clicks were traced. The published dataset files are unchanged.
 
 Running this scoreboard found a real gap, which v4 fixes. When an AiTM kit used a residential proxy, the sign-in was no longer flagged as hosting, and some victims stayed at *likely*. v4 adds a same-source chain to the verdict: a high-severity action from an address the user has never used, which also carried a flagged sign-in, confirms the account.

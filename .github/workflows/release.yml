@@ -56,7 +56,7 @@ jobs:
         working-directory: responder
         run: |
           python -m pip install pyinstaller
-          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" --add-data "src/casezero/click.py;casezero" src/casezero/__main__.py
+          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" --add-data "src/casezero/click.py;casezero" --add-data "src/casezero/risk_model.json;casezero" src/casezero/__main__.py
 
       - name: Smoke test the artifact
         working-directory: responder

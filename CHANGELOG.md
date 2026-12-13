@@ -4,6 +4,23 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [13.0.0] - 2026-12-13
+
+v13 adds statistics that learn each tenant from its own logs, offline and in the standard library. They order and explain; they never add, remove or re-grade a finding, and the verdict doesn't read them. The [model card](docs/model-card.md) covers the inputs, training data, evaluation and limits.
+
+### Added
+
+- **Behaviour profiles.** Per user: time of day, network, country, browser or client, application and kind of action, smoothed toward the tenant so a user with little history borrows the tenant's habits. Surprise is measured in bits, with the features that drove it.
+- **Sessions and sequences.** Events grouped into sessions per user and address, scored against a Markov model of kinds of action learned from every session in the tenant.
+- **Calibrated finding confidence.** A logistic model over eight behaviours (severity, an address the user never used, hosting networks, session surprise, other high findings, scripted clients) and three pairings. No detection names or addresses, so it can't memorise the rule pack. Each finding in `case.json` carries `confidence` with the value, the reasons and the inputs; the report shows "94% confident" with the reasons on hover. Weights, training seeds and the SHA-256 of the training rows ship in `risk_model.json`; `responder/tools/train_risk.py` rebuilds them.
+- **Leads.** A report section and `leads` in `case.json`: sessions no medium or high finding cites that score 14 bits or more, each with reasons and evidence.
+- **Learning on the scoreboard.** `evaluate` reports calibration error, lead precision and a rule-blind test (what the profiles find with every rule switched off). `--max-calibration-error` fails the run above a threshold; CI sets 5%.
+- `case.json` schema 1.4.
+
+### Accuracy
+
+Calibration error on held-out seeds: 4.5% standard, 4.0% noisy, 4.7% evasive. With every rule switched off, the learned profiles alone raise leads that land on attacker activity 99.9% of the time on the standard board and 99.8% on the evasive board, reaching 67% and 45% of victims. The rule pack is unchanged: every victim caught on all three boards, 99.8% to 99.9% precision, no innocent account flagged.
+
 ## [12.0.0] - 2026-12-13
 
 v12 assumes whoever planted the logs, built the ZIP or crafted the browser history has read Case Zero's source. The plan is in [docs/roadmap/v11-v15-roadmap.md](docs/roadmap/v11-v15-roadmap.md); the [threat model](docs/threat-model.md) lists every input and what protects it.
