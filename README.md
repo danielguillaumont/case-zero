@@ -193,6 +193,19 @@ Every triage also writes these files next to the report:
 
 The exports are deterministic, so the same case always produces the same bytes.
 
+## Contain it, step by step
+
+```powershell
+case-zero contain .\report
+```
+
+writes a containment pack next to the case: one PowerShell script per compromised account, a checklist for the steps no script should take, and a plain-language README. Case Zero never runs any of it.
+
+* **Dry run by default.** Without `-Apply` a script connects, saves the account's current inbox rules, forwarding, MFA methods, consent grants and mailbox permissions to `before.json`, and changes nothing.
+* **Exact targets.** With `-Apply` it revokes sessions, asks you for a new temporary password, and removes only what the case names: the rule with that exact name, forwarding only while it still points at the attacker's address, this user's consent to that app id. If anything has changed since the triage, the step stops and says so.
+* **The rest is yours.** Tenant-wide changes (blocking IPs, Conditional Access, an admin consent) and anything the logs can't identify exactly (which MFA method to delete) are manual steps with the place to do them. Google Workspace accounts get a checklist for the Admin console.
+* Every run leaves a transcript and a `steps.json` record. Values from the evidence are written as inert PowerShell literals, and CI parses and runs every script against stubs to prove it.
+
 ## Prove the cleanup worked
 
 After remediation, export the logs again and check the closed case against them:

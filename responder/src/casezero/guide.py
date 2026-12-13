@@ -161,6 +161,8 @@ class Guide:
         for number, text in enumerate(steps[:3], 1):
             self.say(f"  {number}. {text}")
         if affected:
+            self.say("  Reviewed containment scripts for each account (nothing runs until you run them):")
+            self.say(f"     case-zero contain {out}")
             self.say("  After the cleanup, prove it worked with:")
             self.say(f"     case-zero verify {out / 'case.json'} <logs exported after the cleanup>")
         return steps[:3]

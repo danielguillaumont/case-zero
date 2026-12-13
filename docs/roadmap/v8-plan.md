@@ -21,7 +21,7 @@ Each milestone is one pull request with tests. Nothing merges unless CI, the gra
 
 * `case-zero contain <case folder>` writes one reviewed script per compromised account: `contain-<user>.ps1` for Microsoft 365 (and Okta session clearing), and a step-by-step checklist for Google Workspace and anything without a safe command.
 * Scripts are dry runs by default. They run only with `-Apply`, read and save the current state first (rules, forwarding, MFA methods, consent grants) to a `before-<user>.json`, act only on the exact objects the case names (rule by name and identity, the app by id), and write a transcript.
-* `case-zero contain --check <case folder> <new evidence>` re-reads fresh evidence (mailbox state, sign-ins) and says, step by step, whether each containment step is confirmed, not yet visible, or failed (the rule is still there, a new sign-in came from the attacker's IP after the revocation).
+* The pack ends by pointing at `case-zero verify`, which already re-reads fresh evidence and says, check by check, whether each step is confirmed, unknown or failed (the rule is still there, a new sign-in came from the attacker's IP after the revocation).
 * No step runs without a person. The pack is a file the responder reads and runs.
 
 ### M2. The click (W2)

@@ -38,6 +38,9 @@ jobs:
         working-directory: responder
         run: python -m pip install -e ".[dev]"
 
+      - name: Check PowerShell is present for the containment script tests
+        run: pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+
       - name: Run responder tests
         working-directory: responder
         run: python -m pytest -v
