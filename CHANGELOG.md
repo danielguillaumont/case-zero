@@ -8,6 +8,10 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 - **The site is live.** [case-zero-nine.vercel.app](https://case-zero-nine.vercel.app) now serves the Case Zero site and the in-browser lab, built from `main`, in place of the v2 SOC simulator. `frontend/` is the deploy root: it builds `site/`, checks the bundled version and serves the static files with headers that stop framing. The Frontend Build CI job runs the same build. v2 stays in the history and its release.
 
+### Fixed
+
+- **A send record whose `Item` is text or a list no longer stops triage.** The fuzzer found it; nested fields that should be objects are now read as empty when they aren't.
+
 ### Security
 
 - **The lab's worker checks who is talking to it.** It ignores messages from another origin and any request the lab never sends.
