@@ -1,4 +1,4 @@
-# CASE//ZERO
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-on-dark.svg"><img alt="Case Zero" src="docs/brand/logo-on-light.svg" height="56"></picture></h1>
 
 **Was this mailbox compromised? Get the answer, the evidence and the report in five minutes, offline.**
 
@@ -23,7 +23,7 @@ Every answer links to the exact log records it rests on. Nothing leaves the mach
 
 [How it works](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Try it in the browser](https://case-zero-nine.vercel.app) · [Changelog](CHANGELOG.md)
 
-[![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
+[![CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
