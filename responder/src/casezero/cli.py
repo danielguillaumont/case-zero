@@ -240,6 +240,26 @@ def _cmd_letters(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_app(args: argparse.Namespace) -> int:
+    import webbrowser
+
+    from casezero.app import serve
+
+    server, app = serve(Path(args.cases), args.port)
+    url = f"http://127.0.0.1:{server.server_address[1]}{app.url('/')}"
+    print(f"Case Zero is running at {url}")
+    print("It listens on this computer only. Keep this window open, and press Ctrl+C to stop.")
+    if not args.no_browser:
+        webbrowser.open(url)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def _cmd_bundle(args: argparse.Namespace) -> int:
     from casezero.custody import CustodyError, build, sign, verify
 
@@ -524,6 +544,11 @@ def build_parser() -> argparse.ArgumentParser:
     contain_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
     contain_cmd.add_argument("--out", help="Output folder (default: contain/ next to case.json).")
     contain_cmd.set_defaults(func=_cmd_contain)
+    app_cmd = commands.add_parser("app", help="Open the local app in your browser: check, triage, contain and draft, no terminal needed.")
+    app_cmd.add_argument("--cases", default="case-zero-cases", help="Folder that keeps the cases (default case-zero-cases).")
+    app_cmd.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (default: a free one).")
+    app_cmd.add_argument("--no-browser", action="store_true", help="Print the link instead of opening the browser.")
+    app_cmd.set_defaults(func=_cmd_app)
     letters_cmd = commands.add_parser("letters", help="Draft (never send) warnings to partners and staff and an incident summary.")
     letters_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
     letters_cmd.add_argument("--org", help="Your organisation's name as it should appear in the letters.")
