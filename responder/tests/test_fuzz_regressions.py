@@ -60,3 +60,21 @@ def test_google_records_with_a_list_where_a_name_belongs_are_refused_cleanly(tmp
     (folder / "activities.json").write_text(json.dumps(records), encoding="utf-8")
     result = ingest(tmp_path)
     assert not any(e.source.value.startswith("google") for e in result.events)
+
+
+def test_nested_fields_that_are_not_objects_are_read_as_empty(tmp_path):
+    # The fuzzer found a Send record whose Item was a string, which crashed the unfamiliar-send detection.
+    import json
+
+    from casezero.synth import generate
+
+    generate("vendor_fraud", 3, tmp_path)
+    path = tmp_path / "evidence" / "UnifiedAuditLog" / "UAL.json"
+    records = json.loads(path.read_text(encoding="utf-8"))
+    sends = [r for r in records if r.get("Operation") == "Send"]
+    # Two sends from an address the user has never used, so the detection reads their subjects.
+    sends[-1].update(Item="Urgent: new bank details", ClientIP="203.0.113.250")
+    sends[-2].update(Item=["a list", 1], ClientIP="203.0.113.251")
+    path.write_text(json.dumps(records), encoding="utf-8")
+    case = analyze(ingest(tmp_path / "evidence"))
+    assert case["accounts"] and render(case)

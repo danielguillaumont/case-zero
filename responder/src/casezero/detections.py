@@ -25,6 +25,12 @@ from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
 from casezero.safe_text import _AI_TRIGGER, ai_directed, hidden_characters, mixed_script, one_line, spotlight
 
+
+def _obj(value: Any) -> dict:
+    """A nested field as a mapping. Logs can carry a string or a list where an object belongs; treat it as empty."""
+    return value if isinstance(value, dict) else {}
+
+
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
     try:
@@ -713,7 +719,7 @@ def _mfa_method(ctx: Context):
         if not names.search(event.operation):
             continue
         novel_ip = bool(event.ip) and not ctx.baseline.familiar_source(event.user, event.ip)
-        method = (event.details.get("additional") or {}).get("Method")
+        method = _obj(event.details.get("additional")).get("Method")
         yield Finding(
             "identity.mfa_method_added", "New MFA method registered", "high" if novel_ip else "low", "persistence",
             event.user, event.timestamp,
@@ -757,7 +763,7 @@ def _oauth_consent(ctx: Context):
             f"{'Admin' if admin else 'User'} consent to '{app or '?'}' with {', '.join(risky)}"
             + (" and offline access, so it keeps working after a password reset." if "offline_access" in scopes else "."),
             [event.event_id], [], {"app": app, "scopes": risky, "admin_consent": admin,
-                                   "app_id": (event.details.get("additional") or {}).get("AppId")},
+                                   "app_id": _obj(event.details.get("additional")).get("AppId")},
         )
 
 
@@ -1407,7 +1413,7 @@ def _google_app_access(ctx: Context):
     suspect = {(_client(e), e.user) for e, _, others in _google_grants(ctx) if len(others) < 3}
     calls = [e for e in ctx.by_source(Source.GOOGLE_AUDIT)
              if e.operation == "token.activity" and (_client(e), e.user) in suspect
-             and str((e.details.get("parameters") or {}).get("api_name", "")).lower() == "gmail"]
+             and str(_obj(e.details.get("parameters")).get("api_name", "")).lower() == "gmail"]
     for (user, client, ip), events in _group(calls, lambda e: (e.user, _client(e), e.ip)).items():
         if ctx.baseline.familiar_source(user, ip, events[0].timestamp) or ctx.baseline.routine(user, ip):
             continue
@@ -1618,7 +1624,7 @@ def _send(ctx: Context):
     for (user, ip), events in _group(sends, lambda e: (e.user, e.ip)).items():
         if not ip or ctx.baseline.familiar_source(user, ip):
             continue
-        subjects = [str((e.details.get("item") or {}).get("Subject") or "") for e in events]
+        subjects = [str(_obj(e.details.get("item")).get("Subject") or "") for e in events]
         fraud = sorted({s for s in subjects if _FRAUD_WORDS.search(s)})
         yield Finding(
             "mail.send_from_unfamiliar", "Email sent from an unfamiliar source", "high" if fraud else "medium", "impact",

@@ -25,4 +25,6 @@ python -m http.server -d dist 8000
 
 ## Hosting
 
-`dist/` is plain static files, about 14 MB, most of it the Pyodide runtime. Every release attaches it as `case-zero-site.zip`. To run the lab with no network at all, unzip it and serve the folder locally. It also works on any static host, such as GitHub Pages or Vercel.
+`dist/` is plain static files, about 14 MB, most of it the Pyodide runtime. Every release attaches it as `case-zero-site.zip`. To run the lab with no network at all, unzip it and serve the folder locally. It also works on any static host.
+
+The public copy at [case-zero-nine.vercel.app](https://case-zero-nine.vercel.app) is built from `main` through [`frontend/`](../frontend/README.md), the deploy root: it builds this folder, checks the result and serves `dist/` with headers that stop other sites from framing the page. The Frontend Build CI job runs the same build on every change.

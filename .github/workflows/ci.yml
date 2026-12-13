@@ -344,11 +344,9 @@ jobs:
           node site/test.mjs "$RUNNER_TEMP/parity/evidence.zip" "$expected"
 
   frontend-build:
+    # Builds the site exactly as the host does, from the deploy root in frontend/.
     name: Frontend Build
     runs-on: ubuntu-latest
-
-    env:
-      CASE_ZERO_API_URL: https://case-zero-api-fymf.onrender.com
 
     steps:
       - name: Checkout repository
@@ -359,20 +357,21 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: site/package-lock.json
 
-      - name: Install frontend dependencies
+      - name: Build the deployable site
         working-directory: frontend
-        run: npm ci
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
 
-      - name: Run frontend regression tests
+      - name: Hosting config is valid and the policy is intact
         working-directory: frontend
-        run: node --experimental-strip-types --test tests/*.test.mjs
-
-      - name: Lint frontend
-        working-directory: frontend
-        run: npm run lint
-
-      - name: Build frontend
-        working-directory: frontend
-        run: npm run build
+        run: |
+          node -e '
+            const fs = require("fs");
+            const config = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
+            if (config.outputDirectory !== "dist") throw new Error("vercel.json must serve dist/");
+            const page = fs.readFileSync("dist/index.html", "utf8");
+            if (!page.includes("connect-src '"'"'self'"'"'")) throw new Error("the page lost its connect-src policy");
+          '

@@ -21,7 +21,7 @@ Every answer links to the exact log records it rests on. Nothing leaves the mach
 | Tests, on Linux and Windows | **1,090+** |
 | Runtime dependencies | **none** (Python standard library) |
 
-[How it works](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Try it in the browser](site/README.md) · [Changelog](CHANGELOG.md)
+[How it works](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Try it in the browser](https://case-zero-nine.vercel.app) · [Changelog](CHANGELOG.md)
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
@@ -96,7 +96,7 @@ The report is one offline HTML file, usable by keyboard and screen reader: a ski
 
 ### Nothing to install: the lab in your browser
 
-The [Case Zero site](site/README.md) runs the same triage inside a browser tab. Pick a demo incident or drop in your own export, and the report appears beside it. The site loads Case Zero's own Python code on Pyodide, so for the same evidence it writes the same case and the same fingerprint as the command line. CI checks that on every change. The page's security policy blocks every outside connection, so evidence never leaves the tab. Each release attaches the site as `case-zero-site.zip`, so you can run the lab on a machine with no network at all:
+The [Case Zero site](https://case-zero-nine.vercel.app) ([source](site/README.md)) runs the same triage inside a browser tab. Pick a demo incident or drop in your own export, and the report appears beside it. The site loads Case Zero's own Python code on Pyodide, so for the same evidence it writes the same case and the same fingerprint as the command line. CI checks that on every change. The page's security policy blocks every outside connection, so evidence never leaves the tab. Each release attaches the site as `case-zero-site.zip`, so you can run the lab on a machine with no network at all:
 
 ```powershell
 Expand-Archive case-zero-site.zip site; python -m http.server -d site 8000   # then open http://localhost:8000
@@ -627,7 +627,9 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 | [`datasets/bec-synth-v2/`](datasets/bec-synth-v2/README.md) | The open synthetic BEC dataset, randomized edition, with the held-out scoreboard |
 | [`datasets/bec-synth-v1/`](datasets/bec-synth-v1/README.md) | The original synthetic BEC dataset |
 | [`docs/sample-reports/`](docs/sample-reports/) | Reports generated from the synthetic scenarios |
-| `backend/`, `frontend/` | Case Zero v2, the SOC simulator this project started as ([v2 README](docs/v2/README.md)) |
+| [`site/`](site/README.md) | The product site and the in-browser lab, live at [case-zero-nine.vercel.app](https://case-zero-nine.vercel.app) |
+| [`frontend/`](frontend/README.md) | The deploy root the host builds the site from |
+| `backend/` | The API of Case Zero v2, the SOC simulator this project started as ([v2 README](docs/v2/README.md)) |
 
 ## Roadmap
 
