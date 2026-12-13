@@ -212,6 +212,17 @@ Each check is passed, failed or unknown, with the log record behind it:
 
 BEC rarely stops at one mailbox. After the per-account verdicts, Case Zero takes every IP and OAuth app confirmed on a compromised account and searches every other account in the logs for it. An account that signed in from the attacker's residential proxy two days later is confirmed even when nothing else about the sign-in looks wrong. Accounts that only saw failed attempts are listed as targeted. Mail the attacker sent from the compromised account is listed with the message trace command that finds its recipients. All of this lands in a **Blast radius** section of the report.
 
+## Evidence that stands up
+
+Insurers and counsel ask how they know the report matches the evidence. `case-zero bundle` writes `custody.json` beside the report: the SHA-256 of every evidence file the triage read, re-hashed now and compared with what `case.json` recorded (and of the ZIP it came in), the hash of every output, the tool version, the detection pack, the case fingerprint, who bundled it and when. Add an SSH key and it's signed with `ssh-keygen -Y sign`, which ships with OpenSSH on Windows 10+, macOS and Linux, so the private key never passes through Case Zero:
+
+```powershell
+case-zero bundle .\report --evidence .\evidence.zip --operator "Dana Reyes" --sign-key $HOME\.ssh\id_ed25519
+case-zero bundle .\report --verify --evidence .\evidence.zip --signers .\trusted_signers
+```
+
+`--verify` re-hashes everything, flags any file changed, missing or added since bundling, and checks the signature. The bundle carries its own `allowed_signers` for convenience. That proves nothing changed after signing. To prove who signed, verify against a key you already trust with `--signers`.
+
 ## What changed since this morning
 
 During a live incident you pull the logs again every few hours. Give triage the previous case and the report opens with **Since last run**: accounts newly at risk or cleared, verdict changes, new findings, footholds that appeared or are gone, new indicators and more people to warn.

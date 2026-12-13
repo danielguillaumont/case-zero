@@ -175,6 +175,37 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_bundle(args: argparse.Namespace) -> int:
+    from casezero.custody import CustodyError, build, sign, verify
+
+    folder = Path(args.folder)
+    evidence = Path(args.evidence) if args.evidence else None
+    try:
+        if args.verify:
+            result = verify(folder, evidence, Path(args.signers) if args.signers else None)
+            for check in result["checks"]:
+                print(f"  [{'ok' if check['status'] == 'ok' else '!!'}] {check['item']}: {check['status']}")
+            state = "signed and " if result["signed"] else ""
+            print(f"Bundle {'intact' if result['ok'] else 'NOT intact'}: {state}{len(result['checks'])} check(s), "
+                  f"case {result['case_sha256'][:16]}, bundled {result['created']}.")
+            return 0 if result["ok"] else 1
+        custody = build(folder, evidence, args.operator)
+        if args.sign_key:
+            sign(folder, Path(args.sign_key).expanduser(), args.operator)
+    except CustodyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    ev = custody["evidence"]
+    print(f"Wrote {folder / 'custody.json'}: {len(custody['outputs'])} output(s), {len(ev['files'])} evidence file(s)"
+          + (", signed" if args.sign_key else "") + ".")
+    if custody["problems"]:
+        print("Evidence changed or missing since triage: " + ", ".join(custody["problems"][:10]), file=sys.stderr)
+        return 1
+    if not ev["reverified"]:
+        print("Evidence hashes are the ones recorded at triage. Add --evidence to re-hash the files now.")
+    return 0
+
+
 def _cmd_verify(args: argparse.Namespace) -> int:
     from casezero.report import render_verify
     from casezero.verify import verify
@@ -416,6 +447,14 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_cmd.add_argument("--json", action="store_true", help="Print the coverage as JSON.")
     doctor_cmd.set_defaults(func=_cmd_doctor)
 
+    bundle_cmd = commands.add_parser("bundle", help="Write a chain-of-custody record for a report folder, or check one.")
+    bundle_cmd.add_argument("folder", help="The folder triage wrote (with case.json).")
+    bundle_cmd.add_argument("--evidence", help="The evidence folder or ZIP, to re-hash every file against case.json.")
+    bundle_cmd.add_argument("--operator", help="Name of the person bundling, recorded in custody.json.")
+    bundle_cmd.add_argument("--sign-key", help="SSH private key to sign with (ssh-keygen -Y sign).")
+    bundle_cmd.add_argument("--verify", action="store_true", help="Check an existing bundle instead of writing one.")
+    bundle_cmd.add_argument("--signers", help="allowed_signers file with the key you trust (default: the bundle's own).")
+    bundle_cmd.set_defaults(func=_cmd_bundle)
     verify_cmd = commands.add_parser("verify", help="Check a closed case against logs collected after the cleanup.")
     verify_cmd.add_argument("case", help="case.json from the original triage.")
     verify_cmd.add_argument("evidence", help="Folder or .zip with logs exported after remediation.")

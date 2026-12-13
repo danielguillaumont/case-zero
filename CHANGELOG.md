@@ -13,6 +13,8 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 - **Money at risk.** A report section and `counterparties.csv` list the outside parties to call about payments: recipients of payment-themed mail from a compromised mailbox, partners impersonated by a lookalike domain, and the lookalike senders themselves, each with what to do. Lookalike domains (edit distance, homoglyphs, IDN confusables, TLD swaps, bolted-on words) are found in the message trace against your own domains and regular correspondents. `case.json` gains `money` (schema 1.2). The guide puts the call list first when there is one.
 - New synthetic scenario `vendor_fraud`: an outside crew writes from a lookalike of a supplier's domain and a member of staff replies, with no account compromised. Synthetic message traces now include partners writing in, invoices included. The scoreboard reports how many planted lookalikes were found.
 
+- **`case-zero bundle`** writes a chain-of-custody record (`custody.json`): evidence file hashes re-checked against `case.json` (and the ZIP's own hash), output hashes, tool and detection pack, case fingerprint, operator and time. `--sign-key` signs it with `ssh-keygen -Y sign`, and `--verify` re-hashes everything and checks the signature, exiting 1 on any change.
+
 ### Changed
 
 - Checks that judge where an action came from (Google checks, the new-country check and the same-source chain behind *confirmed*) now ask whether the address was familiar *at the time*. An attacker who returns the next day from the same address no longer makes their first visit look routine. An address the user relies on for four or more days still counts as theirs.
