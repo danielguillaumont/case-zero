@@ -175,6 +175,29 @@ def _cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_contain(args: argparse.Namespace) -> int:
+    from casezero.contain import write_pack
+
+    source = Path(args.case)
+    case_path = source / "case.json" if source.is_dir() else source
+    if not case_path.is_file():
+        print(f"error: no case.json at {case_path}", file=sys.stderr)
+        return 2
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    out = Path(args.out) if args.out else case_path.parent / "contain"
+    result = write_pack(case, out)
+    accounts = result["plan"]["accounts"]
+    if not accounts:
+        print(f"No confirmed or likely compromised account: nothing to contain. Wrote {out / 'README.md'}.")
+        return 0
+    for account in accounts:
+        scripted = sum(1 for s in account["steps"] if s["mode"] == "scripted")
+        print(f"  {account['user']}: {scripted} scripted, {len(account['steps']) - scripted} manual step(s)")
+    print(f"Wrote the containment pack to {out}. Nothing has been changed: read each script, run it without -Apply "
+          "first, then with -Apply.")
+    return 0
+
+
 def _cmd_bundle(args: argparse.Namespace) -> int:
     from casezero.custody import CustodyError, build, sign, verify
 
@@ -455,6 +478,10 @@ def build_parser() -> argparse.ArgumentParser:
     bundle_cmd.add_argument("--verify", action="store_true", help="Check an existing bundle instead of writing one.")
     bundle_cmd.add_argument("--signers", help="allowed_signers file with the key you trust (default: the bundle's own).")
     bundle_cmd.set_defaults(func=_cmd_bundle)
+    contain_cmd = commands.add_parser("contain", help="Write reviewed, dry-run-first containment scripts for each compromised account.")
+    contain_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
+    contain_cmd.add_argument("--out", help="Output folder (default: contain/ next to case.json).")
+    contain_cmd.set_defaults(func=_cmd_contain)
     verify_cmd = commands.add_parser("verify", help="Check a closed case against logs collected after the cleanup.")
     verify_cmd.add_argument("case", help="case.json from the original triage.")
     verify_cmd.add_argument("evidence", help="Folder or .zip with logs exported after remediation.")
