@@ -4,6 +4,32 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [16.0.0] - 2026-12-13
+
+v16 reads the 2026 attacker playbook. In the intrusions that made the news this year, there was no fake login page: the victim signed in on Microsoft's own page, or the organization's own help desk handed over the account. Details are in [docs/playbook-2026.md](docs/playbook-2026.md).
+
+### Added
+
+- **ConsentFix.** The victim signs in to the Azure CLI on Microsoft's real page, then pastes the resulting link into the attacker's page. `signin.first_party_tool_abuse` flags a Microsoft developer tool (Azure CLI, Azure PowerShell, Graph command line tools, Graph Explorer, Visual Studio, VS Code) used by someone who doesn't use one, when within a day that same app acts for them from a network they have never used. That finding is high. A first use that stays on the user's own network is low, and an engineer who uses the tool daily stays quiet. The report explains how MFA was bypassed, and the containment pack requires assignment on the tool.
+- **Help desk social engineering.** `identity.helpdesk_reset_takeover` fires when an admin resets a user's password or clears their MFA, and the account is then used, or a new MFA method is registered, from a network that is new to that user. It tells the responder to ask the help desk who called. A routine reset followed by the user signing in from the office stays quiet.
+- **The fake help desk on Teams.** `teams.external_helpdesk_chat` flags one-to-one Teams chats from another tenant whose sender claims to be the help desk, IT support or Microsoft. Everyone the chat reached is listed. People who only got the chat are marked *possible*, not compromised. A supplier's chat and the real help desk's own chat stay quiet. The audit log reader now keeps the Teams fields `Members`, `ParticipantInfo`, `CommunicationType`, `ChatName` and `ChatThreadId`.
+- **Non-interactive and service principal sign-ins.** `case-zero collect` writes `NonInteractiveSignInLogs.json` and `ServicePrincipalSignInLogs.json` beside the interactive log. That is where stolen refresh tokens and attacker-added app secrets get used. The reader records each sign-in's kind as `signin_type`, and names the application on service principal sign-ins.
+- **Two new attack scenarios,** `consentfix` and `helpdesk_vishing`, with their look-alikes, in `generate`, `demo`, `evaluate`, the fuzzer, and two new sample reports.
+
+### Fixed
+
+- A Google Workspace record with a list where an application or event name belongs crashed the reader. CI's fuzzer found it. Such records are now refused cleanly.
+
+### Measured
+
+| Board | Victims caught | Precision | Innocent accounts | Calibration error |
+|---|---:|---:|---:|---:|
+| Standard, seeds 1001-1100 | 100% | 99.9% | 0 | 3.0% |
+| Noisy, seeds 2001-2050 | 100% | 99.9% | 0 | 3.0% |
+| Evasive, seeds 1001-1100 | 100% | 99.9% | 0 | 3.2% |
+
+Both new attacks are caught and confirmed on every seed of every board.
+
 ## [15.0.1] - 2026-12-13
 
 ### Fixed

@@ -38,7 +38,8 @@ from casezero.report import render
 from casezero.synth import generate
 from casezero.triage import analyze
 
-SCENARIOS = ("aitm", "oauth_consent", "okta_push", "vendor_fraud", "mailflow_backdoor", "gws_aitm")
+SCENARIOS = ("aitm", "oauth_consent", "okta_push", "vendor_fraud", "mailflow_backdoor", "gws_aitm", "helpdesk_vishing",
+             "consentfix")
 
 HOSTILE: list[Any] = [
     None, True, False, 0, -1, 2**63, -(2**63), 1e308, float("inf"), "", " ", "null", "NaN",

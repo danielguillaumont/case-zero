@@ -571,6 +571,17 @@ def _mfa_bypass(findings) -> dict[str, Any]:
         return {"answer": "Device code phishing: the user entered the attacker's code and completed MFA themselves, "
                           "so the attacker holds a valid token and refresh token. Block the device code flow with "
                           "Conditional Access unless you need it.", "evidence": ids["signin.device_code_phish"].evidence[:5]}
+    if "signin.first_party_tool_abuse" in ids and ids["signin.first_party_tool_abuse"].severity == "high":
+        f = ids["signin.first_party_tool_abuse"]
+        return {"answer": f"ConsentFix: the user signed in to {f.facts.get('app')} and completed MFA themselves, then "
+                          "pasted the resulting link into the attacker's page. Microsoft's own apps show no consent "
+                          "prompt, so the attacker redeemed the code for a token and a refresh token.",
+                "evidence": f.evidence[:5]}
+    if "identity.helpdesk_reset_takeover" in ids:
+        f = ids["identity.helpdesk_reset_takeover"]
+        return {"answer": f"Help desk social engineering: {f.facts.get('admin') or 'an administrator'} ran "
+                          f"'{f.facts.get('operations')}' for a caller posing as the user, so the attacker set their "
+                          "own password and MFA.", "evidence": f.evidence[:5]}
     spray = ids.get("signin.spray_success")
     if spray:
         return {"answer": "Password spray: the guessed password was enough because this sign-in required "
@@ -753,6 +764,17 @@ def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[s
     if "files.anonymous_sharing" in detections:
         steps.append({"step": "Delete the sharing links the attacker created", "why": "Anyone with the link can still download the files.",
                       "command": f"# SharePoint admin center > Active sites > the user's OneDrive > Sharing: remove 'Anyone' links created during the incident"})
+    if "signin.first_party_tool_abuse" in detections and detections["signin.first_party_tool_abuse"].severity == "high":
+        app = detections["signin.first_party_tool_abuse"].facts.get("app")
+        app_id = detections["signin.first_party_tool_abuse"].facts.get("app_id")
+        steps.append({"step": f"Limit {app} to the people who need it", "why": "Microsoft's developer tools skip the consent prompt, which is what the pasted-link lure abuses.",
+                      "command": f"$sp = Get-MgServicePrincipal -Filter \"appId eq '{app_id}'\"; if (-not $sp) {{ $sp = New-MgServicePrincipal -AppId '{app_id}' }}; Update-MgServicePrincipal -ServicePrincipalId $sp.Id -AppRoleAssignmentRequired:$true  # then assign your admins to it"})
+    if "identity.helpdesk_reset_takeover" in detections:
+        steps.append({"step": "Tighten how the help desk verifies callers", "why": "A caller posing as this user got the password and MFA reset.",
+                      "command": "# Require a call-back to the number on file or a manager's approval before any password or MFA reset; use Temporary Access Pass with in-person verification"})
+    if "teams.external_helpdesk_chat" in detections:
+        steps.append({"step": "Allow Teams chats only from organizations you work with", "why": "The fake help desk reached staff from its own tenant.",
+                      "command": "Set-CsTenantFederationConfiguration -AllowFederatedUsers $true -AllowedDomains (New-CsEdgeAllowList -AllowedDomain 'partner.example')  # list your real partners"})
     if "signin.device_code_phish" in detections:
         steps.append({"step": "Block the device code flow with Conditional Access", "why": "Stops the same lure working on the next person.",
                       "command": "# Entra admin center > Conditional Access > new policy > Conditions > Authentication flows > Device code flow > Block"})

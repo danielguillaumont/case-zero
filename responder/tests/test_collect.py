@@ -46,7 +46,12 @@ class FakeGraph:
             if not self.throttled:
                 self.throttled = True
                 return 429, {"retry-after": "1"}, b"{}"
-            return self._paged(self.signins, parsed, "signIns")
+            query = parse_qs(parsed.query)
+            kind = query.get("kind", [""])[0] or ("nonInteractiveUser" if "nonInteractiveUser" in query.get("$filter", [""])[0]
+                                                  else "servicePrincipal" if "servicePrincipal" in query.get("$filter", [""])[0]
+                                                  else "interactiveUser")
+            chosen = [r for r in self.signins if self._kind(r) == kind]
+            return self._paged(chosen, parsed, "signIns", kind)
         if parsed.path == "/v1.0/auditLogs/directoryAudits":
             return self._paged(self.audits, parsed, "directoryAudits")
 
@@ -76,13 +81,19 @@ class FakeGraph:
         return 404, {}, json.dumps({"error": {"code": "NotFound", "message": url}}).encode()
 
     @staticmethod
-    def _paged(items, parsed, name):
+    def _kind(record):
+        if record.get("servicePrincipalId") and not record.get("userPrincipalName"):
+            return "servicePrincipal"
+        return "interactiveUser" if record.get("isInteractive", True) else "nonInteractiveUser"
+
+    @staticmethod
+    def _paged(items, parsed, name, kind=""):
         query = parse_qs(parsed.query)
         skip = int(query.get("skip", ["0"])[0])
         page = items[skip : skip + 100]
         data = {"value": page}
         if skip + 100 < len(items):
-            data["@odata.nextLink"] = f"https://graph.microsoft.com{parsed.path}?skip={skip + 100}"
+            data["@odata.nextLink"] = f"https://graph.microsoft.com{parsed.path}?skip={skip + 100}" + (f"&kind={kind}" if kind else "")
         return 200, {}, json.dumps(data).encode()
 
 
@@ -161,3 +172,27 @@ def test_collect_reads_inbox_rules_older_than_the_logs(tmp_path):
     finding = next(f for f in case["findings"] if f["detection"] == "mailbox.rule_in_place")
     assert finding["severity"] == "high" and not finding["facts"]["in_logs"]
     assert "moves mail to 'RSS Feeds'" in finding["summary"] and plant["ForwardTo"] in finding["summary"]
+
+
+def test_collect_reads_non_interactive_and_service_principal_sign_ins(tmp_path, tenant):
+    truth, evidence = tenant
+    fake = FakeGraph(evidence)
+    fake.signins.append({"id": "sp-1", "createdDateTime": "2026-11-10T03:00:00Z", "ipAddress": "192.0.2.9",
+                         "appId": "11111111-2222-4333-8444-555555555555", "servicePrincipalId": "sp-object",
+                         "servicePrincipalName": "Invoice Sync", "status": {"errorCode": 0},
+                         "signInEventTypes": ["servicePrincipal"]})
+    graph = Graph(token="t0k3n", transport=fake, sleep=lambda s: None)
+    manifest = collect(CollectPlan(out=tmp_path / "out", days=30, end=END, sources=("signins",)), graph,
+                       progress=lambda m: None)
+    folder = tmp_path / "out" / "evidence" / "SignInLogs"
+    non_interactive = json.loads((folder / "NonInteractiveSignInLogs.json").read_text())
+    assert non_interactive and all(r["isInteractive"] is False for r in non_interactive)
+    assert [r["id"] for r in json.loads((folder / "ServicePrincipalSignInLogs.json").read_text())] == ["sp-1"]
+    assert manifest["sources"]["SignInLogs"]["records"] == truth["counts"]["entra_signin"] + 1
+    assert any("nonInteractiveUser" in unquote(url) for _, url in fake.calls)
+
+    from casezero.ingest import ingest
+
+    events = ingest(tmp_path / "out" / "evidence").events
+    app = next(e for e in events if e.details.get("service_principal") == "Invoice Sync")
+    assert app.user is None and app.details["signin_type"] == "servicePrincipal"

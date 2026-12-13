@@ -89,7 +89,9 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
     if device:
         details["device"] = bounded(device)
     for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target",
-                "FlowConnectorNames", "FlowDetailsUrl"):
+                "FlowConnectorNames", "FlowDetailsUrl",
+                # Microsoft Teams: who was in a chat, and whether anyone came from another tenant.
+                "Members", "ParticipantInfo", "CommunicationType", "ChatName", "ChatThreadId"):
         if key in audit:
             details[key[0].lower() + key[1:]] = bounded(audit[key])
     if operation == "MailItemsAccessed":

@@ -16,4 +16,4 @@ In scope: anything that lets a crafted log file, Sigma rule, custom check or jou
 
 ## Supported versions
 
-Only the latest 15.x release gets security fixes. Case Zero v2, the SOC simulator under `backend/` and `frontend/`, is archived and unsupported.
+Only the latest 16.x release gets security fixes. Case Zero v2, the SOC simulator under `backend/` and `frontend/`, is archived and unsupported.
