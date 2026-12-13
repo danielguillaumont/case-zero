@@ -2,7 +2,7 @@
 
 **Was this mailbox compromised? Get the answer, the evidence and the report in five minutes, offline.**
 
-Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It finds the phishing page the user clicked and everyone else who got that email, lists who to call about payments before the money is gone, and turns the answer into action: reviewed, dry-run-first containment scripts, drafted warnings for partners and staff, and an incident summary for the insurer. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm. It runs from the command line or as a local app in the browser for people who never open a terminal, remembers which findings a responder marked as expected and why, and carries the attacker infrastructure confirmed in one case into the next. MSPs can schedule it across every tenant and hear only about change.
+Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It finds the phishing page the user clicked and everyone else who got that email, lists who to call about payments before the money is gone, and turns the answer into action: reviewed, dry-run-first containment scripts, drafted warnings for partners and staff, and an incident summary for the insurer. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm. It runs from the command line or as a local app in the browser for people who never open a terminal, remembers which findings a responder marked as expected and why, and carries the attacker infrastructure confirmed in one case into the next. Teams add their own checks as tested TOML files, every download comes with build provenance and a bill of materials, and the letters go out in English, French, Spanish or German. MSPs can schedule it across every tenant and hear only about change.
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
@@ -39,6 +39,20 @@ Download `case-zero.exe` (Windows) or `case-zero.pyz` (anything with Python 3.12
 .\case-zero.exe demo          # or: python case-zero.pyz demo
 ```
 
+Or install it with a package manager. Each release carries a Python wheel, a Homebrew formula (`case-zero.rb`) and winget manifests (`winget.zip`), all pinned to the release's checksums:
+
+```powershell
+pip install https://github.com/danielguillaumont/case-zero/releases/latest/download/case_zero-<version>-py3-none-any.whl
+brew install --formula ./case-zero.rb
+```
+
+**Verify what you downloaded.** Every release file has a GitHub build provenance attestation tying it to the exact commit and workflow run that built it, a line in `SHA256SUMS`, and an entry in the CycloneDX bill of materials (`sbom.cdx.json`). Case Zero has no runtime dependencies, so the bill of materials is short.
+
+```powershell
+gh attestation verify case-zero.exe --repo danielguillaumont/case-zero
+.\case-zero.exe version      # prints the commit it was built from
+```
+
 Or from source:
 
 ```powershell
@@ -59,7 +73,7 @@ Verdict: Compromised (confirmed)
     still active: Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 66h before the end of these logs, and no password reset, session revocation or rule removal appears after it.
 ```
 
-The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
+The report is one offline HTML file, usable by keyboard and screen reader: a skip link, labelled controls, visible focus, table headers with scope, and colours that meet WCAG AA contrast in light and dark, all checked by tests. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
 ### No terminal? Use the app
 
@@ -191,6 +205,29 @@ to = 2026-11-06
 
 Tuning never hides anything. A matching finding stops counting toward the verdict and moves to a **Suppressed by the allowlist** section of the report, together with the rule and the reason you wrote. Every rule must have a reason, and the allowlist's SHA-256 is recorded in the case.
 
+## Your own checks
+
+Every team has patterns of its own. Write them as TOML, not code, and test them like the built-in pack:
+
+```toml
+[[check]]
+id = "custom.payroll_rule"
+title = "Inbox rule that mentions payroll or direct deposit"
+severity = "high"
+phase = "defense_evasion"
+logs = ["ual"]
+operations = ["New-InboxRule", "Set-InboxRule"]
+where = [{ field = "details.parameters", op = "matches", value = "(?i)payroll|direct deposit" }]
+summary = "{user} got an inbox rule from {ip} that mentions payroll."
+```
+
+```powershell
+case-zero checks test .\my-checks
+case-zero triage .\export.zip --checks .\my-checks
+```
+
+A check matches records by log, operation and field conditions, and can count them in a time window per account or IP. Each one carries `expect` examples that must and must not fire, and `checks test` fails when one doesn't. Findings from your checks cite their records like any other, are marked as custom, and the report names the check files and their hash. Loading a check never runs code: the operators are a fixed list, and patterns that can stall on hostile log text are refused. [examples/checks/starter.toml](responder/examples/checks/starter.toml) has three to copy.
+
 ## What it answers
 
 For every affected account:
@@ -246,6 +283,8 @@ drafts the messages people actually have to send, and sends none of them:
 * `incident-summary.md` for the insurer or counsel: what happened, when, which accounts, how they got in, what was read and sent, whether access is still open and what the logs can't tell, with the evidence IDs beside each part.
 
 Every fact comes from the case, and unknowns are written as unknowns. Each letter comes as plain text and as an unsent `.eml` that opens as a draft in Outlook or Apple Mail.
+
+Partners and staff don't all read English: `--lang fr`, `--lang es` or `--lang de` writes the partner and staff letters in French, Spanish or German, with dates in the reader's format. They were written as templates, not machine translated. The insurer summary stays in English.
 
 ## Prove the cleanup worked
 

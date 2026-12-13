@@ -60,6 +60,7 @@ class TriageInput:
     tenant_domains: tuple[str, ...] = ()
     allowlist: Path | None = None
     intel: tuple[Path, ...] = ()
+    checks: tuple[Path, ...] = ()  # folders or files of custom checks (TOML)
     feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
@@ -93,8 +94,13 @@ def run(params: TriageInput) -> dict[str, Any]:
                     loaded.entries[kind].setdefault(value, entry)
             loaded.files.append("portfolio")
         feed = loaded
+    custom = None
+    if params.checks:
+        from casezero.checks import load as load_checks
+
+        custom = load_checks(list(params.checks))
     return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains), allowlist=allowlist,
-                   intel=feed)
+                   intel=feed, checks=custom)
 
 
 def analyze(
@@ -104,12 +110,20 @@ def analyze(
     extra_domains: set[str] | None = None,
     allowlist: Allowlist | None = None,
     intel: Any = None,
+    checks: Any = None,
 ) -> dict[str, Any]:
     events = ingested.events
     enricher = Enricher(events, overrides=overrides, ip_db=ip_db)
     baseline = Baseline(events, enricher)
     domains = tenant_domains_from(events) | (extra_domains or set())
     raw_findings, skipped = run_all(events, baseline, domains)
+    custom_detections = checks.detections() if checks is not None else []
+    if custom_detections:
+        from casezero.detections import run_extra
+
+        more, more_skipped = run_extra(custom_detections, events, baseline, domains)
+        raw_findings = sorted(raw_findings + more, key=lambda f: (f.timestamp, -SEVERITY_ORDER[f.severity], f.detection))
+        skipped = skipped + more_skipped
     by_id = {event.event_id: event for event in events}
     findings: list[Finding] = []
     suppressed: list[dict[str, Any]] = []
@@ -125,7 +139,7 @@ def analyze(
         return kept
 
     findings = keep(raw_findings)
-    extra_detections = []
+    extra_detections = list(custom_detections)
     if intel is not None:
         from casezero.intel import INTEL
 
@@ -192,7 +206,8 @@ def analyze(
     coverage = measure(events, skipped)
     case = {
         "schema_version": SCHEMA_VERSION,
-        "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION},
+        "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION,
+                 **({"custom_checks": checks.summary()} if checks is not None else {})},
         "scope": {
             "evidence_root": Path(ingested.root).name,
             "first_event": summary["first_event"],

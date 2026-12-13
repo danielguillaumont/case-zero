@@ -33,7 +33,7 @@ Each milestone is one pull request with tests. Nothing merges unless CI, the gra
 ### M3. Install it, trust it (W3)
 
 * `pip install` from the release wheel, plus a winget manifest and a Homebrew formula in `packaging/` that point at the release assets and their checksums.
-* Release builds get GitHub build provenance attestations and a CycloneDX software bill of materials. `case-zero --version --verbose` prints the build's commit and how to verify it.
+* Release builds get GitHub build provenance attestations and a CycloneDX software bill of materials. `case-zero version` prints the build's commit and how to verify it.
 * CI installs the wheel into a clean environment and runs the demo from it, next to the existing Windows executable check, so a packaging break is caught before a release.
 
 ### M4. Every reader (W4)

@@ -135,10 +135,13 @@ def _signin_hosting(ctx: Context):
         if not info or not info.hosting or ctx.baseline.familiar_source(user, ip):
             continue
         first = events[0]
+        own_device = all(ctx.baseline.known_device(e) for e in events)
         yield Finding(
-            "signin.unfamiliar_infrastructure", "Sign-in from unfamiliar hosting or VPN infrastructure", "high",
-            "initial_access", user, first.timestamp,
-            f"{len(events)} successful sign-in(s) from {info.label()}, which this user has not used before.",
+            "signin.unfamiliar_infrastructure", "Sign-in from unfamiliar hosting or VPN infrastructure",
+            "low" if own_device else "high", "initial_access", user, first.timestamp,
+            f"{len(events)} successful sign-in(s) from {info.label()}, which this user has not used before"
+            + (", all from the user's own registered device (a VPN or travel network, unless that device is compromised)."
+               if own_device else "."),
             [event.event_id for event in events], [ip],
             {"asn": info.asn, "org": info.org, "country": info.country, "apps": sorted({e.application or "?" for e in events})},
         )
@@ -488,11 +491,13 @@ def _mailbox_permission(ctx: Context):
         if event.operation.lower() not in operations:
             continue
         params = event.details.get("parameters") or {}
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
         yield Finding(
-            "mailbox.permission_granted", "Mailbox access granted to another account", "medium", "persistence",
-            event.user, event.timestamp,
+            "mailbox.permission_granted", "Mailbox access granted to another account", "medium" if novel else "low",
+            "persistence", event.user, event.timestamp,
             f"{event.operation}: {params.get('User') or params.get('Trustee') or '?'} given "
-            f"{params.get('AccessRights') or 'access'} on {params.get('Identity') or event.details.get('object_id') or '?'}.",
+            f"{params.get('AccessRights') or 'access'} on {params.get('Identity') or event.details.get('object_id') or '?'}"
+            + (where if novel else ", from the granting account's usual network."),
             [event.event_id], [], {"parameters": params},
         )
 
@@ -1017,7 +1022,9 @@ def _phishing_click(ctx: Context):
             for candidate, reasons in hits:
                 follow = next((s for s in signins.get(user, [])
                                if candidate.timestamp < s.timestamp <= candidate.timestamp + click.WINDOW
-                               and _actor_signal(ctx, s, at_the_time=True)[0]), None)
+                               and _actor_signal(ctx, s, at_the_time=True)[0]
+                               and not ctx.baseline.known_device(s)
+                               and not ctx.baseline.familiar_source(user, s.ip)), None)  # e.g. the phone's carrier
                 if follow:
                     visit, found = candidate, reasons
                     break
@@ -1152,11 +1159,17 @@ def unrunnable(events: list[Event]) -> list[dict]:
 
 def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
     """Run every detection. Returns findings and the detections that could not run."""
+    return run_extra(DETECTIONS, events, baseline, tenant_domains)
+
+
+def run_extra(items: list[Detection], events: list[Event], baseline: Baseline,
+              tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
+    """Run the given detections (the built-in pack, or a team's custom checks)."""
     ctx = Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in tenant_domains})
     present = {event.source for event in events}
     findings: list[Finding] = []
     skipped = []
-    for item in DETECTIONS:
+    for item in items:
         missing = _missing(item, present)
         if missing is None:
             continue

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.letters_text import DATE_FORMATS, LANGUAGES, TEXT
 
 _CONTROL = re.compile(r"[\x00-\x1f\x7f  ]")
 _ADDRESS = re.compile(r"^[A-Za-z0-9._%+'-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,63}$")
@@ -39,8 +40,17 @@ def line(value: Any, limit: int = 200) -> str:
     return text[:limit] + ("..." if len(text) > limit else "")
 
 
-def day(stamp: str | None) -> str:
-    return line(stamp).replace("T", " ").replace("Z", " UTC") if stamp else "an unknown time"
+def day(stamp: str | None, lang: str = "en") -> str:
+    if not stamp:
+        return TEXT[lang]["unknown_time"]
+    if lang != "en":
+        from datetime import datetime
+
+        try:
+            return datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).strftime(DATE_FORMATS[lang])
+        except ValueError:
+            pass
+    return line(stamp).replace("T", " ").replace("Z", " UTC")
 
 
 def _address(value: str | None) -> str | None:
@@ -96,34 +106,27 @@ def external_parties(case: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(parties.values(), key=lambda p: (p["kind"], p["address"] or p["domain"] or ""))
 
 
-def external_letter(case: dict[str, Any], party: dict[str, Any], org: str, contact: str | None) -> tuple[str, str]:
+def external_letter(case: dict[str, Any], party: dict[str, Any], org: str, contact: str | None,
+                    lang: str = "en") -> tuple[str, str]:
+    t = TEXT[lang]
     first, last = _window(_compromised(case))
-    reach = f"\nYou can reach us at {line(contact, 160)}.\n" if contact else ""
+    reach = t["reach"].format(contact=line(contact, 160)) if contact else ""
     subjects = "".join(f"\n  - {s}" for s in party["subjects"])
     if party["kind"] == "imitated":
-        subject = f"Someone is imitating {party['domain']} in email to {org}"
-        body = (f"Hello,\n\nWe are writing from {org} to let you know that someone has been emailing our staff from "
-                f"{party['imitator']}, a domain made to look like yours ({party['domain']}), starting {day(party['first'])}."
-                + (f" The messages were about:{subjects}\n" if subjects else "\n")
-                + "\nWe are checking whether any of them were acted on. Two things we would ask of you:\n\n"
-                  "1. Please confirm your bank details with us by phone, on a number we both already have, before we "
-                  "make the next payment to you.\n"
-                  "2. The sender knew enough about our business with you to write convincingly. It is worth checking "
-                  "whether one of your own mailboxes has been accessed.\n"
-                + f"{reach}\n\nThank you,\n{org}\n")
+        subject = t["imitated_subject"].format(domain=party["domain"], org=org)
+        body = (t["imitated_intro"].format(org=org, imitator=party["imitator"], domain=party["domain"],
+                                           first=day(party["first"], lang))
+                + (t["about"].format(subjects=subjects) if subjects else "\n")
+                + t["imitated_ask"] + reach + t["imitated_close"].format(org=org))
         return subject, body
-    senders = ", ".join(party["senders"]) or "one of our mailboxes"
-    subject = f"Please ignore payment instructions sent from {org} email"
-    body = (f"Hello,\n\nAn unauthorised person had access to an email account at {org}"
-            + (f" between {day(first)} and {day(last)}" if first else "")
-            + f". You received mail from {senders} during that time"
-            + (f", starting {day(party['first'])}" if party.get("first") else "")
-            + (f". The messages were about:{subjects}\n" if subjects else ".\n")
-            + "\nPlease do not act on any request in those messages to pay, change bank details, open attachments or "
-              "sign in. If you need to confirm anything we sent, call us on a number you already have, not one from an "
-              "email.\n\nIf you have already made a payment based on one of these messages, contact your bank's fraud "
-              "line today and ask them to recall it. The sooner, the better the chance.\n"
-            + f"{reach}\n\nWe are sorry for the trouble.\n{org}\n")
+    senders = ", ".join(party["senders"]) or t["one_of_ours"]
+    subject = t["received_subject"].format(org=org)
+    body = (t["received_intro"].format(org=org)
+            + (t["between"].format(first=day(first, lang), last=day(last, lang)) if first else "")
+            + t["received_mid"].format(senders=senders)
+            + (t["starting"].format(first=day(party["first"], lang)) if party.get("first") else "")
+            + ("." + t["about"].format(subjects=subjects) if subjects else ".\n")
+            + t["received_body"] + reach + t["received_close"].format(org=org))
     return subject, body
 
 
@@ -143,31 +146,26 @@ def staff_recipients(case: dict[str, Any]) -> dict[str, list[str]]:
     return {k: sorted(set(v)) for k, v in sorted(reasons.items())}
 
 
-def staff_notice(case: dict[str, Any], org: str, contact: str | None) -> tuple[str, str] | None:
+def staff_notice(case: dict[str, Any], org: str, contact: str | None, lang: str = "en") -> tuple[str, str] | None:
+    t = TEXT[lang]
     recipients = staff_recipients(case)
     if not recipients:
         return None
     accounts = sorted({a["user"] for a in _compromised(case)})
     first, last = _window(_compromised(case))
-    parts = [f"Hello,\n\nWe are dealing with an email security incident at {org}. Please read this before you open, "
-             "answer or act on any of the messages below.\n"]
+    parts = [t["staff_intro"].format(org=org)]
     if accounts:
-        parts.append(f"* Messages from {', '.join(accounts)}"
-                     + (f" between {day(first)} and {day(last)}" if first else "")
-                     + " may have been sent by an attacker, not by your colleague. Don't open their links or "
-                       "attachments, and don't act on payment or bank-detail requests in them.")
+        between = t["between"].format(first=day(first, lang), last=day(last, lang)) if first else ""
+        parts.append(t["staff_accounts"].format(accounts=", ".join(accounts), between=between))
     for click in case.get("clicks") or []:
         email = click.get("email")
         if email:
-            parts.append(f"* The email from {line(email['sender'])} with the subject \"{line(email['subject'], 120)}\" "
-                         f"({day(email['received'])}) is a phishing email. If you clicked its link and entered your "
-                         "password, tell us now. Then delete it.")
+            parts.append(t["staff_lure"].format(sender=line(email["sender"]), subject=line(email["subject"], 120),
+                                                received=day(email["received"], lang)))
     for entry in (case.get("money") or {}).get("lookalikes", []):
-        parts.append(f"* Mail from {line(entry['domain'])} imitates {line(entry['imitates'])}. Don't reply to it or "
-                     "pay anything it asks for. Call the real company on a number you already have.")
-    parts.append("\nIf you did any of these things, don't be embarrassed: tell us"
-                 + (f" ({line(contact, 160)})" if contact else "") + " so we can act quickly.\n\nThank you.\n")
-    return "Security notice: suspicious email to watch out for", "\n".join(parts)
+        parts.append(t["staff_lookalike"].format(domain=line(entry["domain"]), imitates=line(entry["imitates"])))
+    parts.append(t["staff_close"].format(contact=t["staff_contact"].format(contact=line(contact, 160)) if contact else ""))
+    return t["staff_subject"], "\n".join(parts)
 
 
 def _cite(ids: list[str], limit: int = 6) -> str:
@@ -244,7 +242,10 @@ def eml(to: list[str], subject: str, body: str) -> bytes:
     return bytes(message)
 
 
-def write_letters(case: dict[str, Any], out: Path, org: str | None = None, contact: str | None = None) -> list[str]:
+def write_letters(case: dict[str, Any], out: Path, org: str | None = None, contact: str | None = None,
+                  lang: str = "en") -> list[str]:
+    if lang not in LANGUAGES:
+        raise ValueError(f"Unknown language {lang!r}; choose from {', '.join(LANGUAGES)}.")
     out.mkdir(parents=True, exist_ok=True)
     name = _org(case, org)
     written = []
@@ -256,7 +257,7 @@ def write_letters(case: dict[str, Any], out: Path, org: str | None = None, conta
         (out / "external").mkdir(exist_ok=True)
         index += ["## Outside the organisation", ""]
     for party in parties:
-        subject, body = external_letter(case, party, name, contact)
+        subject, body = external_letter(case, party, name, contact, lang)
         stem = _SAFE.sub("_", (party["address"] or party["domain"] or "party").lower()).strip("._")
         (out / "external" / f"{stem}.txt").write_text(f"Subject: {subject}\n\n{body}", encoding="utf-8")
         (out / "external" / f"{stem}.eml").write_bytes(eml([party["address"]] if party["address"] else [], subject, body))
@@ -264,7 +265,7 @@ def write_letters(case: dict[str, Any], out: Path, org: str | None = None, conta
         who = party["address"] or f"your usual contact at {party['domain']}"
         why = ("their domain was imitated" if party["kind"] == "imitated" else "they received mail from a compromised account")
         index.append(f"- `external/{stem}.txt`: to {who}, because {why}.")
-    notice = staff_notice(case, name, contact)
+    notice = staff_notice(case, name, contact, lang)
     if notice:
         recipients = staff_recipients(case)
         subject, body = notice

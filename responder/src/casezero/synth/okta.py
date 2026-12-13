@@ -40,7 +40,7 @@ class OktaLog:
 
     def event(self, when: datetime, event_type: str, user: str, ip: str, agent: str, *, result: str = "SUCCESS",
               reason: str | None = None, factor: str | None = None, session: str | None = None,
-              app: str | None = None, message: str = "", label: str | None = None) -> str:
+              app: str | None = None, message: str = "", label: str | None = None, device: str | None = None) -> str:
         record_id = str(uuid.UUID(int=self.rng.getrandbits(128), version=4))
         context = self.ip_context.get(ip, {})
         debug: dict[str, Any] = {"requestUri": "/api/v1/authn"}
@@ -63,6 +63,8 @@ class OktaLog:
             "transaction": {"type": "WEB", "id": record_id[:20]},
             "target": [{"type": "AppInstance", "displayName": app}] if app else [],
         }
+        if device:  # Okta Verify registered device (LogEvent "device"), present only on the user's own machine
+            record["device"] = {"id": device, "name": "Workstation", "os_platform": "WINDOWS", "managed": True}
         self.records.append(record)
         if label == "malicious":
             self.malicious.append(record_id)
@@ -70,15 +72,17 @@ class OktaLog:
             self.benign_controls.append(record_id)
         return record_id
 
-    def login(self, when: datetime, user: str, ip: str, agent: str, label: str | None = None) -> None:
+    def login(self, when: datetime, user: str, ip: str, agent: str, label: str | None = None,
+              device: str | None = None) -> None:
         session = "102" + uuid.UUID(int=self.rng.getrandbits(128)).hex[:22]
         self.event(when - timedelta(seconds=40), "system.push.send_factor_verify_push", user, ip, agent,
                    factor="OKTA_VERIFY_PUSH", label=label)
         self.event(when - timedelta(seconds=20), "user.authentication.auth_via_mfa", user, ip, agent,
                    factor="OKTA_VERIFY_PUSH", session=session, label=label)
-        self.event(when - timedelta(seconds=10), "user.session.start", user, ip, agent, session=session, label=label)
+        self.event(when - timedelta(seconds=10), "user.session.start", user, ip, agent, session=session, label=label,
+                   device=device)
         self.event(when, "user.authentication.sso", user, ip, agent, session=session, app="Microsoft Office 365",
-                   label=label)
+                   label=label, device=device)
 
 
 def build(signins: list[dict[str, Any]], attack: dict[str, Any] | None, ip_context: dict[str, dict[str, Any]],
@@ -98,7 +102,7 @@ def build(signins: list[dict[str, Any]], attack: dict[str, Any] | None, ip_conte
             denied_once = True
             log.event(when - timedelta(minutes=1), "user.mfa.okta_verify.deny_push", user, ip, agent, result="FAILURE",
                       reason="INVALID_CREDENTIALS", factor="OKTA_VERIFY_PUSH", label="benign_control")
-        log.login(when, user, ip, agent)
+        log.login(when, user, ip, agent, device=(record.get("deviceDetail") or {}).get("deviceId") or None)
     if attack:
         signin = next(r for r in signins if r["id"] == attack["federated_signins"][0])
         when, user, ip, agent = _parse(signin["createdDateTime"]), signin["userPrincipalName"], signin["ipAddress"], signin["userAgent"]

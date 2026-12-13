@@ -136,6 +136,7 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         "behaviors": clean_str(debug.get("behaviors") or _flat(record, "debugContext.debugData.behaviors"), 512),
         "session_id": clean_str(_flat(record, "authenticationContext.externalSessionId"), 128),
         "credential_type": clean_str(_flat(record, "authenticationContext.credentialType"), 64),
+        "device_id": clean_str(_flat(record, "device.id"), 128),
         "device_os": clean_str(_flat(record, "client.userAgent.os"), 128),
         "device_browser": clean_str(_flat(record, "client.userAgent.browser"), 128),
         "city": clean_str(_flat(record, "client.geographicalContext.city"), 128),

@@ -75,6 +75,7 @@ def _cmd_triage(args: argparse.Namespace) -> int:
                 tenant_domains=tuple(args.domain or ()),
                 allowlist=Path(args.allow) if getattr(args, "allow", None) else None,
                 intel=tuple(Path(p) for p in (getattr(args, "intel", None) or ())),
+                checks=tuple(Path(p) for p in (getattr(args, "checks", None) or ())),
             )
         )
     except (NotADirectoryError, FileNotFoundError, InputLimitError, ValueError) as exc:
@@ -235,7 +236,7 @@ def _cmd_letters(args: argparse.Namespace) -> int:
         return 2
     case = json.loads(case_path.read_text(encoding="utf-8"))
     out = Path(args.out) if args.out else case_path.parent / "letters"
-    files = write_letters(case, out, org=args.org, contact=args.contact)
+    files = write_letters(case, out, org=args.org, contact=args.contact, lang=args.lang)
     print(f"Wrote {len(files)} draft file(s) to {out}. Nothing has been sent: read and edit each draft, then send it "
           "yourself.")
     return 0
@@ -291,6 +292,55 @@ def _cmd_decide(args: argparse.Namespace) -> int:
     allow = combined_allowlist(folder, Path(args.allow) if args.allow else None)
     return main(["triage", args.evidence, "--out", str(folder), "--allow", str(allow)]
                 + (["--ip-context", args.ip_context] if args.ip_context else []))
+
+
+def _cmd_version(args: argparse.Namespace) -> int:
+    import platform
+
+    try:
+        from casezero import _build  # written by the release workflow
+
+        commit, built = _build.COMMIT, f"release build of commit {_build.COMMIT}"
+    except ImportError:
+        commit, built = None, "source checkout (not a release build)"
+    from casezero.detections import PACK_VERSION
+
+    print(f"case-zero {__version__}")
+    print(f"Build:           {built}")
+    print(f"Detection pack:  {PACK_VERSION[:16]}")
+    print(f"Python:          {platform.python_version()} on {platform.system()} {platform.machine()}")
+    if commit:
+        print("Verify this download:")
+        print("  sha256sum -c SHA256SUMS            (or Get-FileHash case-zero.exe on Windows)")
+        print("  gh attestation verify case-zero.exe --repo danielguillaumont/case-zero")
+        print(f"  https://github.com/danielguillaumont/case-zero/tree/{commit}")
+    return 0
+
+
+def _cmd_checks(args: argparse.Namespace) -> int:
+    from casezero.checks import CheckError, load, run_examples
+
+    try:
+        checks = load([Path(p) for p in args.paths])
+    except (CheckError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.checks_command == "list":
+        for check in checks.checks:
+            ops = ", ".join(sorted(check.operations)) or "any operation"
+            print(f"{check.id}  [{check.severity}] {check.title}")
+            print(f"    {check.file}: {', '.join(s.value for s in check.logs)}; {ops}; {len(check.where)} condition(s)"
+                  + (f"; {check.count} per {check.per}" + (f" within {check.within}" if check.within else "")
+                     if check.count > 1 or check.within else ""))
+        print(f"{len(checks.checks)} check(s) in {len(checks.files)} file(s), set {checks.sha256[:16]}")
+        return 0
+    results = run_examples(checks)
+    for r in results:
+        mark = "ok  " if r["ok"] else "FAIL"
+        print(f"{mark} {r['check']} example {r['example']}" + (f": {r['reason']}" if r["reason"] else ""))
+    failed = sum(not r["ok"] for r in results)
+    print(f"{len(results) - failed} of {len(results)} example(s) passed across {len(checks.checks)} check(s).")
+    return 1 if failed else 0
 
 
 def _cmd_intel(args: argparse.Namespace) -> int:
@@ -413,7 +463,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"error: --seeds: {exc}", file=sys.stderr)
         return 2
-    result = evaluate(seeds, randomize=not args.fixed)
+    result = evaluate(seeds, randomize=not args.fixed, noise=args.noise)
     text = markdown(result)
     print(text, end="")
     if args.out:
@@ -567,6 +617,8 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--allow", help="Allowlist TOML of known networks, planned travel and sanctioned automation.")
     triage_cmd.add_argument("--intel", action="append", help="Attacker-infrastructure feed from 'case-zero intel export' "
                                                          "(repeatable).")
+    triage_cmd.add_argument("--checks", action="append", help="Folder or file of your own checks in TOML (repeatable). "
+                                                          "Test them with 'case-zero checks test'.")
     triage_cmd.add_argument("--previous", help="An earlier case.json for this tenant: adds a 'Since last run' section.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
@@ -607,6 +659,17 @@ def build_parser() -> argparse.ArgumentParser:
     app_cmd.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (default: a free one).")
     app_cmd.add_argument("--no-browser", action="store_true", help="Print the link instead of opening the browser.")
     app_cmd.set_defaults(func=_cmd_app)
+    version_cmd = commands.add_parser("version", help="Show the version, the build's commit and how to verify the download.")
+    version_cmd.set_defaults(func=_cmd_version)
+
+    checks_cmd = commands.add_parser("checks", help="Your own checks as TOML: list them, or test them against their examples.")
+    checks_sub = checks_cmd.add_subparsers(dest="checks_command", required=True)
+    for name, text in (("test", "Run every check against the examples in its expect blocks."),
+                       ("list", "List the checks and what they look at.")):
+        sub = checks_sub.add_parser(name, help=text)
+        sub.add_argument("paths", nargs="+", help="Check files or folders of *.toml files.")
+        sub.set_defaults(func=_cmd_checks)
+
     intel_cmd = commands.add_parser("intel", help="Export attacker infrastructure from cases, to use with triage --intel.")
     intel_sub = intel_cmd.add_subparsers(dest="intel_command", required=True)
     intel_export = intel_sub.add_parser("export", help="Write a feed of attacker IPs, hosts, senders and domains.")
@@ -631,6 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
     letters_cmd.add_argument("--org", help="Your organisation's name as it should appear in the letters.")
     letters_cmd.add_argument("--contact", help="How people should reach you, e.g. a name and a phone number they know.")
     letters_cmd.add_argument("--out", help="Output folder (default: letters/ next to case.json).")
+    letters_cmd.add_argument("--lang", choices=("en", "fr", "es", "de"), default="en",
+                             help="Language of the partner and staff letters (the insurer summary stays in English).")
     letters_cmd.set_defaults(func=_cmd_letters)
     watch_cmd = commands.add_parser("watch", help="One scheduled pass over many tenants: triage, compare, alert on change.")
     watch_cmd.add_argument("config", help="watch.json listing the tenants, the state folder and an optional webhook.")
@@ -655,6 +720,8 @@ def build_parser() -> argparse.ArgumentParser:
     eval_cmd = commands.add_parser("evaluate", help="Grade the detection pack on held-out synthetic incidents.")
     eval_cmd.add_argument("--seeds", default="1001-1100", help="Seed range or list, e.g. 1001-1100 or 5,9,12.")
     eval_cmd.add_argument("--fixed", action="store_true", help="Use the fixed attacker values the tests use.")
+    eval_cmd.add_argument("--noise", action="store_true", help="Add the benign mess of a real tenant: carrier IP churn, "
+                                                               "VPN, travel, shared mailboxes, service accounts, resets.")
     eval_cmd.add_argument("--out", help="Write the scoreboard as Markdown, plus a .json beside it.")
     eval_cmd.add_argument("--min-detection", type=float, default=0.0, help="Fail below this victim detection rate (0-1).")
     eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")
