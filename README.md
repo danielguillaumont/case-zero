@@ -310,7 +310,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v6 added footholds older than the logs, multi-tenant sweeps, run-to-run diffs, hunting queries and the guided mode ([v6 plan](docs/roadmap/v6-plan.md)). v7 is next.
+See the [changelog](CHANGELOG.md) for what shipped in each release. v6 added footholds older than the logs, multi-tenant sweeps, run-to-run diffs, hunting queries and the guided mode ([v6 plan](docs/roadmap/v6-plan.md)). Next is v7, laid out in the [v7 plan](docs/roadmap/v7-plan.md): Google Workspace, Okta in front of Microsoft 365, lookalike domains and the money trail, and a signed chain-of-custody bundle.
 
 ## Security
 
