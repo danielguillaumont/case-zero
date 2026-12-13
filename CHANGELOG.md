@@ -4,6 +4,21 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [18.0.0] - 2026-12-13
+
+v18 answers the question every incident ends with: how did they get in, and could it happen again? Details are in [docs/root-cause.md](docs/root-cause.md).
+
+### Added
+
+- **Root cause.** Every serious finding now points at the control that blocks its technique, and the report names the one that would have stopped the attack: the control behind the earliest serious way in. A new "Root cause and what would have stopped it" section lists every control behind a finding, its status, the accounts it would have protected and the exact setting to change. `triage` prints the root cause under the verdict.
+- **The tenant's settings, checked.** `case-zero collect` now also reads the Conditional Access policies, the consent policy, the authentication methods policy and security defaults into `evidence/TenantConfiguration/` (read-only, `Policy.Read.All`). Ten controls are checked against them: phishing-resistant MFA, token protection or managed devices, the device code flow, number matching, MFA for everyone, legacy authentication, user consent, Microsoft's developer tools, security info registration and device registration. Each is marked gap confirmed, partly in place, in place, or check by hand when the export can't show it. Report-only and disabled policies don't count. A setting the account can't read is recorded in `collection.json`, not fatal.
+- **`case-zero posture`.** The same checks on the settings alone, before an incident. It accepts an evidence folder, a ZIP or the `TenantConfiguration` folder, prints every gap with its fix, exits 1 when a gap is confirmed, and has `--json`.
+- **Demos carry settings.** `demo` and `generate --posture` write a tenant configuration where each attack's gap is open, so every sample report shows a confirmed root cause. The open datasets are unchanged byte for byte.
+
+### Changed
+
+- `case.json` schema 1.6 adds `posture`. Configuration files are hashed into the scope with `"role": "configuration"` and are not parsed as log records.
+
 ## [17.0.0] - 2026-12-13
 
 v17 puts Case Zero in a browser tab. There is nothing to install and nothing to upload.

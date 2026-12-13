@@ -17,11 +17,13 @@ from typing import Any
 from casezero.model import PLATFORMS, Event, Provenance, Source, canonical_hash, platforms_of
 from casezero.parsers import PARSERS
 from casezero.parsers.mailbox_state import SNAPSHOT
+from casezero.posture import CONFIG_FILES, CONFIG_FOLDER, load_config
 from casezero.browser import HistoryError, is_history, iter_history
 from casezero.reader import InputLimitError, ReadIssue, iter_records
 
 EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
 MAX_FILES = 10_000
+CONFIG_PATHS = {f"{CONFIG_FOLDER}/{name}" for name in CONFIG_FILES.values()}
 
 
 
@@ -38,6 +40,7 @@ class FileReport:
     rejected: int = 0
     sources: dict[str, int] = field(default_factory=dict)
     skipped_reason: str | None = None
+    role: str = "logs"
 
 
 @dataclass(slots=True)
@@ -46,6 +49,7 @@ class IngestResult:
     events: list[Event]
     files: list[FileReport]
     issues: list[ReadIssue]
+    configuration: dict[str, Any] | None = None
 
     def summary(self) -> dict[str, Any]:
         by_source = Counter(event.source.value for event in self.events)
@@ -109,6 +113,10 @@ def ingest(root: Path) -> IngestResult:
         name = path.relative_to(root).as_posix()
         report = FileReport(path=name, sha256=_sha256_file(path), bytes=path.stat().st_size)
         reports.append(report)
+        if name in CONFIG_PATHS:
+            # Tenant settings are read whole by the posture check, not parsed as log records.
+            report.role = "configuration"
+            continue
         sources: Counter[str] = Counter()
         try:
             records = iter_history(path, name) if is_history(path) else iter_records(path, name, issues)
@@ -140,7 +148,7 @@ def ingest(root: Path) -> IngestResult:
 
     events = _stamp_snapshots(events)
     events.sort(key=lambda event: (event.timestamp, event.source.value, event.provenance.record_sha256))
-    return IngestResult(root=str(root), events=events, files=reports, issues=issues)
+    return IngestResult(root=str(root), events=events, files=reports, issues=issues, configuration=load_config(root))
 
 
 def _stamp_snapshots(events: list[Event]) -> list[Event]:

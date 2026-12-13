@@ -115,6 +115,7 @@ def render(case: dict[str, Any]) -> str:
     parts.append(_money(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
+    parts.append(_root_cause(case))
     parts.append(_leads(case))
     parts.append(_limitations(case))
     parts.append(_suppressed(case))
@@ -297,12 +298,50 @@ def _leads(case: dict[str, Any]) -> str:
     ])
 
 
+POSTURE_MARK = {"gap": ("v-red", "Gap confirmed"), "partial": ("v-yellow", "Partly in place"),
+                "in_place": ("v-green", "In place"), "not_in_export": ("v-orange", "Check by hand")}
+
+
+def _root_cause(case: dict[str, Any]) -> str:
+    posture = case.get("posture")
+    if not posture or not (posture["controls"] or posture["checks"]):
+        return ""
+    root = posture.get("root_control")
+    rows = "".join(
+        f'<tr><td>{"<strong>" if c["control"] == root else ""}{e(c["title"])}{"</strong>" if c["control"] == root else ""}'
+        f'<br><span class="muted">{e(c["stops"])}</span></td>'
+        f'<td><span class="pill {POSTURE_MARK[c["status"]][0]}">{POSTURE_MARK[c["status"]][1]}</span></td>'
+        f'<td>{e(c["shows"])}</td><td>{e(c["how"])}</td><td>{e(", ".join(c["accounts"]))}</td></tr>'
+        for c in posture["controls"]
+    )
+    extra = [c for c in posture["checks"] if c["control"] not in {x["control"] for x in posture["controls"]}]
+    checks = "".join(
+        f'<tr><td>{e(c["title"])}</td><td><span class="pill {POSTURE_MARK[c["status"]][0]}">{POSTURE_MARK[c["status"]][1]}</span></td>'
+        f'<td>{e(c["shows"])}</td><td>{e(c["how"])}</td></tr>'
+        for c in extra
+    )
+    source = ("Checked against the tenant configuration exported with the logs ("
+              f'{e(", ".join(posture["configuration_files"]))}).' if posture["configuration"] else
+              "The evidence carries no tenant configuration, so each control is marked for checking by hand. "
+              "Run <code>case-zero collect</code> with Policy.Read.All to have these checked for you.")
+    head = '<th>Control</th><th>Status</th><th>What the tenant shows</th><th>How to close it</th>'
+    return "\n".join([
+        '<section id="rootcause"><h2>Root cause and what would have stopped it</h2>',
+        f'<p class="lead">{e(posture["root_cause"])}</p>' if posture["root_cause"] else '',
+        f'<p class="muted">{source}</p>',
+        (f'<table class="grid"><thead><tr>{head}<th>Accounts</th></tr></thead><tbody>{rows}</tbody></table>') if rows else '',
+        (f'<h3>Other hardening checks</h3><table class="grid"><thead><tr>{head}</tr></thead><tbody>{checks}</tbody></table>')
+        if checks else '',
+        '</section>',
+    ])
+
+
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
     links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("rootcause", "Root cause"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -838,6 +877,7 @@ section {{ background:var(--card); border:1px solid var(--line); border-radius:1
 .conf {{ font-size:12px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }}
 .v-yellow {{ border-color:var(--yellow); }} .v-yellow .vtext, .pill.v-yellow {{ color:var(--yellow); }}
 .v-green {{ border-color:var(--green); }} .v-green .vtext, .pill.v-green {{ color:var(--green); }}
+.lead {{ font-size:17px; font-weight:600; }}
 .pill {{ font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }}
 .qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }}
 .qa {{ display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); }} .qa:first-child {{ border-top:0; }}

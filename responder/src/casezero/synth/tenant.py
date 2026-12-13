@@ -1131,12 +1131,13 @@ ATTACKS = {
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
              randomize: bool = False, message_trace: bool = False, snapshot: bool = False,
-             web: bool = False, noise: bool = False, evasive: bool = False) -> dict[str, Any]:
+             web: bool = False, noise: bool = False, evasive: bool = False, posture: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
     naming from a separate random stream (see ``casezero.synth.variants``).
     ``noise`` adds the benign mess of a real tenant (see ``casezero.synth.noise``).
+    ``posture`` writes the tenant's security settings beside the logs (see ``casezero.synth.posture``).
     """
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
@@ -1247,6 +1248,10 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         truth["malicious_record_ids"] = {**truth["malicious_record_ids"], "okta": log.malicious}
         truth["benign_control_record_ids"] = {**truth["benign_control_record_ids"], "okta": log.benign_controls}
         truth["counts"]["okta"] = len(log.records)
+    if posture:
+        from casezero.synth import posture as settings
+
+        truth["configuration"] = settings.write(scenario, evidence)
     if endpoint:
         from casezero.synth.endpoint import write_timeline
 
