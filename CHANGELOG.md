@@ -4,6 +4,14 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+### Changed
+
+- **The site is live.** [case-zero-nine.vercel.app](https://case-zero-nine.vercel.app) now serves the Case Zero site and the in-browser lab, built from `main`, in place of the v2 SOC simulator. `frontend/` is the deploy root: it builds `site/`, checks the bundled version and serves the static files with headers that stop framing. The Frontend Build CI job runs the same build. v2 stays in the history and its release.
+
+### Security
+
+- **The lab's worker checks who is talking to it.** It ignores messages from another origin and any request the lab never sends.
+
 ## [20.0.0] - 2026-12-13
 
 v20 is about scale and about explaining the build: parallel parsing, a faster screen for text aimed at AI tools, root causes across a portfolio, and an architecture document.
