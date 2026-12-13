@@ -4,6 +4,23 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-13
+
+v8 turns the answer into action. Case Zero still never changes a tenant or sends a message, but every step a person takes after the verdict is now prepared and checkable: reviewed containment scripts that do nothing until you say so, the phishing click that started it all and the other people who got the same email, a scheduled watch over many tenants that speaks up only when something gets worse, and drafted letters for partners, staff and the insurer. The plan is in [docs/roadmap/v8-plan.md](docs/roadmap/v8-plan.md).
+
+### Added
+
+- **`case-zero contain`** writes a containment pack per compromised account: a PowerShell script that is a dry run unless you pass `-Apply`, saves the account's current state to `before.json` first, and acts only on the exact rule, forwarding address, app consent and mailbox permission the case names, stopping if anything changed since triage. Tenant-wide steps and anything the logs can't pin down are manual checklist items. Google Workspace accounts get an Admin console checklist. CI parses every generated script with the PowerShell parser and runs it against stubs.
+- **The click.** Browser history (Chromium `History`, Firefox `places.sqlite`, read from a copy) and web proxy or DNS logs join the evidence. `web.phishing_click` finds the sign-in page on a non-identity host, with a second sign of phishing, that an unfamiliar sign-in followed within six hours. The case (schema 1.3, new `clicks`) names the email that carried it and everyone else who received it, the first-access answer starts at the click, and the URL, host and sender land in the indicators and STIX bundle. On 100 held-out seeds per scenario, all 300 planted clicks were traced at 99.3% precision (2 extra findings in 1,500 cases), with no innocent account flagged.
+- **`case-zero watch`** makes one scheduled pass over many tenants from drop folders or read-only Google Workspace and Okta collection, skips unchanged evidence, keeps each case, and alerts only on change for the worse: a newly compromised account, a new rule or forwarding in place, a new lookalike domain, a new click. Alerts go to `alerts.jsonl` and optionally to a webhook (JSON, Slack or Teams) that carries counts, not account names, unless you ask. `--schedule` prints the Task Scheduler and cron lines.
+- **`case-zero letters`** drafts, and never sends, a warning to every outside recipient of the attacker's mail and every imitated partner, a notice for affected staff, and an incident summary for the insurer or counsel with evidence IDs beside each part. Plain text and unsent `.eml` drafts.
+- Synthetic browser history and proxy logs for every scenario, with the lure email in the message trace for the adversary-in-the-middle ones. The published datasets still rebuild byte for byte.
+
+### Changed
+
+- The guide points to `contain` and `letters` once an account is affected.
+- The detection pack fingerprint now covers the click scoring rules as well as the detections.
+
 ## [7.0.0] - 2026-12-13
 
 v7 takes Case Zero past Microsoft-only tenants and past the mailbox to the money. It triages Google Workspace from the Reports API. It reads the Okta System Log when Okta is the identity provider in front of Microsoft 365. It lists who to call about payments and finds lookalike domains in the mail flow, even when no mailbox was taken. And it writes a signed chain-of-custody record an insurer or lawyer can check. The plan is in [docs/roadmap/v7-plan.md](docs/roadmap/v7-plan.md).
