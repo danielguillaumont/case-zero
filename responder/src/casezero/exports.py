@@ -111,6 +111,12 @@ def indicators(case: dict[str, Any]) -> list[dict[str, Any]]:
         if f["detection"] in OAUTH_GRANTS:
             add("oauth-app-id", facts.get("app_id"), f"OAuth app '{facts.get('app')}' granted {', '.join(facts.get('scopes', []))}",
                 f["timestamp"], f["user"])
+    for c in case.get("clicks") or []:
+        add("url", c.get("url"), "Phishing page the victim visited", c["visited"], c["user"])
+        add("domain-name", c.get("host"), "Host of the phishing page", c["visited"], c["user"])
+        if c.get("email") and not c["email"].get("known_sender"):
+            add("email-addr", c["email"]["sender"], f"Sender of the phishing email '{c['email']['subject']}'",
+                c["email"]["received"], c["user"])
     for app_id in case.get("blast_radius", {}).get("indicators", {}).get("oauth_app_ids", []):
         add("oauth-app-id", app_id, "OAuth app used by the attacker", case["scope"]["first_event"] or "", None)
     rows = []
@@ -124,10 +130,11 @@ def indicators_csv(case: dict[str, Any]) -> str:
 
 
 def stix_bundle(case: dict[str, Any]) -> dict[str, Any]:
-    """STIX 2.1 indicators for the values that STIX patterns cover: IPs and email addresses."""
+    """STIX 2.1 indicators for the values that STIX patterns cover: IPs, email addresses, URLs and domains."""
     created = case["scope"]["last_event"] or case["scope"]["first_event"] or "1970-01-01T00:00:00Z"
     created = created if "." in created else created.replace("Z", ".000Z")
-    patterns = {"ipv4-addr": "ipv4-addr:value", "ipv6-addr": "ipv6-addr:value", "email-addr": "email-addr:value"}
+    patterns = {"ipv4-addr": "ipv4-addr:value", "ipv6-addr": "ipv6-addr:value", "email-addr": "email-addr:value",
+                "url": "url:value", "domain-name": "domain-name:value"}
     objects: list[dict[str, Any]] = []
     for row in indicators(case):
         path = patterns.get(row["type"])

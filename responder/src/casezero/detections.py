@@ -20,15 +20,17 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from casezero import click
 from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
 
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
     try:
-        return resources.files("casezero").joinpath("detections.py").read_bytes()
+        root = resources.files("casezero")
+        return root.joinpath("detections.py").read_bytes() + root.joinpath("click.py").read_bytes()
     except (FileNotFoundError, OSError, TypeError):
-        return Path(__file__).read_bytes()
+        return Path(__file__).read_bytes() + Path(__file__).with_name("click.py").read_bytes()
 
 
 PACK_VERSION = hashlib.sha256(_pack_source()).hexdigest()
@@ -988,6 +990,53 @@ def _hayabusa(ctx: Context):
             [e.event_id for e in events][:200], sorted({e.ip for e in events if e.ip}),
             {"host": host, "level": level, "tactics": tactics, "users": users, "rule_file": events[0].details.get("rule_file")},
         )
+
+
+# ------------------------------------------------------------------ the click
+
+
+@detection(
+    "web.phishing_click", "Visit to a phishing sign-in page", "initial_access", (Source.WEB,),
+    "A visit, in browser history or proxy or DNS logs, to a sign-in page on a host that isn't an identity provider's, "
+    "with another sign of phishing (free hosting, a lookalike name, a bare IP, a shortener or the user's address in "
+    "the URL). High when an unfamiliar sign-in to the same account follows within six hours, low otherwise.",
+)
+def _phishing_click(ctx: Context):
+    signins = defaultdict(list)
+    for event in ctx.signins():
+        if event.success is not False and event.user:
+            signins[event.user].append(event)
+    for user, visits in _group([e for e in ctx.by_source(Source.WEB) if e.user], lambda e: e.user).items():
+        candidates: dict[str, list[tuple[Event, dict[str, str]]]] = defaultdict(list)
+        for index, visit in enumerate(visits):
+            found = click.signals(visit, user, ctx.tenant_domains, visits[max(0, index - 20):index])
+            if click.is_candidate(found):
+                candidates[str(visit.details.get("host"))].append((visit, found))
+        for host, hits in candidates.items():
+            visit, found, follow = hits[0][0], hits[0][1], None
+            for candidate, reasons in hits:
+                follow = next((s for s in signins.get(user, [])
+                               if candidate.timestamp < s.timestamp <= candidate.timestamp + click.WINDOW
+                               and _actor_signal(ctx, s, at_the_time=True)[0]), None)
+                if follow:
+                    visit, found = candidate, reasons
+                    break
+            facts = click.facts(visit, found)
+            if follow:
+                minutes = int((follow.timestamp - visit.timestamp).total_seconds() // 60)
+                facts.update(followed_by=follow.event_id, signin_ip=follow.ip, minutes_before_signin=minutes)
+            via = [e.event_id for e in visits if visit.timestamp - click.REDIRECT_GAP <= e.timestamp < visit.timestamp
+                   and click.is_shortener(str(e.details.get("host") or ""))] if "redirect" in found else []
+            same = via + [visit.event_id] + [e.event_id for e in visits
+                                             if str(e.details.get("host") or "") == host and e is not visit]
+            yield Finding(
+                "web.phishing_click", "Visit to a phishing sign-in page", "high" if follow else "low", "initial_access",
+                user, visit.timestamp,
+                f"Visited {host} ({'; '.join(facts['reasons'])})"
+                + (f", {facts['minutes_before_signin']} minutes before a sign-in from {_ip_label(ctx, follow.ip)}."
+                   if follow else ". No unfamiliar sign-in followed it."),
+                same[:20], [], facts,
+            )
 
 
 # -------------------------------------------------------------------- helpers

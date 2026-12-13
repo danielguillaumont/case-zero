@@ -406,7 +406,7 @@ def _cmd_bench(args: argparse.Namespace) -> int:
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
-    generate(args.scenario, args.seed, out, message_trace=True, snapshot=True)
+    generate(args.scenario, args.seed, out, message_trace=True, snapshot=True, web=True)
     print(f"Generated a synthetic '{args.scenario}' incident in {out / 'evidence'}")
     args.evidence = str(out / "evidence")
     args.ip_context = str(out / "ground_truth.json")

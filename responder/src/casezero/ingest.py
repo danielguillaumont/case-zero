@@ -17,6 +17,7 @@ from typing import Any
 from casezero.model import PLATFORMS, Event, Provenance, Source, canonical_hash, platforms_of
 from casezero.parsers import PARSERS
 from casezero.parsers.mailbox_state import SNAPSHOT
+from casezero.browser import HistoryError, is_history, iter_history
 from casezero.reader import InputLimitError, ReadIssue, iter_records
 
 EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
@@ -87,7 +88,7 @@ def _candidate_files(root: Path) -> list[Path]:
     for path in sorted(root.rglob("*")):
         if path.is_symlink() or not path.is_file():
             continue
-        if path.suffix.lower() in EXTENSIONS:
+        if path.suffix.lower() in EXTENSIONS or is_history(path):
             files.append(path)
         if len(files) > MAX_FILES:
             raise InputLimitError(f"Evidence folder has more than {MAX_FILES} log files.")
@@ -110,7 +111,8 @@ def ingest(root: Path) -> IngestResult:
         reports.append(report)
         sources: Counter[str] = Counter()
         try:
-            for locator, record in iter_records(path, name, issues):
+            records = iter_history(path, name) if is_history(path) else iter_records(path, name, issues)
+            for locator, record in records:
                 report.records += 1
                 parser = next((candidate for candidate in PARSERS if candidate.matches(record)), None)
                 if parser is None:
@@ -131,7 +133,7 @@ def ingest(root: Path) -> IngestResult:
                     events.append(event)
                     sources[event.source.value] += 1
                 report.parsed += 1
-        except InputLimitError as exc:
+        except (InputLimitError, HistoryError) as exc:
             report.skipped_reason = str(exc)
             issues.append(ReadIssue(name, "file", str(exc)))
         report.sources = dict(sorted(sources.items()))
