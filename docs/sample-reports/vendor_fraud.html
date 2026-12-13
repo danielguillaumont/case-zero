@@ -90,7 +90,7 @@ table.evidence tr:target td { background:var(--hit); }
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 00:43:00 UTC to 2026-11-15 20:29:00 UTC &middot; 1,899 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 00:43:00 UTC to 2026-11-15 20:29:00 UTC &middot; 1,069 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-green">
 <div class="vlabel">Overall verdict</div><div class="vtext">No evidence of compromise in these logs</div>
@@ -101,7 +101,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section class="coverage" id="coverage"><h2>What the evidence covers</h2>
 <p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
 <table class="grid"><thead><tr><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
-<tbody><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>592 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>123 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>4 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>292 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>187 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>350 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>6 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>123 of 123 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+<tbody><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>592 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>123 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>4 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>292 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>187 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>350 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-yellow">Check</span></td><td>Not provided. Add Get-InboxRule and Get-Mailbox exports (or run collect) to catch rules and forwarding created before the logs begin.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>123 of 123 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
 
 </section>
 
@@ -121,38 +121,21 @@ table.evidence tr:target td { background:var(--hit); }
 
 <section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th scope="col">IP</th><th scope="col">Network</th><th scope="col">ASN</th><th scope="col">Country</th><th scope="col">Hosting/VPN</th></tr></thead><tbody>
-<tr><td><code>203[.]0[.]113[.]50</code></td><td>Example Hotel Wi-Fi</td><td>AS64502</td><td>US</td><td>no</td></tr>
+<tr><td><code>203[.]0[.]113[.]50</code></td><td></td><td>AS64502</td><td>US</td><td>no</td></tr>
 </tbody></table>
 <ul></ul></section>
 
 <section id="workbench"><h2>Workbench</h2>
-<p class="muted">All 24 records the case cites, across every log, in time order. Click any value to pivot to everything else it touched; click more to narrow. Tick records and export them for your notes.</p>
+<p class="muted">All 7 records the case cites, across every log, in time order. Click any value to pivot to everything else it touched; click more to narrow. Tick records and export them for your notes.</p>
 <div class="filters"><span>Pivots: <span id="pivots" class="muted">none</span></span> <span class="muted"><span id="wb-shown"></span> shown</span> <button type="button" id="wb-clear">Clear pivots</button> <button type="button" id="wb-export">Export ticked as CSV</button></div>
 <div class="wb-scroll"><table class="grid workbench"><thead><tr><th scope="col"></th><th scope="col">Time</th><th scope="col">Log</th><th scope="col">Operation</th><th scope="col">Account</th><th scope="col">IP</th><th scope="col">Network</th><th scope="col">Session</th><th scope="col">App</th><th scope="col">Host</th><th scope="col">Message</th><th scope="col">Record</th></tr></thead><tbody>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:1d5f8a7bfb3c767c" data-time="2026-11-02T13:15:47Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-02 13:15:47 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:1d5f8a7bfb3c767c">1d5f8a7b</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="bit.ly" data-message="" data-id="web:d70e2c0f0d29c254" data-time="2026-11-02T17:12:00Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-02 17:12:00 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="bit.ly" title="Show everything with this host">bit.ly</button></td><td></td><td><a class="ev" href="#ev-web:d70e2c0f0d29c254">d70e2c0f</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:272b1f16553881c9" data-time="2026-11-02T17:13:08Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-02 17:13:08 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:272b1f16553881c9">272b1f16</a></td></tr>
 <tr data-account="quinn.larsen@northwind-dental.example" data-ip="198.51.100.20" data-asn="" data-session="" data-app="" data-host="" data-message="" data-id="entra_audit:f4ec4f1d4870cfc2" data-time="2026-11-03T14:05:00Z" data-source="entra_audit" data-op="User registered security info"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="198.51.100.20" title="Show everything with this ip">198.51.100.20</button></td><td></td><td></td><td></td><td></td><td></td><td><a class="ev" href="#ev-entra_audit:f4ec4f1d4870cfc2">f4ec4f1d</a></td></tr>
-<tr data-account="casey.nguyen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="scheduling-demo.vercel.app" data-message="" data-id="web:8c59da48e616aa8d" data-time="2026-11-03T16:09:00Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 16:09:00 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="casey.nguyen@northwind-dental.example" title="Show everything with this account">casey.nguyen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="scheduling-demo.vercel.app" title="Show everything with this host">scheduling-demo.vercel.app</button></td><td></td><td><a class="ev" href="#ev-web:8c59da48e616aa8d">8c59da48</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:e5063b8403d4efde" data-time="2026-11-03T20:38:39Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 20:38:39 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:e5063b8403d4efde">e5063b84</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:0600788ae140eb9f" data-time="2026-11-05T16:20:20Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-05 16:20:20 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:0600788ae140eb9f">0600788a</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:0d2c068a9fd46237" data-time="2026-11-05T17:10:23Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-05 17:10:23 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:0d2c068a9fd46237">0d2c068a</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:0f088c9ea427ca0c" data-time="2026-11-06T17:07:21Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-06 17:07:21 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:0f088c9ea427ca0c">0f088c9e</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:ee078afe6d675adb" data-time="2026-11-06T17:35:51Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-06 17:35:51 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:ee078afe6d675adb">ee078afe</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:06c3cf0b4d3cd1d6" data-time="2026-11-06T20:18:51Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-06 20:18:51 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:06c3cf0b4d3cd1d6">06c3cf0b</a></td></tr>
 <tr data-account="accounts@lab-partnres.example" data-ip="" data-asn="" data-session="" data-app="Exchange Online mail flow" data-host="" data-message="&lt;7a7c9f5054b79744@lab-partnres.example&gt;" data-id="message_trace:fed6c987298c328f" data-time="2026-11-08T13:01:00Z" data-source="message_trace" data-op="MessageTrace"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-08 13:01:00 UTC</td><td>message_trace</td><td>MessageTrace</td><td><button class=pv data-k=account data-v="accounts@lab-partnres.example" title="Show everything with this account">accounts@lab-partnres.example</button></td><td></td><td></td><td></td><td><button class=pv data-k=app data-v="Exchange Online mail flow" title="Show everything with this app">Exchange Online mail flow</button></td><td></td><td><button class=pv data-k=message data-v="&lt;7a7c9f5054b79744@lab-partnres.example&gt;" title="Show everything with this message">&lt;7a7c9f5054b79744@lab-partnres.example&gt;</button></td><td><a class="ev" href="#ev-message_trace:fed6c987298c328f">fed6c987</a></td></tr>
 <tr data-account="sam.okafor@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="Exchange Online mail flow" data-host="" data-message="&lt;ff2f3930a8598630@northwind-dental.example&gt;" data-id="message_trace:a5d61e10fb5a8fcc" data-time="2026-11-08T15:34:00Z" data-source="message_trace" data-op="MessageTrace"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-08 15:34:00 UTC</td><td>message_trace</td><td>MessageTrace</td><td><button class=pv data-k=account data-v="sam.okafor@northwind-dental.example" title="Show everything with this account">sam.okafor@northwind-dental.example</button></td><td></td><td></td><td></td><td><button class=pv data-k=app data-v="Exchange Online mail flow" title="Show everything with this app">Exchange Online mail flow</button></td><td></td><td><button class=pv data-k=message data-v="&lt;ff2f3930a8598630@northwind-dental.example&gt;" title="Show everything with this message">&lt;ff2f3930a8598630@northwind-dental.example&gt;</button></td><td><a class="ev" href="#ev-message_trace:a5d61e10fb5a8fcc">a5d61e10</a></td></tr>
 <tr data-account="accounts@lab-partnres.example" data-ip="" data-asn="" data-session="" data-app="Exchange Online mail flow" data-host="" data-message="&lt;eed771cd46322bfd@lab-partnres.example&gt;" data-id="message_trace:01d714158588ca97" data-time="2026-11-09T09:01:00Z" data-source="message_trace" data-op="MessageTrace"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 09:01:00 UTC</td><td>message_trace</td><td>MessageTrace</td><td><button class=pv data-k=account data-v="accounts@lab-partnres.example" title="Show everything with this account">accounts@lab-partnres.example</button></td><td></td><td></td><td></td><td><button class=pv data-k=app data-v="Exchange Online mail flow" title="Show everything with this app">Exchange Online mail flow</button></td><td></td><td><button class=pv data-k=message data-v="&lt;eed771cd46322bfd@lab-partnres.example&gt;" title="Show everything with this message">&lt;eed771cd46322bfd@lab-partnres.example&gt;</button></td><td><a class="ev" href="#ev-message_trace:01d714158588ca97">01d71415</a></td></tr>
 <tr data-account="sam.okafor@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="Exchange Online mail flow" data-host="" data-message="&lt;4e20fcff06d593ab@northwind-dental.example&gt;" data-id="message_trace:000df153415678bc" data-time="2026-11-09T11:17:00Z" data-source="message_trace" data-op="MessageTrace"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 11:17:00 UTC</td><td>message_trace</td><td>MessageTrace</td><td><button class=pv data-k=account data-v="sam.okafor@northwind-dental.example" title="Show everything with this account">sam.okafor@northwind-dental.example</button></td><td></td><td></td><td></td><td><button class=pv data-k=app data-v="Exchange Online mail flow" title="Show everything with this app">Exchange Online mail flow</button></td><td></td><td><button class=pv data-k=message data-v="&lt;4e20fcff06d593ab@northwind-dental.example&gt;" title="Show everything with this message">&lt;4e20fcff06d593ab@northwind-dental.example&gt;</button></td><td><a class="ev" href="#ev-message_trace:000df153415678bc">000df153</a></td></tr>
-<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502 Example Hotel Wi-Fi" data-session="01422419-a9a0-4e55-aa47-20dfd9a01374" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:68e3ae61083d3bb2" data-time="2026-11-09T13:33:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 13:33:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502 Example Hotel Wi-Fi" title="Show everything with this network">AS64502 Example Hotel Wi-Fi</button></td><td><button class=pv data-k=session data-v="01422419-a9a0-4e55-aa47-20dfd9a01374" title="Show everything with this session">01422419-a9a0-4e55-aa47-20dfd9a01374</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:68e3ae61083d3bb2">68e3ae61</a></td></tr>
-<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502 Example Hotel Wi-Fi" data-session="f79d14b3-8723-4c24-85e3-e449e2d43021" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:29b66a5430a1df7c" data-time="2026-11-10T13:39:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 13:39:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502 Example Hotel Wi-Fi" title="Show everything with this network">AS64502 Example Hotel Wi-Fi</button></td><td><button class=pv data-k=session data-v="f79d14b3-8723-4c24-85e3-e449e2d43021" title="Show everything with this session">f79d14b3-8723-4c24-85e3-e449e2d43021</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:29b66a5430a1df7c">29b66a54</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:57ad473dd44d7e72" data-time="2026-11-10T14:33:58Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 14:33:58 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:57ad473dd44d7e72">57ad473d</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:88a37295b9c3920d" data-time="2026-11-10T14:38:14Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 14:38:14 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:88a37295b9c3920d">88a37295</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:81231ba45f47a53b" data-time="2026-11-10T15:31:56Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 15:31:56 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:81231ba45f47a53b">81231ba4</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:ba37c79e346b8fab" data-time="2026-11-11T15:41:07Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-11 15:41:07 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:ba37c79e346b8fab">ba37c79e</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:988e50a96ad2b792" data-time="2026-11-11T19:07:06Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-11 19:07:06 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:988e50a96ad2b792">988e50a9</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:e55edeb8f4b19165" data-time="2026-11-11T19:57:57Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-11 19:57:57 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:e55edeb8f4b19165">e55edeb8</a></td></tr>
-<tr data-account="avery.chen@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="orders.dental-supply.example" data-message="" data-id="web:403f49a655e5e8d4" data-time="2026-11-13T21:38:23Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-13 21:38:23 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="avery.chen@northwind-dental.example" title="Show everything with this account">avery.chen@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="orders.dental-supply.example" title="Show everything with this host">orders.dental-supply.example</button></td><td></td><td><a class="ev" href="#ev-web:403f49a655e5e8d4">403f49a6</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502" data-session="01422419-a9a0-4e55-aa47-20dfd9a01374" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:68e3ae61083d3bb2" data-time="2026-11-09T13:33:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 13:33:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502" title="Show everything with this network">AS64502</button></td><td><button class=pv data-k=session data-v="01422419-a9a0-4e55-aa47-20dfd9a01374" title="Show everything with this session">01422419-a9a0-4e55-aa47-20dfd9a01374</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:68e3ae61083d3bb2">68e3ae61</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502" data-session="f79d14b3-8723-4c24-85e3-e449e2d43021" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:29b66a5430a1df7c" data-time="2026-11-10T13:39:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 13:39:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502" title="Show everything with this network">AS64502</button></td><td><button class=pv data-k=session data-v="f79d14b3-8723-4c24-85e3-e449e2d43021" title="Show everything with this session">f79d14b3-8723-4c24-85e3-e449e2d43021</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:29b66a5430a1df7c">29b66a54</a></td></tr>
 </tbody></table></div>
 </section>
 <section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
@@ -355,234 +338,13 @@ table.evidence tr:target td { background:var(--hit); }
   &quot;subject&quot;: &quot;Updated remittance details for invoice 4471&quot;,
   &quot;trace_id&quot;: &quot;e6ed6558c1c783288811c5a2292d7915&quot;
 }</pre></details></td></tr>
-<tr id="ev-web:0600788ae140eb9f" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-05 16:20:20 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:265<br><span class="muted">record px-36<br>sha256 0600788ae140eb9f&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:06c3cf0b4d3cd1d6" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-06 20:18:51 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:383<br><span class="muted">record px-51<br>sha256 06c3cf0b4d3cd1d6&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:0d2c068a9fd46237" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-05 17:10:23 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:269<br><span class="muted">record px-37<br>sha256 0d2c068a9fd46237&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:0f088c9ea427ca0c" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}"><td>2026-11-06 17:07:21 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:348<br><span class="muted">record px-45<br>sha256 0f088c9ea427ca0c&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:1d5f8a7bfb3c767c" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}"><td>2026-11-02 13:15:47 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:4<br><span class="muted">record px-1<br>sha256 1d5f8a7bfb3c767c&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:272b1f16553881c9" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-02 17:13:08 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:34<br><span class="muted">record px-6<br>sha256 272b1f16553881c9&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:403f49a655e5e8d4" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}"><td>2026-11-13 21:38:23 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:816<br><span class="muted">record px-109<br>sha256 403f49a655e5e8d4&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:57ad473dd44d7e72" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-10 14:33:58 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:511<br><span class="muted">record px-69<br>sha256 57ad473dd44d7e72&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:81231ba45f47a53b" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-10 15:31:56 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:521<br><span class="muted">record px-72<br>sha256 81231ba45f47a53b&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:88a37295b9c3920d" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-10 14:38:14 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:513<br><span class="muted">record px-70<br>sha256 88a37295b9c3920d&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:8c59da48e616aa8d" data-text="webrequest casey.nguyen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.21&quot;,
-  &quot;host&quot;: &quot;scheduling-demo.vercel.app&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://scheduling-demo.vercel.app/login&quot;
-}"><td>2026-11-03 16:09:00 UTC</td><td>web</td><td>WebRequest</td><td>casey.nguyen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:102<br><span class="muted">record px-100014<br>sha256 8c59da48e616aa8d&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.21&quot;,
-  &quot;host&quot;: &quot;scheduling-demo.vercel.app&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://scheduling-demo.vercel.app/login&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:988e50a96ad2b792" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}"><td>2026-11-11 19:07:06 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:639<br><span class="muted">record px-89<br>sha256 988e50a96ad2b792&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:ba37c79e346b8fab" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-11 15:41:07 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:608<br><span class="muted">record px-86<br>sha256 ba37c79e346b8fab&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:d70e2c0f0d29c254" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;bit.ly&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://bit.ly/3kq9xlm&quot;
-}"><td>2026-11-02 17:12:00 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:32<br><span class="muted">record px-4<br>sha256 d70e2c0f0d29c254&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;bit.ly&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://bit.ly/3kQ9xLm&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:e5063b8403d4efde" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-03 20:38:39 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:141<br><span class="muted">record px-19<br>sha256 e5063b8403d4efde&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:e55edeb8f4b19165" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}"><td>2026-11-11 19:57:57 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:648<br><span class="muted">record px-91<br>sha256 e55edeb8f4b19165&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/account/signin&quot;
-}</pre></details></td></tr>
-<tr id="ev-web:ee078afe6d675adb" data-text="webrequest avery.chen@northwind-dental.example    web {
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}"><td>2026-11-06 17:35:51 UTC</td><td>web</td><td>WebRequest</td><td>avery.chen@northwind-dental.example</td><td></td><td><code>WebProxy/proxy.csv</code> line:356<br><span class="muted">record px-46<br>sha256 ee078afe6d675adb&hellip;</span></td><td><details><summary>fields</summary><pre>{
-  &quot;action&quot;: &quot;allowed&quot;,
-  &quot;client_ip&quot;: &quot;10.0.0.20&quot;,
-  &quot;host&quot;: &quot;orders.dental-supply.example&quot;,
-  &quot;kind&quot;: &quot;proxy&quot;,
-  &quot;url&quot;: &quot;https://orders.dental-supply.example/catalog/impression-materials&quot;
-}</pre></details></td></tr>
 </tbody></table>
-<h3>Low severity observations</h3><ul><li>2026-11-02 17:13:08 UTC avery.chen@northwind-dental.example: Visited orders.dental-supply.example (sign-in path /account/signin; reached through bit.ly). No unfamiliar sign-in followed it.</li><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-03 16:09:00 UTC casey.nguyen@northwind-dental.example: Visited scheduling-demo.vercel.app (sign-in path /login; hosted on vercel.app). No unfamiliar sign-in followed it.</li><li>2026-11-09 13:33:00 UTC riley.martin@northwind-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, Example Hotel Wi-Fi (AS64502), US using the user&#x27;s usual device or client, consistent with travel.</li></ul>
+<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-09 13:33:00 UTC riley.martin@northwind-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, AS64502, US using the user&#x27;s usual device or client, consistent with travel.</li></ul>
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th scope="col">Input file</th><th scope="col">Records</th><th scope="col">Used</th><th scope="col">SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>11fe624972819c74d4a906c38f41a562874cce3f5d6e9385cae5e7fbcf2ba0b7</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>6</td><td>6</td><td><code>73a26cf4798b7a490b39ff0436dcdab9ef9b56e1b4b90ef923f56d4667756a32</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>350</td><td>350</td><td><code>5aecb7604945c7fdacd634e69c73bd0776d190c58b1a613443ea6db91cf77bdd</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>123</td><td>123</td><td><code>baa64dabd130a8d2231c44e00503549a18a738a108082b283195d442b948451f</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>592</td><td>592</td><td><code>c06764d5d92bac661769a92ef558528b8a832fa1e49216c7a00aa24d05dca723</code></td></tr><tr><td><code>WebProxy/proxy.csv</code></td><td>816</td><td>816</td><td><code>a8b53e71c8b16dac614178ebf4846b7dcab86e1e5b34f7bb9f40acc371ac9d47</code></td></tr></tbody></table>
-<p>Produced by case-zero 10.0.0, detection pack <code>f07c5b4455dbadf3</code>. Case fingerprint <code>0a877b840f0293e5220590365c8cc96e7cf3e8b0cc1b148e919a87d9dc5dad46</code>. Running the same version on the same files produces the same fingerprint.</p>
-<details><summary>Checks that ran (31)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>web.phishing_click</code> Visit to a phishing sign-in page</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+<table class="grid"><thead><tr><th scope="col">Input file</th><th scope="col">Records</th><th scope="col">Used</th><th scope="col">SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>11fe624972819c74d4a906c38f41a562874cce3f5d6e9385cae5e7fbcf2ba0b7</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>350</td><td>350</td><td><code>5aecb7604945c7fdacd634e69c73bd0776d190c58b1a613443ea6db91cf77bdd</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>123</td><td>123</td><td><code>baa64dabd130a8d2231c44e00503549a18a738a108082b283195d442b948451f</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>592</td><td>592</td><td><code>c06764d5d92bac661769a92ef558528b8a832fa1e49216c7a00aa24d05dca723</code></td></tr></tbody></table>
+<p>Produced by case-zero 11.0.0, detection pack <code>3292d13e8e80352e</code>. Case fingerprint <code>1dab788319cad7663ee7ab9892c5003a14601fc1a48f724192f390e1f306f16c</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (41)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>identity.device_registered</code> Device registered or joined to the account</li><li><code>signin.device_registration_service</code> Sign-in to the Device Registration Service from unfamiliar infrastructure</li><li><code>identity.mfa_swap</code> MFA methods removed and replaced within minutes</li><li><code>mailflow.inbound_connector</code> Inbound mail connector created or changed</li><li><code>mailflow.transport_rule</code> Mail flow rule that copies, redirects or unfilters mail</li><li><code>mailflow.auto_forward_enabled</code> Automatic forwarding to outside domains allowed</li><li><code>mailflow.power_automate_flow</code> Power Automate flow created with a mail connector</li><li><code>identity.backdoor_admin</code> New account created and given an admin role</li><li><code>evasion.audit_tampering</code> Auditing turned off or bypassed</li><li><code>evasion.security_weakened</code> MFA or Conditional Access weakened</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>web.phishing_click</code> Visit to a phishing sign-in page</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>
