@@ -16,6 +16,17 @@ mkdirSync(join(dist, "pyodide"), { recursive: true });
 cpSync(join(here, "src"), dist, { recursive: true });
 for (const name of RUNTIME_FILES) cpSync(join(runtime, name), join(dist, "pyodide", name));
 
+// Brand fonts, self-hosted like everything else (SIL Open Font License, copied alongside).
+const FONTS = {
+  "archivo.woff2": "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2",
+  "plex-mono-400.woff2": "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2",
+  "plex-mono-600.woff2": "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2",
+  "LICENSE-archivo.txt": "@fontsource-variable/archivo/LICENSE",
+  "LICENSE-plex-mono.txt": "@fontsource/ibm-plex-mono/LICENSE",
+};
+mkdirSync(join(dist, "fonts"), { recursive: true });
+for (const [name, from] of Object.entries(FONTS)) cpSync(join(here, "node_modules", from), join(dist, "fonts", name));
+
 function walk(folder) {
   return readdirSync(folder).flatMap((name) => {
     const path = join(folder, name);
