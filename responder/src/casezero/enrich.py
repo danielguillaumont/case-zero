@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from casezero.model import Event, Source
+from casezero.model import SIGNIN_SOURCES, Event
 
 # Cloud, VPS, CDN-egress and VPN providers that commonly front phishing kits
 # and token replay. Residential ISPs never appear here.
@@ -149,7 +149,7 @@ class Enricher:
         countries: dict[str, Counter[str]] = defaultdict(Counter)
         asns: dict[str, Counter[int]] = defaultdict(Counter)
         for event in events:
-            if event.source is not Source.ENTRA_SIGNIN or not event.ip:
+            if event.source not in SIGNIN_SOURCES or not event.ip:
                 continue
             if event.country:
                 countries[event.ip][event.country] += 1

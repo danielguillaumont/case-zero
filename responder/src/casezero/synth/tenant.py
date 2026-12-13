@@ -72,7 +72,9 @@ ALL_IP_CONTEXT = {**IP_CONTEXT, **V2_IP_CONTEXT}
 V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
 V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
 V6_SCENARIOS = ("dormant_rule",)
-SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS
+V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see casezero.synth.google
+SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS
+CLEAN_SCENARIOS = ("clean", "gws_clean")
 
 
 def _iso(moment: datetime) -> str:
@@ -752,6 +754,10 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     """
     if scenario not in SCENARIOS:
         raise ValueError(f"Unknown scenario {scenario!r}; choose from {', '.join(SCENARIOS)}.")
+    if scenario in V7_SCENARIOS:
+        from casezero.synth import google
+
+        return google.generate(scenario, seed, out, randomize=randomize)
     if ual_format not in {"json", "csv"}:
         raise ValueError("ual_format must be 'json' or 'csv'.")
 

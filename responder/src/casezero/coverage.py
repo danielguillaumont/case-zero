@@ -13,13 +13,13 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Any
 
-from casezero.model import Event, Source
+from casezero.model import PLATFORMS, SIGNIN_SOURCES, Event, Source, platforms_of
 
 # Sign-ins and the audit log normally have activity every day. A small office
 # can be silent over a weekend, so only a longer silence counts as a gap.
 GAP = timedelta(hours=72)
 EDGE = timedelta(hours=24)
-DENSE_SOURCES = (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG)
+DENSE_SOURCES = (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG, Source.GOOGLE_LOGIN)
 LABEL = {
     Source.UNIFIED_AUDIT_LOG: "Unified Audit Log",
     Source.ENTRA_SIGNIN: "Entra sign-in logs",
@@ -27,6 +27,8 @@ LABEL = {
     Source.ENDPOINT: "Endpoint timeline",
     Source.MESSAGE_TRACE: "Message trace",
     Source.MAILBOX_STATE: "Mailbox configuration",
+    Source.GOOGLE_LOGIN: "Google Workspace login audit",
+    Source.GOOGLE_AUDIT: "Google Workspace account and token audit",
 }
 
 
@@ -60,7 +62,8 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
             "last": _iso(stamps[-1]), "days": round((stamps[-1] - stamps[0]).total_seconds() / 86400, 1), "gaps": gaps,
         }
 
-    signins = [e for e in events if e.source is Source.ENTRA_SIGNIN]
+    platforms = platforms_of({event.source for event in events})
+    signins = [e for e in events if e.source in SIGNIN_SOURCES and e.operation == "SignIn"]
     ual = [e for e in events if e.source is Source.UNIFIED_AUDIT_LOG]
     fields = {
         "mail_items_accessed": sum(e.operation == "MailItemsAccessed" for e in ual),
@@ -74,7 +77,8 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
     def check(name: str, ok: bool, good: str, bad: str, warn: bool = False) -> None:
         checks.append({"check": name, "status": "ok" if ok else ("warn" if warn else "missing"), "detail": good if ok else bad})
 
-    for source in (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG, Source.ENTRA_AUDIT):
+    core = [source for platform in platforms for source in PLATFORMS[platform]]
+    for source in core:
         info = sources[source.value]
         disabled = [s["title"] for s in skipped if source.value in s["missing_sources"]]
         check(info["label"], info["present"],
@@ -83,6 +87,13 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
               "Not provided. Checks that can't run: " + ("; ".join(disabled) if disabled else "none") + ".")
         if info["gaps"]:
             checks[-1]["status"] = "warn"
+    if "google" in platforms:
+        google = [e for e in events if e.source is Source.GOOGLE_AUDIT]
+        check("OAuth grants (token audit)", any(e.details.get("google_app") == "token" for e in google),
+              "Present, so third-party apps given mail access can be found.",
+              "None. Add the Reports API token activity to see which apps users granted access to Gmail.", warn=True)
+    if "microsoft365" not in platforms:
+        return {"sources": sources, "fields": fields, "checks": checks, "platforms": platforms}
     check("Mailbox reads (MailItemsAccessed)", fields["mail_items_accessed"] > 0,
           f"{fields['mail_items_accessed']:,} records, so the report can say which messages were read.",
           "None. They need Audit Premium or Microsoft's expanded audit logging. Without them nobody can say which "
@@ -102,7 +113,7 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
           "can be found.",
           "Not provided. Add Get-InboxRule and Get-Mailbox exports (or run collect) to catch rules and forwarding "
           "created before the logs begin.", warn=True)
-    if signins:
+    if signins and any(e.source is Source.ENTRA_SIGNIN for e in signins):
         check("Sign-in network (ASN)", fields["signin_asn"] > 0,
               f"{fields['signin_asn']:,} of {len(signins):,} sign-ins carry an ASN.",
               "Sign-ins carry no ASN. Supply --ip-db or --ip-context to tell hosting from home networks.", warn=True)
@@ -110,7 +121,7 @@ def measure(events: list[Event], skipped: list[dict[str, Any]]) -> dict[str, Any
               f"{fields['auth_protocol']:,} sign-ins carry authenticationProtocol.",
               "No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing "
               "can only be seen from the app used.", warn=True)
-    return {"sources": sources, "fields": fields, "checks": checks}
+    return {"sources": sources, "fields": fields, "checks": checks, "platforms": platforms}
 
 
 def _day(text: str | None) -> str:
@@ -125,7 +136,7 @@ def window_notes(cov: dict[str, Any], accounts: list[dict[str, Any]]) -> list[di
         if not first or account["verdict"] == "no_evidence":
             continue
         start, end = _parse(first), _parse(last or first)
-        for key in (Source.ENTRA_SIGNIN.value, Source.UNIFIED_AUDIT_LOG.value):
+        for key in (Source.ENTRA_SIGNIN.value, Source.UNIFIED_AUDIT_LOG.value, Source.GOOGLE_LOGIN.value):
             info = cov["sources"][key]
             if not info["present"]:
                 continue

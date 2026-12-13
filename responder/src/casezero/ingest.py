@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from casezero.model import Event, Provenance, Source, canonical_hash
+from casezero.model import PLATFORMS, Event, Provenance, Source, canonical_hash, platforms_of
 from casezero.parsers import PARSERS
 from casezero.parsers.mailbox_state import SNAPSHOT
 from casezero.reader import InputLimitError, ReadIssue, iter_records
@@ -23,7 +23,7 @@ EXTENSIONS = {".json", ".jsonl", ".ndjson", ".csv"}
 MAX_FILES = 10_000
 
 
-OPTIONAL_SOURCES = (Source.ENDPOINT, Source.MESSAGE_TRACE, Source.MAILBOX_STATE)
+
 
 @dataclass(slots=True)
 class FileReport:
@@ -55,8 +55,12 @@ class IngestResult:
         return {
             "events": len(self.events),
             "by_source": dict(sorted(by_source.items())),
+            "platforms": platforms_of({Source(name) for name in by_source}),
             "missing_sources": sorted(
-                source.value for source in Source if source not in OPTIONAL_SOURCES and source.value not in by_source
+                source.value
+                for platform in platforms_of({Source(name) for name in by_source})
+                for source in PLATFORMS[platform]
+                if source.value not in by_source
             ),
             "users": len(users),
             "first_event": first.isoformat().replace("+00:00", "Z") if first else None,
@@ -123,9 +127,10 @@ def ingest(root: Path) -> IngestResult:
                     issues.append(ReadIssue(name, locator, outcome))
                     continue
                 seen.add(key)
-                events.append(outcome)
+                for event in outcome if isinstance(outcome, list) else (outcome,):
+                    events.append(event)
+                    sources[event.source.value] += 1
                 report.parsed += 1
-                sources[parser.SOURCE.value] += 1
         except InputLimitError as exc:
             report.skipped_reason = str(exc)
             issues.append(ReadIssue(name, "file", str(exc)))

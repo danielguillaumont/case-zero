@@ -94,6 +94,11 @@ def queries(case: dict[str, Any]) -> list[dict[str, str]]:
     def add(platform: str, title: str, why: str, text: str) -> None:
         out.append({"platform": platform, "title": title, "why": why, "query": text.strip() + "\n"})
 
+    platforms = case.get("coverage", {}).get("platforms") or ["microsoft365"]
+    if "google" in platforms:
+        _google(ind, add)
+    if "microsoft365" not in platforms:
+        return out
     ips, users, uas = ind["ips"], ind["users"], ind["user_agents"]
     tells = ind["rule_names"] + ind["forward_to"]
     if ips:
@@ -217,10 +222,42 @@ def markdown(case: dict[str, Any]) -> str:
     if not found:
         lines.append("No attacker indicators in this case, so there is nothing to hunt for.")
         return "\n".join(lines) + "\n"
-    lines += ["Built from the case's structured indicators only. Defender XDR keeps 30 days of advanced hunting data, "
-              "Sentinel keeps what your workspace retains, and the Purview audit log keeps 180 days on Audit Standard. "
-              "Run the Defender and Sentinel queries in every tenant you manage: BEC crews reuse infrastructure.", ""]
+    intro = "Built from the case's structured indicators only."
+    if any(q["platform"] != "Google Workspace" for q in found):
+        intro += (" Defender XDR keeps 30 days of advanced hunting data, Sentinel keeps what your workspace retains, "
+                  "and the Purview audit log keeps 180 days on Audit Standard. Run the Defender and Sentinel queries in "
+                  "every tenant you manage: BEC crews reuse infrastructure.")
+    if any(q["platform"] == "Google Workspace" for q in found):
+        intro += (" The Google Workspace calls use the Reports API with the token `case-zero collect --platform google` "
+                  "reads from CASEZERO_GOOGLE_TOKEN, and reach back about six months.")
+    lines += [intro, ""]
     for q in found:
-        language = "powershell" if q["platform"] == "Purview" else "kusto"
+        language = {"Purview": "powershell", "Google Workspace": "sh"}.get(q["platform"], "kusto")
         lines += [f"## {q['platform']}: {q['title']}", "", q["why"], "", f"```{language}", q["query"].rstrip(), "```", ""]
     return "\n".join(lines)
+
+
+GOOGLE_REPORTS = "https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications"
+
+
+def _google(ind: dict[str, list[str]], add) -> None:
+    """Reports API calls for the same indicators, as curl commands with the collector's token variable."""
+    from urllib.parse import quote
+
+    def call(app: str, **query: str) -> str:
+        params = "&".join(f"{key}={quote(value, safe='')}" for key, value in query.items())
+        return (f'curl -s -H "Authorization: Bearer $CASEZERO_GOOGLE_TOKEN" \\\n  '
+                f'"{GOOGLE_REPORTS}/{app}?{params}"')
+
+    for ip in ind["ips"][:10]:
+        add("Google Workspace", f"Logins and account changes from {ip}",
+            "Every user the address touched, as far back as Google keeps activity.",
+            call("login", actorIpAddress=ip) + "\n" + call("user_accounts", actorIpAddress=ip))
+    for app_id in ind["app_ids"][:10]:
+        add("Google Workspace", "Other users who authorized the same app", "An illicit app is usually sent to many people.",
+            call("token", eventName="authorize", filters=f"client_id=={app_id}"))
+    if ind["forward_to"] or ind["users"]:
+        add("Google Workspace", "Out-of-domain forwarding turned on anywhere in the domain",
+            "Attackers set the same forwarding on every account they take.",
+            call("user_accounts", eventName="email_forwarding_out_of_domain"))
+

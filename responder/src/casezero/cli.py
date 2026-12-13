@@ -143,9 +143,18 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
 def _cmd_collect(args: argparse.Namespace) -> int:
     try:
-        token = device_code_token(args.tenant, args.client_id, urllib_transport)
-        graph = Graph(token=token, transport=urllib_transport)
-        manifest = collect(CollectPlan(out=Path(args.out), days=args.days, users=args.user or []), graph)
+        if args.platform == "google":
+            import os
+
+            from casezero.collect_google import TOKEN_ENV, collect_google
+
+            manifest = collect_google(Path(args.out), args.days, os.environ.get(TOKEN_ENV, ""), urllib_transport)
+        else:
+            if not args.tenant:
+                raise CollectError("--tenant is required for Microsoft 365.")
+            token = device_code_token(args.tenant, args.client_id, urllib_transport)
+            graph = Graph(token=token, transport=urllib_transport)
+            manifest = collect(CollectPlan(out=Path(args.out), days=args.days, users=args.user or []), graph)
     except CollectError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -350,10 +359,11 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint,
                      randomize=args.randomize, message_trace=args.message_trace, snapshot=args.snapshot)
     counts = truth["counts"]
-    print(
-        f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: "
-        f"{counts['entra_signin']} sign-ins, {counts['entra_audit']} audit, {counts['ual']} UAL records."
-    )
+    if "google_login" in counts:
+        what = f"{counts['google_login']} Google login and {counts['google_audit']} account and token records."
+    else:
+        what = f"{counts['entra_signin']} sign-ins, {counts['entra_audit']} audit, {counts['ual']} UAL records."
+    print(f"Wrote {args.scenario} (seed {args.seed}) to {args.out}: {what}")
     return 0
 
 
@@ -380,7 +390,10 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.set_defaults(func=_cmd_triage)
 
     collect_cmd = commands.add_parser("collect", help="Pull the logs from Microsoft Graph (read-only, device code sign-in).")
-    collect_cmd.add_argument("--tenant", required=True, help="Tenant ID or primary domain, e.g. contoso.onmicrosoft.com.")
+    collect_cmd.add_argument("--platform", choices=("microsoft365", "google"), default="microsoft365",
+                             help="microsoft365 (device code sign-in) or google (Reports API, token from "
+                                  "CASEZERO_GOOGLE_TOKEN).")
+    collect_cmd.add_argument("--tenant", help="Microsoft 365 tenant ID or primary domain, e.g. contoso.onmicrosoft.com.")
     collect_cmd.add_argument("--days", type=int, default=30, help="How far back to collect (1-180, default 30).")
     collect_cmd.add_argument("--user", action="append", help="Limit to these UPNs (repeatable). Default: every user.")
     collect_cmd.add_argument("--out", default="case-zero-collection", help="Output folder.")

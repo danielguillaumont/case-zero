@@ -25,6 +25,9 @@ PLAIN = {
     "Sent mail (Send)": "which emails were sent",
     "Message trace": "who received the attacker's emails",
     "Mailbox configuration": "inbox rules and forwarding older than the logs",
+    "Google Workspace login audit": "who signed in to Google, from where, and what Google flagged",
+    "Google Workspace account and token audit": "forwarding, recovery changes and apps given mail access",
+    "OAuth grants (token audit)": "which apps users let into Gmail",
 }
 
 

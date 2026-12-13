@@ -22,6 +22,36 @@ class Source(StrEnum):
     ENDPOINT = "endpoint"  # Hayabusa timelines from Windows event logs
     MESSAGE_TRACE = "message_trace"  # Exchange Online message trace exports
     MAILBOX_STATE = "mailbox_state"  # inbox rules and forwarding in place at collection time
+    GOOGLE_LOGIN = "google_login"  # Google Workspace login audit (Reports API application "login")
+    GOOGLE_AUDIT = "google_audit"  # Google Workspace user_accounts, token and admin audit
+
+
+# Every source that records sign-ins. Sign-in checks and the baseline treat them alike.
+SIGNIN_SOURCES = frozenset({Source.ENTRA_SIGNIN, Source.GOOGLE_LOGIN})
+
+# The core logs of each platform. A case is missing a core log only for a platform it has evidence from.
+PLATFORMS: dict[str, tuple[Source, ...]] = {
+    "microsoft365": (Source.UNIFIED_AUDIT_LOG, Source.ENTRA_SIGNIN, Source.ENTRA_AUDIT),
+    "google": (Source.GOOGLE_LOGIN, Source.GOOGLE_AUDIT),
+}
+
+
+def platforms_of(sources: set[Source]) -> list[str]:
+    """The platforms the evidence comes from. Microsoft 365 when nothing says otherwise."""
+    found = [name for name, core in PLATFORMS.items() if sources & set(core)]
+    if not found:
+        return ["microsoft365"]
+    if found == ["google"] and sources & {Source.MESSAGE_TRACE, Source.MAILBOX_STATE}:
+        found = ["microsoft365", "google"]
+    return found
+
+
+# Optional logs that only exist on one platform. The endpoint timeline belongs to none.
+PLATFORM_EXTRAS = {Source.MESSAGE_TRACE: "microsoft365", Source.MAILBOX_STATE: "microsoft365"}
+
+
+def platform_of(source: Source) -> str | None:
+    return next((name for name, core in PLATFORMS.items() if source in core), PLATFORM_EXTRAS.get(source))
 
 
 @dataclass(frozen=True, slots=True)

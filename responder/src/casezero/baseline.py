@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 from casezero.enrich import Enricher
-from casezero.model import Event, Source
+from casezero.model import SIGNIN_SOURCES, Event
 
 MIN_DAYS = 2  # distinct days for a per-user attribute to count as normal
 # ...and those days must span at least this long. Without it, an attacker
@@ -82,7 +82,7 @@ def attributes_of(event: Event, enricher: Enricher) -> dict[str, str]:
     if country:
         values["country"] = country
     family = ua_family(event.user_agent)
-    if family and event.source is Source.ENTRA_SIGNIN:
+    if family and event.source in SIGNIN_SOURCES:
         values["ua_family"] = family
     device = event.details.get("device_id")
     if device:
@@ -117,10 +117,20 @@ class Baseline:
             return None
         return self.users[user][attribute].get(value)
 
-    def established(self, user: str | None, attribute: str, value: str | None) -> bool:
-        """True when ``value`` is part of this user's (or the tenant's) normal."""
+    def established(self, user: str | None, attribute: str, value: str | None, before: datetime | None = None) -> bool:
+        """True when ``value`` is part of this user's (or the tenant's) normal.
+
+        With ``before``, only use on earlier days counts for the user: was it normal *at that moment*? An
+        attacker who returns the next day from the same address doesn't make the first visit look routine.
+        """
         if not user or not value:
             return False
+        if before is not None:
+            stats = self.stats(user, attribute, value)
+            days = {d for d in stats.days if d < before.date()} if stats else set()
+            if len(days) >= MIN_DAYS and max(days) - min(days) >= timedelta(days=1):
+                return True
+            return len(self.tenant_users.get((attribute, value), ())) >= TENANT_MIN_USERS
         if attribute in ("ip", "asn"):
             ip_info = self._info_for(attribute, value, user)
             if ip_info is not None and ip_info.hosting:
@@ -142,20 +152,26 @@ class Baseline:
                 return info
         return None
 
-    def familiar_source(self, user: str | None, ip: str | None) -> bool:
+    def routine(self, user: str | None, ip: str | None) -> bool:
+        """The address is part of the user's routine: four or more days across the evidence, not hosting."""
+        info = self.enricher.info(ip)
+        stats = self.stats(user, "ip", ip) if user and ip else None
+        return bool(stats and len(stats.days) >= 4 and _spans(stats) and not (info and info.hosting))
+
+    def familiar_source(self, user: str | None, ip: str | None, before: datetime | None = None) -> bool:
         """True when ``ip`` is normal for the user, or is a new address on a
         network and country the user already uses (a home router whose lease
         changed). Hosting and VPN networks never get this benefit of the doubt.
         """
         if not ip:
             return False
-        if self.established(user, "ip", ip):
+        if self.established(user, "ip", ip, before):
             return True
         info = self.enricher.info(ip)
         if info is None or info.hosting is not False or not info.asn:
             return False
-        same_network = self.established(user, "asn", f"AS{info.asn}")
-        same_country = info.country is None or self.established(user, "country", info.country)
+        same_network = self.established(user, "asn", f"AS{info.asn}", before)
+        same_country = info.country is None or self.established(user, "country", info.country, before)
         return same_network and same_country
 
     def novel_attributes(self, event: Event) -> dict[str, str]:

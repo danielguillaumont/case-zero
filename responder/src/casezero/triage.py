@@ -18,13 +18,15 @@ from typing import Any
 from casezero import __version__
 from casezero.baseline import Baseline
 from casezero.allowlist import Allowlist, load as load_allowlist
-from casezero.detections import DETECTIONS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all
+from casezero.detections import (
+    DETECTIONS, OAUTH_GRANTS, PACK_VERSION, PIVOT, SEVERITY_ORDER, Context, Finding, pivot, run_all,
+)
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
 from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
-from casezero.model import Event, Source
+from casezero.model import SIGNIN_SOURCES, Event, Source
 
 VERDICTS = ("confirmed", "likely", "possible", "no_evidence")
 VERDICT_TEXT = {
@@ -215,7 +217,7 @@ def _indicators(accounts: list[dict[str, Any]], findings: list[Finding]) -> tupl
                 continue
             for ip in f.ips:
                 ips.setdefault(ip, user)
-            if f.detection == "identity.oauth_consent" and f.facts.get("app_id"):
+            if f.detection in OAUTH_GRANTS and f.facts.get("app_id"):
                 apps.setdefault(str(f.facts["app_id"]).lower(), user)
     return ips, apps
 
@@ -240,7 +242,7 @@ def _blast_radius(accounts, events: list[Event], ips: dict[str, str], apps: dict
             "failed_signins": 0, "other_operations": 0, "indicators": set(), "linked_to": set(),
             "first_seen": None, "evidence": [],
         })
-        if event.source is Source.ENTRA_SIGNIN:
+        if event.source in SIGNIN_SOURCES and event.operation == "SignIn":
             entry["successful_signins" if event.success else "failed_signins"] += 1
         else:
             entry["other_operations"] += 1
@@ -314,7 +316,10 @@ def _account(
     # Residential proxies keep the sign-in itself below high, so the chain is
     # what ties the access to the action.
     initial_ips = {ip for f in findings if f.phase == "initial_access" for ip in f.ips}
-    chained = any(ip in initial_ips and not baseline.familiar_source(user, ip) for f in high_post for ip in f.ips)
+    # Familiar is judged at the time of the action: an attacker who comes back the next day from the same
+    # address doesn't make it routine. An address the user relies on for four or more days still counts.
+    chained = any(ip in initial_ips and not (baseline.familiar_source(user, ip, f.timestamp) or baseline.routine(user, ip))
+                  for f in high_post for ip in f.ips)
 
     if high_post and (high_initial or len(distinct_high) >= 2 or chained):
         verdict = "confirmed"
@@ -362,7 +367,8 @@ def _account(
         "last_attacker_activity": _iso(activity[-1].timestamp) if activity else None,
         "answers": answers,
         "storyline": storyline,
-        "remediation": _remediation(user, findings, attacker_ips) if verdict != "no_evidence" else [],
+        "remediation": (_google_remediation(user, findings, attacker_ips) if _is_google(user_events)
+                        else _remediation(user, findings, attacker_ips)) if verdict != "no_evidence" else [],
         "finding_counts": dict(Counter(f.severity for f in findings)),
     }
 
@@ -412,16 +418,16 @@ def _host_account(host, verdict, findings, serious, high, by_id, log_end) -> dic
 
 
 def _first_access(user_events, attacker_ips, high_initial, findings) -> dict[str, Any]:
-    signins = [e for e in user_events if e.source is Source.ENTRA_SIGNIN and e.success and e.ip in attacker_ips]
+    signins = [e for e in user_events if e.source in SIGNIN_SOURCES and e.operation == "SignIn" and e.success and e.ip in attacker_ips]
     if signins:
         first = signins[0]
         return {
-            "answer": f"{_iso(first.timestamp)} from {first.ip} ({first.application or 'unknown app'}, "
-                      f"user agent '{first.user_agent or 'unknown'}')",
+            "answer": f"{_iso(first.timestamp)} from {first.ip} ({first.application or 'unknown app'}"
+                      + (f", user agent '{first.user_agent}')" if first.user_agent else ")"),
             "timestamp": _iso(first.timestamp),
             "evidence": [first.event_id],
         }
-    consent = [f for f in findings if f.detection == "identity.oauth_consent"]
+    consent = [f for f in findings if f.detection in OAUTH_GRANTS]
     if consent:
         return {
             "answer": f"No attacker sign-in. Access came through the app consent at {_iso(consent[0].timestamp)}, "
@@ -456,9 +462,10 @@ def _mfa_bypass(findings) -> dict[str, Any]:
                           "so a password reset alone will not remove the attacker.", "evidence": scripted.evidence[:5]}
     if "signin.legacy_auth" in ids:
         return {"answer": "Legacy authentication, which does not enforce MFA.", "evidence": ids["signin.legacy_auth"].evidence[:5]}
-    if "identity.oauth_consent" in ids:
+    grant = next((ids[d] for d in OAUTH_GRANTS if d in ids), None)
+    if grant:
         return {"answer": "Not needed: the user granted an app delegated access, so the app reads mail without MFA.",
-                "evidence": ids["identity.oauth_consent"].evidence}
+                "evidence": grant.evidence}
     if any(f.phase == "initial_access" and f.severity == "high" for f in findings):
         return {"answer": "Cannot tell from these logs how MFA was satisfied. Check the sign-in's authentication details in Entra.",
                 "evidence": []}
@@ -531,6 +538,48 @@ def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, 
     }
 
 
+def _is_google(user_events: list[Event]) -> bool:
+    """The account lives in Google Workspace: its evidence is Google's, with no Microsoft records."""
+    sources = {e.source for e in user_events}
+    return bool(sources & {Source.GOOGLE_LOGIN, Source.GOOGLE_AUDIT}) and not sources & {
+        Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG, Source.ENTRA_AUDIT}
+
+
+def _google_remediation(user: str | None, findings: list[Finding], attacker_ips: list[str]) -> list[dict[str, str]]:
+    who = user or "<user>"
+    detections = {f.detection: f for f in findings if f.severity in ("high", "medium")}
+    steps = [
+        {"step": "Reset the sign-in cookies and the password", "why": "A stolen session cookie survives a password change.",
+         "command": f"# Admin console > Directory > Users > {who} > Security > Sign-in cookies > Reset, then Reset password"},
+    ]
+    forwarding = detections.get("google.forwarding_out_of_domain")
+    if forwarding:
+        steps.append({"step": "Turn off the forwarding and remove the filters that use it",
+                      "why": f"Mail is copied to {forwarding.facts.get('forward_to')}.",
+                      "command": f"# Gmail settings for {who} > Forwarding and POP/IMAP > Disable forwarding; Filters and "
+                                 "blocked addresses > delete filters that forward, delete or archive"})
+    grant = detections.get("google.oauth_mail_grant")
+    if grant:
+        steps.append({"step": f"Revoke the access token of '{grant.facts.get('app')}'",
+                      "why": "The app keeps reading mail without the password.",
+                      "command": f"# Admin console > Directory > Users > {who} > Security > Connected applications > "
+                                 f"remove '{grant.facts.get('app')}' (client {grant.facts.get('client_id')}); block it in "
+                                 "Security > API controls > App access control"})
+    if "google.account_security_changed" in detections:
+        steps.append({"step": "Restore the recovery email, phone and 2-step verification",
+                      "why": "Changed recovery details let the attacker reset the password again.",
+                      "command": f"# Admin console > Directory > Users > {who} > Security: check recovery details and "
+                                 "2-step verification, then require re-enrollment"})
+    if attacker_ips:
+        steps.append({"step": "Look for the attacker IPs across the domain", "why": "BEC actors often take more than one account.",
+                      "command": "# Admin console > Reporting > Audit and investigation > User log events, filter IP address: "
+                                 + ", ".join(attacker_ips)})
+    steps.append({"step": "Check the account's mail sent during the incident",
+                  "why": "Payment-change emails are the actual fraud.",
+                  "command": f"# Admin console > Reporting > Email log search, sender {who}, the incident's dates"})
+    return steps
+
+
 def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[str]) -> list[dict[str, str]]:
     who = user or "<user>"
     steps = [
@@ -586,11 +635,18 @@ def _limitations(ingested: IngestResult, events, skipped, findings, enricher) ->
     notes = []
     summary = ingested.summary()
     for source in summary["missing_sources"]:
-        label = {"ual": "Unified Audit Log", "entra_signin": "Entra sign-in logs", "entra_audit": "Entra audit logs"}[source]
+        label = {"ual": "Unified Audit Log", "entra_signin": "Entra sign-in logs", "entra_audit": "Entra audit logs",
+                 "google_login": "Google Workspace login audit",
+                 "google_audit": "Google Workspace account and token audit"}[source]
         affected = [s["title"] for s in skipped if source in s["missing_sources"]]
         notes.append({"topic": f"No {label} provided",
                       "detail": "These checks could not run: " + "; ".join(affected) + "." if affected else f"No {label} in the evidence."})
-    if not any(e.operation == "MailItemsAccessed" for e in events if e.source is Source.UNIFIED_AUDIT_LOG):
+    microsoft = "microsoft365" in summary["platforms"]
+    if "google" in summary["platforms"]:
+        notes.append({"topic": "What was read in Gmail",
+                      "detail": "The Google Workspace login, account and token audit doesn't record which messages were "
+                                "opened. Gmail log events in BigQuery or the security investigation tool can."})
+    if microsoft and not any(e.operation == "MailItemsAccessed" for e in events if e.source is Source.UNIFIED_AUDIT_LOG):
         notes.append({"topic": "Which emails were read",
                       "detail": "No MailItemsAccessed records. They require Audit Premium (E5) or the expanded audit logging "
                                 "Microsoft rolled out to E3. Without them nobody can say which messages the attacker opened."})
@@ -610,6 +666,11 @@ def _limitations(ingested: IngestResult, events, skipped, findings, enricher) ->
         notes.append({"topic": "IP ownership unknown",
                       "detail": "No ASN data for " + ", ".join(unknown[:10]) + ". Supply --ip-db with an iptoasn.com "
                                 "file to tell hosting from residential."})
-    notes.append({"topic": "Retention",
-                  "detail": "Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here."})
+    if microsoft:
+        notes.append({"topic": "Retention",
+                      "detail": "Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here."})
+    if "google" in summary["platforms"]:
+        notes.append({"topic": "Retention",
+                      "detail": "Google keeps Reports API activity for about six months. Anything older than the export "
+                                "window is invisible here, and forwarding set before it won't show up."})
     return notes
