@@ -24,26 +24,30 @@ class Source(StrEnum):
     MAILBOX_STATE = "mailbox_state"  # inbox rules and forwarding in place at collection time
     GOOGLE_LOGIN = "google_login"  # Google Workspace login audit (Reports API application "login")
     GOOGLE_AUDIT = "google_audit"  # Google Workspace user_accounts, token and admin audit
+    OKTA = "okta"  # Okta System Log, when Okta is the identity provider
 
 
 # Every source that records sign-ins. Sign-in checks and the baseline treat them alike.
-SIGNIN_SOURCES = frozenset({Source.ENTRA_SIGNIN, Source.GOOGLE_LOGIN})
+SIGNIN_SOURCES = frozenset({Source.ENTRA_SIGNIN, Source.GOOGLE_LOGIN, Source.OKTA})
 
 # The core logs of each platform. A case is missing a core log only for a platform it has evidence from.
 PLATFORMS: dict[str, tuple[Source, ...]] = {
     "microsoft365": (Source.UNIFIED_AUDIT_LOG, Source.ENTRA_SIGNIN, Source.ENTRA_AUDIT),
     "google": (Source.GOOGLE_LOGIN, Source.GOOGLE_AUDIT),
+    "okta": (Source.OKTA,),
 }
 
 
 def platforms_of(sources: set[Source]) -> list[str]:
-    """The platforms the evidence comes from. Microsoft 365 when nothing says otherwise."""
+    """The platforms the evidence comes from. Microsoft 365 when nothing says otherwise.
+
+    Message trace and mailbox configuration are Microsoft 365 exports, so they bring Microsoft 365 in even when
+    its core logs are absent (an Okta or Google export alongside them).
+    """
     found = [name for name, core in PLATFORMS.items() if sources & set(core)]
-    if not found:
-        return ["microsoft365"]
-    if found == ["google"] and sources & {Source.MESSAGE_TRACE, Source.MAILBOX_STATE}:
-        found = ["microsoft365", "google"]
-    return found
+    if "microsoft365" not in found and sources & {Source.MESSAGE_TRACE, Source.MAILBOX_STATE}:
+        found.insert(0, "microsoft365")
+    return found or ["microsoft365"]
 
 
 # Optional logs that only exist on one platform. The endpoint timeline belongs to none.

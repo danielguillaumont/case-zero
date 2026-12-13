@@ -779,6 +779,91 @@ def _google_security(ctx: Context):
         )
 
 
+# ---------------------------------------------------------------------- okta
+
+_OKTA_PUSH_FAIL = {"MfaPushDenied"}
+
+
+@detection(
+    "okta.push_fatigue", "Okta push fatigue followed by success", "initial_access", (Source.OKTA,),
+    "Five or more Okta Verify pushes denied or failed within ten minutes, then a successful MFA or sign-in for the "
+    "same user within the next hour. The user gave in to the prompts.",
+)
+def _okta_push(ctx: Context):
+    events = [e for e in ctx.by_source(Source.OKTA) if e.user]
+    for user, items in _group(events, lambda e: e.user).items():
+        failures: list[Event] = []
+        for event in items:
+            failed_push = event.operation in _OKTA_PUSH_FAIL or (
+                event.operation == "MfaVerify" and event.success is False
+                and "push" in str(event.details.get("factor") or "").lower())
+            if failed_push:
+                failures = [f for f in failures if event.timestamp - f.timestamp <= timedelta(minutes=10)] + [event]
+            elif (event.operation in ("MfaVerify", "SignIn", "SSO") and event.success and len(failures) >= 5
+                  and event.timestamp - failures[-1].timestamp <= timedelta(hours=1)):
+                ips = sorted({e.ip for e in failures + [event] if e.ip})
+                # The pushes the attacker triggered, and the session the approval opened, belong to the same story.
+                window = [e for e in items if failures[0].timestamp - timedelta(minutes=1) <= e.timestamp
+                          <= event.timestamp + timedelta(minutes=2) and e.ip in ips
+                          and e.operation in ("MfaPushSent", "MfaVerify", "SignIn", "SSO") and e is not event]
+                yield Finding(
+                    "okta.push_fatigue", "Okta push fatigue followed by success", "high", "initial_access", user,
+                    event.timestamp,
+                    f"{len(failures)} Okta Verify pushes were denied or failed in "
+                    f"{_minutes(failures[0].timestamp, failures[-1].timestamp)} minutes, then the user approved one "
+                    f"for a session from {_ip_label(ctx, event.ip)}.",
+                    list(dict.fromkeys([f.event_id for f in failures] + [event.event_id] + [e.event_id for e in window])),
+                    ips, {"failed_prompts": len(failures), "approved_with": event.details.get("factor")},
+                )
+                failures = []
+
+
+@detection(
+    "okta.risk_flagged", "Okta flagged the sign-in", "initial_access", (Source.OKTA,),
+    "A successful Okta sign-in that Okta itself marked: high risk or a suspected threat, or from an anonymizing "
+    "proxy. High for risk and threats, medium for a proxy on its own.",
+)
+def _okta_risk(ctx: Context):
+    flagged = [e for e in ctx.by_source(Source.OKTA)
+               if e.success and e.operation in ("SignIn", "MfaVerify", "SSO")
+               and (e.details.get("risk_level") == "HIGH" or e.details.get("threat_suspected") or e.details.get("is_proxy"))]
+    for (user, ip), events in _group(flagged, lambda e: (e.user, e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip, events[0].timestamp):
+            continue
+        risky = [e for e in events if e.details.get("risk_level") == "HIGH" or e.details.get("threat_suspected")]
+        first = (risky or events)[0]
+        what = ("Okta rated it high risk" if first.details.get("risk_level") == "HIGH" else
+                "Okta suspected a threat" if first.details.get("threat_suspected") else "it came through an anonymizing proxy")
+        yield Finding(
+            "okta.risk_flagged", "Okta flagged the sign-in", "high" if risky else "medium", "initial_access", user,
+            first.timestamp, f"Successful Okta sign-in from {_ip_label(ctx, ip)}: {what}.",
+            [e.event_id for e in events][:20], [ip] if ip else [],
+            {"risk": first.details.get("risk"), "proxy": bool(first.details.get("is_proxy"))},
+        )
+
+
+@detection(
+    "okta.factor_added", "New Okta MFA factor or password change from an unfamiliar place", "persistence",
+    (Source.OKTA,),
+    "A factor enrolled, or the password changed or reset, from an address the user hadn't used before that day. "
+    "A second factor in the attacker's hands survives the password reset. High for a factor, medium for a "
+    "password. From the user's usual place it is low.",
+)
+def _okta_factor(ctx: Context):
+    for event in ctx.by_source(Source.OKTA):
+        if event.operation not in ("MfaFactorAdded", "PasswordChange", "PasswordReset") or event.success is False:
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        severity = ("high" if event.operation == "MfaFactorAdded" else "medium") if novel else "low"
+        what = {"MfaFactorAdded": f"enrolled a new factor ({event.details.get('factor') or 'unknown type'})",
+                "PasswordChange": "changed the password", "PasswordReset": "reset the password"}[event.operation]
+        yield Finding(
+            "okta.factor_added", "New Okta MFA factor or password change from an unfamiliar place", severity,
+            "persistence", event.user, event.timestamp, f"The account {what}{where}",
+            [event.event_id], [event.ip] if event.ip and novel else [], {"change": event.operation},
+        )
+
+
 # ----------------------------------------------------------------- collection
 
 

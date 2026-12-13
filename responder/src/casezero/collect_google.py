@@ -78,5 +78,5 @@ def collect_google(out: Path, days: int, token: str, transport: Transport,
         sources[app] = {"records": len(items), "file": path.relative_to(out).as_posix()}
     manifest = {"tool": f"case-zero {__version__}", "platform": "google", "window": {"start": _iso(start), "end": _iso(end)},
                 "sources": sources}
-    (out / "collection.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out / "collection-google.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return manifest

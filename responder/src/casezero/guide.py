@@ -28,6 +28,7 @@ PLAIN = {
     "Google Workspace login audit": "who signed in to Google, from where, and what Google flagged",
     "Google Workspace account and token audit": "forwarding, recovery changes and apps given mail access",
     "OAuth grants (token audit)": "which apps users let into Gmail",
+    "Okta System Log": "sign-ins, MFA pushes and new factors when Okta is the identity provider",
 }
 
 

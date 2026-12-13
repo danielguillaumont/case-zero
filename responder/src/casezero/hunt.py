@@ -97,6 +97,8 @@ def queries(case: dict[str, Any]) -> list[dict[str, str]]:
     platforms = case.get("coverage", {}).get("platforms") or ["microsoft365"]
     if "google" in platforms:
         _google(ind, add)
+    if "okta" in platforms:
+        _okta(ind, add)
     if "microsoft365" not in platforms:
         return out
     ips, users, uas = ind["ips"], ind["users"], ind["user_agents"]
@@ -232,7 +234,7 @@ def markdown(case: dict[str, Any]) -> str:
                   "reads from CASEZERO_GOOGLE_TOKEN, and reach back about six months.")
     lines += [intro, ""]
     for q in found:
-        language = {"Purview": "powershell", "Google Workspace": "sh"}.get(q["platform"], "kusto")
+        language = {"Purview": "powershell", "Google Workspace": "sh", "Okta": "sh"}.get(q["platform"], "kusto")
         lines += [f"## {q['platform']}: {q['title']}", "", q["why"], "", f"```{language}", q["query"].rstrip(), "```", ""]
     return "\n".join(lines)
 
@@ -260,4 +262,22 @@ def _google(ind: dict[str, list[str]], add) -> None:
         add("Google Workspace", "Out-of-domain forwarding turned on anywhere in the domain",
             "Attackers set the same forwarding on every account they take.",
             call("user_accounts", eventName="email_forwarding_out_of_domain"))
+
+
+def _okta(ind: dict[str, list[str]], add) -> None:
+    """System Log searches for the same indicators, run against the org with the collector's token variable."""
+    from urllib.parse import quote
+
+    def call(expression: str) -> str:
+        return (f'curl -s -H "Authorization: SSWS $CASEZERO_OKTA_TOKEN" \\\n  '
+                f'"https://<your-org>.okta.com/api/v1/logs?since=<90 days ago>&filter={quote(expression, safe="")}"')
+
+    for ip in ind["ips"][:10]:
+        add("Okta", f"Okta events from {ip}", "Every user the address touched at the identity provider.",
+            call(f'client.ipAddress eq "{ip}"'))
+    for user in [u for u in ind["users"] if not set(u) & set('"\\ ')][:10]:  # nothing that could end the filter string
+        add("Okta", f"Push prompts, factors and sessions for {user}",
+            "Push bombing and factor enrollment before the export starts.",
+            call(f'actor.alternateId eq "{user}" and (eventType eq "user.mfa.okta_verify.deny_push" or eventType eq '
+                 f'"user.mfa.factor.activate" or eventType eq "user.session.start")'))
 

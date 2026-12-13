@@ -155,7 +155,7 @@ def test_collector_pages_every_application(tmp_path: Path) -> None:
     manifest = collect_google(tmp_path, 30, "t0ken", fake, now=datetime(2026, 12, 1, tzinfo=timezone.utc))
     assert {k: v["records"] for k, v in manifest["sources"].items()} == {"login": 2, "user_accounts": 2, "token": 2, "admin": 2}
     assert "startTime=2026-11-01T00%3A00%3A00.000Z" in fake.calls[0]
-    assert "t0ken" not in (tmp_path / "collection.json").read_text()
+    assert "t0ken" not in (tmp_path / "collection-google.json").read_text()
     assert len(json.loads((tmp_path / "evidence" / "GoogleWorkspace" / "login.json").read_text())) == 2
 
 

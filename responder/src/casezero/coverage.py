@@ -19,7 +19,7 @@ from casezero.model import PLATFORMS, SIGNIN_SOURCES, Event, Source, platforms_o
 # can be silent over a weekend, so only a longer silence counts as a gap.
 GAP = timedelta(hours=72)
 EDGE = timedelta(hours=24)
-DENSE_SOURCES = (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG, Source.GOOGLE_LOGIN)
+DENSE_SOURCES = (Source.ENTRA_SIGNIN, Source.UNIFIED_AUDIT_LOG, Source.GOOGLE_LOGIN, Source.OKTA)
 LABEL = {
     Source.UNIFIED_AUDIT_LOG: "Unified Audit Log",
     Source.ENTRA_SIGNIN: "Entra sign-in logs",
@@ -29,6 +29,7 @@ LABEL = {
     Source.MAILBOX_STATE: "Mailbox configuration",
     Source.GOOGLE_LOGIN: "Google Workspace login audit",
     Source.GOOGLE_AUDIT: "Google Workspace account and token audit",
+    Source.OKTA: "Okta System Log",
 }
 
 
@@ -136,7 +137,7 @@ def window_notes(cov: dict[str, Any], accounts: list[dict[str, Any]]) -> list[di
         if not first or account["verdict"] == "no_evidence":
             continue
         start, end = _parse(first), _parse(last or first)
-        for key in (Source.ENTRA_SIGNIN.value, Source.UNIFIED_AUDIT_LOG.value, Source.GOOGLE_LOGIN.value):
+        for key in (Source.ENTRA_SIGNIN.value, Source.UNIFIED_AUDIT_LOG.value, Source.GOOGLE_LOGIN.value, Source.OKTA.value):
             info = cov["sources"][key]
             if not info["present"]:
                 continue
