@@ -43,8 +43,8 @@ def test_any_edit_is_named(folder, tamper, reason):
     for text in ("Reset password", "Revoked sessions", "Closed"):
         add(folder, text, "Dana", now=T)
     path = folder / JOURNAL
-    lines = path.read_text(encoding="utf-8").splitlines()
-    path.write_text("\n".join(tamper(lines)) + "\n", encoding="utf-8")
+    lines = path.read_bytes().decode("utf-8").split("\n")[:-1]
+    path.write_bytes(("\n".join(tamper(lines)) + "\n").encode("utf-8"))  # LF on every platform, as the journal writes
     state = verify(folder)
     assert not state["ok"] and reason in state["broken"]["reason"]
     with pytest.raises(JournalError, match="broken"):

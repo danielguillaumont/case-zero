@@ -4,6 +4,12 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [15.0.1] - 2026-12-13
+
+### Fixed
+
+- The Windows release build stopped before publishing the downloads. The journal tamper tests rewrote `journal.jsonl` with Windows line endings, so a different check reported the problem first and the tests failed. The tests now write the file with plain newlines, the same way `journal add` does. Case Zero itself is unchanged.
+
 ## [15.0.0] - 2026-12-13
 
 v15 makes Case Zero fit into the tools and habits a response team already has: their Sigma rules, their case platform, and a written record of what they did.
