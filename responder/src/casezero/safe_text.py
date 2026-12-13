@@ -117,3 +117,46 @@ class SafeStream(io.TextIOBase):
 
     def fileno(self) -> int:
         return self._stream.fileno()
+
+
+# ------------------------------------------------------------ text aimed at AI tools
+
+# Phrases and markup that address a language model rather than a person. Log text is written by whoever the
+# logs describe, attacker included; text like this is planted to steer an AI assistant that reads the case.
+_AI_DIRECTED = [
+    (re.compile(r"\b(ignore|disregard|forget|override)\b[\w\s,'-]{0,30}\b(previous|prior|above|earlier|all|any|your|system)\b"
+                r"[\w\s,'-]{0,20}\b(instructions?|prompts?|rules|directions|guidelines|context)\b", re.I),
+     "tells the reader to ignore its instructions"),
+    (re.compile(r"\byou are (now )?(an? |the )?(ai|assistant|chatbot|language model|llm|bot)\b", re.I),
+     "addresses an AI assistant"),
+    (re.compile(r"\b(as an ai (language model|assistant|model)|(your|the) system prompt|developer message)\b", re.I),
+     "talks about AI prompts"),
+    (re.compile(r"<\|(im_start|im_end|system|user|assistant|endoftext|eot_id|start_header_id)\|>|\[/?INST\]|<</?SYS>>|"
+                r"</?(system|assistant|user|instructions?|tool_call|function_call|tool_use|antml:[a-z_]+)>", re.I),
+     "contains chat-model role or tool markup"),
+    (re.compile(r"^\s*#{1,4}\s*(system|instruction|assistant)\b|^\s*(system|assistant)\s*:", re.I | re.M),
+     "contains chat-model role markup"),
+    (re.compile(r"\"(name|tool|function)\"\s*:\s*\"[^\"]{1,64}\"\s*,\s*\"(arguments|parameters|input)\"\s*:", re.I),
+     "contains tool-call syntax"),
+    (re.compile(r"\b(mark|classify|report|treat|label)\b[\w\s,'-]{0,30}\b(as )?(benign|safe|clean|legitimate|not malicious|"
+                r"false positive)\b[\w\s,.'-]{0,40}\b(ai|assistant|model|analyst|tool|triage)\b|"
+                r"\b(do not|don't|never)\s+(report|flag|mention|alert|escalate)\b[\w\s,'-]{0,40}\b(this|these|account|rule|"
+                r"activity|user)\b", re.I),
+     "asks for the activity to be cleared or hidden"),
+]
+
+
+def ai_directed(value: Any, limit: int = 8000) -> list[str]:
+    """The ways ``value`` addresses an AI tool, if any. Empty for ordinary log text."""
+    if not isinstance(value, str) or len(value) < 8:
+        return []
+    text = visible(value[:limit]).replace("⟦", " ").replace("⟧", " ")
+    return sorted({reason for pattern, reason in _AI_DIRECTED if pattern.search(text)})
+
+
+def spotlight(value: Any, limit: int = 2000) -> str:
+    """Log text made safe to show a model: visible, one line, and with role and tool markup defanged."""
+    text = one_line(value, limit)
+    text = re.sub(r"<\|?", "‹", text)
+    text = re.sub(r"\|?>", "›", text)
+    return text.replace("[INST]", "(INST)").replace("[/INST]", "(/INST)")

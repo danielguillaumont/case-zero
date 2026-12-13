@@ -23,7 +23,7 @@ from typing import Any
 from casezero import click
 from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
-from casezero.safe_text import hidden_characters, mixed_script, one_line
+from casezero.safe_text import ai_directed, hidden_characters, mixed_script, one_line, spotlight
 
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
@@ -993,6 +993,51 @@ def _hidden_text(ctx: Context):
                 f"{event.operation}: the {what} '{one_line(value, 120)}' has {'; '.join(reasons)}.",
                 [event.event_id], [], {"field": what, "shown": one_line(value, 200), "hidden": hidden,
                                        "scripts": scripts, "escape_sequence": escape},
+            )
+
+
+def _texts(value: Any, path: str = "", depth: int = 0, out: list | None = None) -> list[tuple[str, str]]:
+    """Every string inside an event's details, with where it sits, bounded so a hostile record stays cheap."""
+    out = [] if out is None else out
+    if len(out) >= 200 or depth > 5:
+        return out
+    if isinstance(value, str):
+        if len(value) >= 12:
+            out.append((path or "value", value))
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _texts(item, f"{path}.{key}" if path else str(key), depth + 1, out)
+    elif isinstance(value, (list, tuple)):
+        for item in value[:50]:
+            _texts(item, path, depth + 1, out)
+    return out
+
+
+@detection(
+    "evasion.ai_injection", "Text aimed at an AI tool", "defense_evasion", (),
+    "Log text that addresses a language model instead of a person: 'ignore previous instructions', chat role "
+    "tags, tool-call syntax, or a request to call the activity benign. Whoever wrote it expected an AI assistant "
+    "to read these logs. Case Zero shows it as evidence and defangs it before any model sees it.",
+)
+def _ai_injection(ctx: Context):
+    seen: set[tuple[str | None, str]] = set()
+    for event in ctx.events:
+        candidates = _texts(event.details)
+        if event.user_agent:
+            candidates.append(("user agent", event.user_agent))
+        for where, value in candidates:
+            if (event.user, value) in seen:
+                continue
+            reasons = ai_directed(value)
+            if not reasons:
+                continue
+            seen.add((event.user, value))
+            yield Finding(
+                "evasion.ai_injection", "Text aimed at an AI tool", "medium", "defense_evasion", event.user,
+                event.timestamp,
+                f"{event.operation}: the {where.replace('_', ' ')} {'; '.join(reasons)}: '{spotlight(value, 160)}'.",
+                [event.event_id], [event.ip] if event.ip else [],
+                {"field": where, "shown": spotlight(value, 400), "reasons": reasons},
             )
 
 

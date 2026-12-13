@@ -4,6 +4,21 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [14.0.0] - 2026-12-13
+
+v14 lets analysts bring an AI assistant to a case safely. Everything here is optional and read-only: the deterministic report, verdict and `case.json` are never changed by a model. Details are in [docs/ask-the-case.md](docs/ask-the-case.md).
+
+### Added
+
+- **`case-zero mcp`.** A Model Context Protocol server over stdio for one or more triaged cases, with eight read-only tools: verdict, findings, timeline, explain a finding, fetch a record, pivot, coverage and leads. Every answer separates what Case Zero computed from log-derived data, which comes back under `untrusted_log_data`, defanged, with a note that it is data and not instructions. Unknown tools and unexpected arguments are refused.
+- **`case-zero ask`.** Questions to a model on this machine (Ollama by default, or any OpenAI-compatible server on localhost; another host needs `--allow-remote`). The model must cite record IDs, and Case Zero checks in code that every cited record exists, every quoted value is in a cited record and every claim cites something. Failing sentences are marked `NOT BACKED` with the reason, and the exit code is 1.
+- **Grounded drafts.** `ask --draft executive` and `--draft customer` write a checked draft beside the report, with a warning when the case holds planted text.
+- **Prompt injection as evidence.** `evasion.ai_injection` finds text in any log field that addresses an AI tool: instructions to ignore previous instructions, chat role tags, tool-call syntax, or requests to call the activity benign. It becomes a medium finding and a trust issue, and the text is defanged before any model sees it. A fifteen-style injection corpus and a benign corpus are in the tests.
+
+### Accuracy
+
+The new detection fired on none of the held-out standard, noisy or evasive cases, and the rule pack is otherwise unchanged.
+
 ## [13.0.0] - 2026-12-13
 
 v13 adds statistics that learn each tenant from its own logs, offline and in the standard library. They order and explain; they never add, remove or re-grade a finding, and the verdict doesn't read them. The [model card](docs/model-card.md) covers the inputs, training data, evaluation and limits.

@@ -9,6 +9,7 @@ the logs may be the attacker. This module looks for what tampering leaves:
 * **Two versions of one record**: the same record ID with different content.
 * **Impossible times**: records dated after the triage ran, or before the
   service existed.
+* **Text aimed at AI tools** planted in the logs (``evasion.ai_injection``).
 * **Silence next to the attacker**: a gap in a log source right where the
   attacker was active (from the coverage measurements).
 
@@ -46,6 +47,13 @@ def assess(events: list[Event], findings: list[Finding], window_notes: list[dict
 
     for finding in sorted((f for f in findings if f.detection == "evasion.audit_tampering"), key=lambda f: f.timestamp):
         add("tampered", "Auditing was switched off", f"{finding.summary} ({_iso(finding.timestamp)})", finding.evidence)
+
+    planted = [f for f in findings if f.detection == "evasion.ai_injection"]
+    if planted:
+        add("questionable", "Text aimed at AI tools was planted in the logs",
+            f"{len(planted)} record(s) carry text written for an AI assistant rather than a person, for example "
+            f"{planted[0].summary} Read any AI summary of this case with that in mind; Case Zero defangs this text "
+            "before a model sees it.", [i for f in planted for i in f.evidence])
 
     # Two versions of one record.
     versions: dict[tuple[str, str], dict[str, Event]] = defaultdict(dict)
