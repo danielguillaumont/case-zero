@@ -20,7 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from casezero.synth.tenant import SCENARIOS, generate
+from casezero.synth.tenant import CLEAN_SCENARIOS, SCENARIOS, generate
 from casezero.triage import TriageInput, run
 
 SERIOUS = {"medium", "high"}
@@ -92,7 +92,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                     if finding["detection"] not in seen:
                         stats["cases"] += 1
                         seen.add(finding["detection"])
-            attack_cases = row["cases"] if scenario != "clean" else 0
+            attack_cases = row["cases"] if scenario not in CLEAN_SCENARIOS else 0
             by_scenario[scenario] = {
                 "cases": row["cases"],
                 "detection_rate": row["caught"] / row["victims"] if row["victims"] else None,
@@ -105,7 +105,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
     table = {}
     for name, stats in sorted(detections.items()):
         table[name] = {**stats, "precision": stats["true_positive"] / stats["fired"] if stats["fired"] else None}
-    attack = [s for name, s in by_scenario.items() if name != "clean"]
+    attack = [s for name, s in by_scenario.items() if name not in CLEAN_SCENARIOS]
     victims = sum(1 for _ in attack)
     return {
         "seeds": seeds,

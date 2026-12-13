@@ -7,10 +7,10 @@ import pytest
 from casezero.cli import main
 from casezero.evaluate import evaluate, grade, markdown
 from casezero.synth import generate
-from casezero.synth.tenant import IP_CONTEXT, SCENARIOS
+from casezero.synth.tenant import CLEAN_SCENARIOS, IP_CONTEXT, SCENARIOS
 from casezero.triage import TriageInput, run
 
-ATTACKS = tuple(s for s in SCENARIOS if s != "clean")
+ATTACKS = tuple(s for s in SCENARIOS if s not in CLEAN_SCENARIOS)
 
 
 @pytest.mark.parametrize("scenario", ATTACKS)

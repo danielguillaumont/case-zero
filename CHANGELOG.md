@@ -4,6 +4,15 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- **Google Workspace.** Case Zero reads Admin SDK Reports API activity (`login`, `user_accounts`, `token`, `admin`) as API JSON or GAM `report` CSV. Sign-in checks run on Google logins, and five new checks cover Google's own risk warnings, out-of-domain forwarding, Gmail-scoped app grants, app token use from unfamiliar infrastructure, and recovery or 2-step verification changes. Coverage, limitations, remediation and hunting queries follow the platform the evidence comes from. `collect --platform google` reads the same reports with an access token from `CASEZERO_GOOGLE_TOKEN`.
+- New synthetic scenarios `gws_clean`, `gws_aitm` and `gws_oauth`, graded on held-out seeds with the rest.
+
+### Changed
+
+- Checks that judge where an action came from (Google checks, the new-country check and the same-source chain behind *confirmed*) now ask whether the address was familiar *at the time*. An attacker who returns the next day from the same address no longer makes their first visit look routine. An address the user relies on for four or more days still counts as theirs.
+
 ## [6.0.0] - 2026-12-12
 
 v6 takes Case Zero past what the log export can see and past one tenant at a time: it reads the mailbox configuration as it stands now to find footholds planted before the logs begin, sweeps a folder of tenants into one ranked portfolio, says what changed since the last run, turns the case into hunting queries for Defender XDR, Sentinel and Purview, and walks a non-specialist through the first hour. The plan is in [docs/roadmap/v6-plan.md](docs/roadmap/v6-plan.md).

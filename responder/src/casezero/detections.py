@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero.baseline import Baseline, is_scripted, ua_family
-from casezero.model import Event, Source
+from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
 
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
@@ -88,6 +88,10 @@ class Context:
     def by_source(self, source: Source) -> list[Event]:
         return [event for event in self.events if event.source is source]
 
+    def signins(self) -> list[Event]:
+        """Sign-in records from every identity platform in the evidence."""
+        return [event for event in self.events if event.source in SIGNIN_SOURCES and event.operation == "SignIn"]
+
     def is_external(self, address: str | None) -> bool:
         if not address:
             return False
@@ -112,7 +116,7 @@ def _ip_label(ctx: Context, ip: str | None) -> str:
 
 
 def _successful_signins(ctx: Context) -> list[Event]:
-    return [event for event in ctx.by_source(Source.ENTRA_SIGNIN) if event.success]
+    return [event for event in ctx.signins() if event.success]
 
 
 # ------------------------------------------------------------ initial access
@@ -167,7 +171,7 @@ def _signin_scripted(ctx: Context):
 )
 def _mfa_fatigue(ctx: Context):
     mfa_errors = {500121, 50074, 50076, 50158}
-    for (user, ip), events in _group(ctx.by_source(Source.ENTRA_SIGNIN), lambda e: (e.user, e.ip)).items():
+    for (user, ip), events in _group(ctx.signins(), lambda e: (e.user, e.ip)).items():
         failures: list[Event] = []
         for event in events:
             if event.success is False and event.details.get("error_code") in mfa_errors:
@@ -187,13 +191,14 @@ def _mfa_fatigue(ctx: Context):
 @detection(
     "signin.new_country", "Sign-in from a new country", "initial_access", (Source.ENTRA_SIGNIN,),
     "Successful sign-in from a country this user and tenant have not used. Medium when the device and app "
-    "are also new; low when the user's own device or client is recognized (likely travel).",
+    "are also new; low when the user's own device or client is recognized (likely travel), or when the log "
+    "carries no device or client at all (Google's login audit), so travel can't be told apart.",
 )
 def _new_country(ctx: Context):
     for (user, country), events in _group(
         [e for e in _successful_signins(ctx) if e.country], lambda e: (e.user, e.country)
     ).items():
-        if ctx.baseline.established(user, "country", country):
+        if ctx.baseline.established(user, "country", country, events[0].timestamp):
             continue
         hosting = any((ctx.baseline.enricher.info(e.ip) or None) and ctx.baseline.enricher.info(e.ip).hosting for e in events)
         if hosting:
@@ -203,12 +208,14 @@ def _new_country(ctx: Context):
             or ctx.baseline.established(user, "ua_family", ua_family(e.user_agent))
             for e in events
         )
+        blind = not any(e.details.get("device_id") or e.user_agent for e in events)
         first = events[0]
         yield Finding(
-            "signin.new_country", "Sign-in from a new country", "low" if known_device else "medium", "initial_access",
-            user, first.timestamp,
+            "signin.new_country", "Sign-in from a new country", "low" if known_device or blind else "medium",
+            "initial_access", user, first.timestamp,
             f"{len(events)} successful sign-in(s) from {country} via {_ip_label(ctx, first.ip)}"
             + (" using the user's usual device or client, consistent with travel." if known_device else
+               ". The log names no device or client, so this may be travel." if blind else
                " from a device and client this user has not used."),
             [event.event_id for event in events], sorted({e.ip for e in events if e.ip}),
             {"country": country, "known_device": known_device},
@@ -267,9 +274,10 @@ def _device_code(ctx: Context):
 )
 def _spray_success(ctx: Context):
     password_errors = {50126, 50053, 50055, 50056}
-    signins = ctx.by_source(Source.ENTRA_SIGNIN)
+    signins = ctx.signins()
     for ip, events in _group([e for e in signins if e.ip], lambda e: e.ip).items():
-        failures = [e for e in events if e.success is False and e.details.get("error_code") in password_errors]
+        failures = [e for e in events if e.success is False
+                    and (e.details.get("error_code") in password_errors or e.source is Source.GOOGLE_LOGIN)]
         if len({e.user for e in failures}) < 5:
             continue
         burst: list[Event] = []
@@ -556,8 +564,11 @@ _PRIVILEGE = re.compile(
     r"set company information|set domain authentication|add unverified domain|verify domain)$", re.I)
 
 
-def _actor_signal(ctx: Context, event: Event) -> tuple[bool, str]:
-    novel = bool(event.ip) and not ctx.baseline.familiar_source(event.user, event.ip)
+def _actor_signal(ctx: Context, event: Event, at_the_time: bool = False) -> tuple[bool, str]:
+    before = event.timestamp if at_the_time else None
+    novel = bool(event.ip) and not ctx.baseline.familiar_source(event.user, event.ip, before)
+    if novel and at_the_time and ctx.baseline.routine(event.user, event.ip):
+        novel = False  # new on the day, but the user's home or office for the rest of the evidence
     return novel, (f" from {_ip_label(ctx, event.ip)}, which is unusual for this account." if novel else ".")
 
 
@@ -602,6 +613,169 @@ def _privilege_change(ctx: Context):
             f"{event.operation}: {_target_names(event)}{where}",
             [event.event_id], [event.ip] if novel and event.ip else [],
             {"operation": event.operation, "targets": _target_names(event), "novel_ip": novel},
+        )
+
+
+# ---------------------------------------------------------- google workspace
+
+# Checks shared across platforms: other modules treat these alike.
+OAUTH_GRANTS = ("identity.oauth_consent", "google.oauth_mail_grant")
+FORWARDING = ("mailbox.external_forwarding", "mailbox.forwarding_in_place", "google.forwarding_out_of_domain")
+
+_GOOGLE_WARNING_HIGH = {"user_signed_out_due_to_suspicious_session_cookie", "account_disabled_hijacked",
+                        "suspicious_login", "suspicious_programmatic_login", "suspicious_login_less_secure_app",
+                        "gov_attack_warning"}
+_GOOGLE_WARNING_TEXT = {
+    "user_signed_out_due_to_suspicious_session_cookie": "Google signed the user out because a session cookie was "
+                                                         "used suspiciously, the mark of a stolen (AiTM) cookie",
+    "account_disabled_hijacked": "Google disabled the account as hijacked",
+    "suspicious_login": "Google flagged a suspicious login",
+    "suspicious_programmatic_login": "Google flagged a suspicious programmatic login",
+    "suspicious_login_less_secure_app": "Google flagged a suspicious login from a less secure app",
+    "gov_attack_warning": "Google warned of a government-backed attack",
+}
+_GMAIL_SCOPE = re.compile(r"https://(mail\.google\.com/|www\.googleapis\.com/auth/gmail\.[a-z.]+)", re.I)
+_FULL_MAIL = ("mail.google.com", "gmail.readonly", "gmail.modify")
+
+
+def _google_grants(ctx: Context) -> list[tuple[Event, list[str], set[str]]]:
+    """Each Gmail-scoped grant, its Gmail scopes, and the other users in the evidence who use the same app."""
+    grants = [e for e in ctx.by_source(Source.GOOGLE_AUDIT) if e.operation == "token.authorize"]
+    users_by_app: dict[str, set[str]] = defaultdict(set)
+    for event in grants:
+        users_by_app[_client(event)].add(event.user or "")
+    out = []
+    for event in grants:
+        scopes = [s for s in event.details.get("scopes") or [] if _GMAIL_SCOPE.match(s)]
+        if scopes:
+            out.append((event, scopes, users_by_app[_client(event)] - {event.user or ""}))
+    return out
+
+
+def _client(event: Event) -> str:
+    return str(event.details.get("app_id") or event.application or "?").lower()
+
+
+_GOOGLE_SECURITY = {
+    "2sv_disable": "turned off 2-step verification",
+    "recovery_email_edit": "changed the recovery email",
+    "recovery_phone_edit": "changed the recovery phone",
+    "recovery_secret_qa_edit": "changed the recovery question",
+    "titanium_unenroll": "left Advanced Protection",
+    "password_edit": "changed the password",
+}
+
+
+@detection(
+    "google.account_warning", "Google flagged the account", "initial_access", (Source.GOOGLE_LOGIN,),
+    "Google's own risk signals in the login audit: a suspicious login, a session cookie used suspiciously (the "
+    "trace of an adversary-in-the-middle kit replaying a stolen cookie), or an account disabled as hijacked. Also "
+    "a successful login Google marked suspicious.",
+)
+def _google_warning(ctx: Context):
+    flagged = [e for e in ctx.by_source(Source.GOOGLE_LOGIN)
+               if e.operation == "GoogleAccountWarning"
+               or (e.operation == "SignIn" and e.success and e.details.get("is_suspicious") is True)]
+    for (user, name), events in _group(flagged, lambda e: (e.user, e.details.get("event_name"))).items():
+        first = events[0]
+        if first.operation == "SignIn":
+            text, severity = f"Google marked a successful login from {_ip_label(ctx, first.ip)} as suspicious", "high"
+            ips = sorted({e.ip for e in events if e.ip})
+        else:
+            text = _GOOGLE_WARNING_TEXT.get(name, f"Google raised '{name}'")
+            severity, ips = ("high" if name in _GOOGLE_WARNING_HIGH else "medium"), []
+        yield Finding("google.account_warning", "Google flagged the account", severity, "initial_access", user,
+                      first.timestamp, f"{text}" + (f" ({len(events)} times)." if len(events) > 1 else "."),
+                      [e.event_id for e in events][:20], ips, {"google_event": name})
+
+
+@detection(
+    "google.forwarding_out_of_domain", "Gmail forwarding to an outside address", "persistence", (Source.GOOGLE_AUDIT,),
+    "The user turned on automatic forwarding to an address outside the domain. High when it was set from a place "
+    "the account doesn't normally use, medium otherwise: people do forward to personal accounts.",
+)
+def _google_forwarding(ctx: Context):
+    for event in ctx.by_source(Source.GOOGLE_AUDIT):
+        if event.details.get("event_name") != "email_forwarding_out_of_domain":
+            continue
+        target = event.details.get("forward_to")
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        yield Finding(
+            "google.forwarding_out_of_domain", "Gmail forwarding to an outside address", "high" if novel else "medium",
+            "persistence", event.user, event.timestamp,
+            f"Automatic forwarding to {target or 'an outside address'} was turned on{where}",
+            [event.event_id], [event.ip] if event.ip and novel else [],
+            {"forward_to": target, "forward_targets": [target] if target else []},
+        )
+
+
+@detection(
+    "google.oauth_mail_grant", "User gave an app access to Gmail", "persistence", (Source.GOOGLE_AUDIT,),
+    "A user authorized a third-party app with Gmail scopes. The app keeps its token after a password change. Low "
+    "for an app three or more colleagues also use. Otherwise high when it was granted from an unfamiliar place or "
+    "can read the whole mailbox, and medium for narrower Gmail access.",
+)
+def _google_oauth(ctx: Context):
+    for event, scopes, others in _google_grants(ctx):
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        full = any(s.lower().rstrip("/").endswith(_FULL_MAIL) for s in scopes)
+        severity = "low" if len(others) >= 3 else "high" if novel or full else "medium"
+        yield Finding(
+            "google.oauth_mail_grant", "User gave an app access to Gmail", severity, "persistence", event.user,
+            event.timestamp, f"'{event.application}' was given {', '.join(scopes)}{where}",
+            [event.event_id], [event.ip] if event.ip and novel else [],
+            {"app": event.application, "app_id": event.details.get("app_id"), "client_id": event.details.get("app_id"),
+             "scopes": scopes, "colleagues_using_app": len(others)},
+        )
+
+
+@detection(
+    "google.app_mail_access", "Unvetted app read Gmail from unfamiliar infrastructure", "collection",
+    (Source.GOOGLE_AUDIT,),
+    "API calls to Gmail by an app that only this user authorized, made from a hosting or VPN network or an address "
+    "never used by the account. That is the attacker reading mail with the app's token.",
+)
+def _google_app_access(ctx: Context):
+    suspect = {(_client(e), e.user) for e, _, others in _google_grants(ctx) if len(others) < 3}
+    calls = [e for e in ctx.by_source(Source.GOOGLE_AUDIT)
+             if e.operation == "token.activity" and (_client(e), e.user) in suspect
+             and str((e.details.get("parameters") or {}).get("api_name", "")).lower() == "gmail"]
+    for (user, client, ip), events in _group(calls, lambda e: (e.user, _client(e), e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip, events[0].timestamp) or ctx.baseline.routine(user, ip):
+            continue
+        first = events[0]
+        yield Finding(
+            "google.app_mail_access", "Unvetted app read Gmail from unfamiliar infrastructure", "high", "collection",
+            user, first.timestamp,
+            f"'{first.application}' made {len(events)} Gmail API call(s) from {_ip_label(ctx, ip)}.",
+            [e.event_id for e in events][:50], [ip] if ip else [], {"app": first.application, "app_id": client},
+        )
+
+
+@detection(
+    "google.account_security_changed", "Recovery details or 2-step verification changed", "persistence",
+    (Source.GOOGLE_AUDIT,),
+    "Recovery email or phone changed, 2-step verification turned off, or Advanced Protection left. From hosting or "
+    "VPN infrastructure the account doesn't use, this hands it to whoever made the change: high (medium for a "
+    "password change). From another new place, such as a hotel, medium. From the user's usual place, low.",
+)
+def _google_security(ctx: Context):
+    for event in ctx.by_source(Source.GOOGLE_AUDIT):
+        name = event.details.get("event_name")
+        if event.details.get("google_app") != "user_accounts" or name not in _GOOGLE_SECURITY:
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        info = ctx.baseline.enricher.info(event.ip)
+        if not novel:
+            severity = "low"
+        elif info and info.hosting:
+            severity = "medium" if name == "password_edit" else "high"
+        else:
+            severity = "medium"
+        yield Finding(
+            "google.account_security_changed", "Recovery details or 2-step verification changed", severity,
+            "persistence", event.user, event.timestamp, f"The account {_GOOGLE_SECURITY[name]}{where}",
+            [event.event_id], [event.ip] if event.ip and novel else [], {"change": name},
         )
 
 
@@ -767,8 +941,8 @@ def pivot(ctx: Context, ips: dict[str, str], app_ids: dict[str, str], compromise
         ip = key
         if ctx.baseline.familiar_source(user, ip):
             continue
-        signins = [e for e in events if e.source is Source.ENTRA_SIGNIN and e.success]
-        other = [e for e in events if e.source is not Source.ENTRA_SIGNIN]
+        signins = [e for e in events if e.source in SIGNIN_SOURCES and e.success]
+        other = [e for e in events if e.source not in SIGNIN_SOURCES]
         first = events[0]
         what = []
         if signins:
@@ -812,12 +986,31 @@ def _minutes(start: datetime, end: datetime) -> int:
     return max(1, round((end - start).total_seconds() / 60))
 
 
+def _missing(item: Detection, present: set[Source]) -> list[str] | None:
+    """The log sources a detection lacks, or None when it doesn't apply to this evidence's platforms.
+
+    A sign-in need is met by any platform's sign-in log. A check built on one platform's logs (the Unified
+    Audit Log, say) doesn't apply to evidence from another platform, so it's left out rather than listed as
+    unable to run.
+    """
+    platforms = set(platforms_of(present))
+    owners = {platform_of(source) for source in item.needs if source not in SIGNIN_SOURCES}
+    if owners and None not in owners and not owners & platforms:
+        return None
+    missing = []
+    for source in item.needs:
+        met = bool(present & SIGNIN_SOURCES) if source in SIGNIN_SOURCES else source in present
+        if not met:
+            missing.append(source.value)
+    return missing
+
+
 def unrunnable(events: list[Event]) -> list[dict]:
     """The detections that can't run on these events, with the log sources they lack."""
     present = {event.source for event in events}
     skipped = []
     for item in DETECTIONS:
-        missing = [source.value for source in item.needs if source not in present]
+        missing = _missing(item, present)
         if missing:
             skipped.append({"detection": item.id, "title": item.title, "missing_sources": missing})
     return skipped
@@ -830,7 +1023,9 @@ def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -
     findings: list[Finding] = []
     skipped = []
     for item in DETECTIONS:
-        missing = [source.value for source in item.needs if source not in present]
+        missing = _missing(item, present)
+        if missing is None:
+            continue
         if missing:
             skipped.append({"detection": item.id, "title": item.title, "missing_sources": missing})
             continue

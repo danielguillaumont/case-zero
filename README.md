@@ -99,6 +99,25 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
 
 Do it soon: Audit Standard keeps logs for 180 days.
 
+## Google Workspace too
+
+The same office on Gmail gets the same answer. Case Zero reads the Admin SDK Reports API activity for `login`, `user_accounts`, `token` and `admin`, either as the API's JSON or as GAM `report` CSV, and runs the sign-in checks (unfamiliar infrastructure, new country, password spray) plus five Google checks:
+
+* **Google flagged the account:** a suspicious login, a session cookie used suspiciously (the trace of an AiTM kit replaying a stolen cookie), or an account disabled as hijacked.
+* **Gmail forwarding to an outside address**, judged by where it was set from at the time.
+* **User gave an app access to Gmail:** low for an app the office already uses, high for an unknown app with full mailbox access or one granted from an unfamiliar place.
+* **Unvetted app read Gmail from unfamiliar infrastructure:** the attacker using the app's token.
+* **Recovery details or 2-step verification changed** from somewhere new.
+
+Collect read-only with an access token that has the `admin.reports.audit.readonly` scope (for example from `gcloud auth print-access-token`):
+
+```powershell
+$env:CASEZERO_GOOGLE_TOKEN = (gcloud auth print-access-token)
+case-zero collect --platform google --days 30 --triage
+```
+
+The token stays in the environment variable and is never written to disk. Remediation steps point to the Admin console, and the hunting section gives Reports API calls for the attacker's addresses and apps. Google's login audit carries no device or user agent, so a login from a new residential country alone stays low: the report says travel can't be ruled out. Which messages were read isn't in these logs either, and the report says so.
+
 ## Tune it to the tenant
 
 A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:

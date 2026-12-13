@@ -14,6 +14,8 @@ import uuid
 from collections import defaultdict
 from typing import Any
 
+from casezero.detections import FORWARDING, OAUTH_GRANTS
+
 # A fixed namespace so STIX IDs are stable for the same indicator value.
 STIX_NAMESPACE = uuid.UUID("6f1c3b5e-2a7d-4c1e-9b0a-c45e2e0c0de0")
 TIMELINE_FIELDS = ["message", "datetime", "timestamp_desc", "source", "operation", "user", "ip", "user_agent",
@@ -100,13 +102,13 @@ def indicators(case: dict[str, Any]) -> list[dict[str, Any]]:
                 f["timestamp"], f["user"])
         if f["detection"] == "signin.scripted_client":
             add("user-agent", facts.get("user_agent"), "User agent of the phishing kit", f["timestamp"], f["user"])
-        if f["detection"] in ("mailbox.external_forwarding", "mailbox.forwarding_in_place", "mailbox.rule_in_place"):
+        if f["detection"] in FORWARDING + ("mailbox.rule_in_place",):
             for address in facts.get("forward_targets") or [facts.get("forward_to")]:
                 if address:
                     add("email-addr", address, "External forwarding destination", f["timestamp"], f["user"])
         if f["detection"] in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place"):
             add("inbox-rule-name", facts.get("rule_name"), "Name of the attacker's inbox rule", f["timestamp"], f["user"])
-        if f["detection"] == "identity.oauth_consent":
+        if f["detection"] in OAUTH_GRANTS:
             add("oauth-app-id", facts.get("app_id"), f"OAuth app '{facts.get('app')}' granted {', '.join(facts.get('scopes', []))}",
                 f["timestamp"], f["user"])
     for app_id in case.get("blast_radius", {}).get("indicators", {}).get("oauth_app_ids", []):

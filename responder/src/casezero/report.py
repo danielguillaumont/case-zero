@@ -12,6 +12,8 @@ import html
 import json
 from typing import Any
 
+from casezero.detections import OAUTH_GRANTS
+
 PHASE_LABEL = {
     "reconnaissance": "Reconnaissance",
     "resource_development": "Resource development",
@@ -516,7 +518,7 @@ def _indicators(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
             item = f'<li>Forwarding address <code>{e(defang(address))}</code></li>'
             if item not in extra:
                 extra.append(item)
-        if finding["detection"] == "identity.oauth_consent":
+        if finding["detection"] in OAUTH_GRANTS:
             extra.append(f'<li>OAuth app <code>{e(facts.get("app"))}</code> (app ID <code>{e(facts.get("app_id"))}</code>)</li>')
         if finding["detection"] == "signin.scripted_client":
             extra.append(f'<li>User agent <code>{e(facts.get("user_agent"))}</code></li>')
