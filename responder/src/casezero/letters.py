@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.safe_text import visible
 from casezero.letters_text import DATE_FORMATS, LANGUAGES, TEXT
 
 _CONTROL = re.compile(r"[\x00-\x1f\x7f  ]")
@@ -36,7 +37,7 @@ NOT_ADVICE = ("This summary is not legal advice. Whether you must notify a regul
 
 
 def line(value: Any, limit: int = 200) -> str:
-    text = _CONTROL.sub(" ", str(value if value is not None else "")).strip()
+    text = visible(_CONTROL.sub(" ", str(value if value is not None else ""))).strip()
     return text[:limit] + ("..." if len(text) > limit else "")
 
 

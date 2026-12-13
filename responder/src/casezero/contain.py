@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.safe_text import INVISIBLE, visible
 
 ACTIVE = ("confirmed", "likely")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f  ]")
@@ -46,7 +47,7 @@ def ps(value: Any) -> str:
 
 def text(value: Any) -> str:
     """Untrusted text for a comment or Markdown line: one line, no control characters."""
-    return _CONTROL.sub(" ", str(value if value is not None else "")).replace("`", "'").strip()
+    return visible(_CONTROL.sub(" ", str(value if value is not None else ""))).replace("`", "'").strip()
 
 
 def slug(user: str) -> str:
@@ -104,9 +105,9 @@ def plan_account(case: dict[str, Any], account: dict[str, Any]) -> dict[str, Any
         if not name or name in seen_rules:
             continue
         seen_rules.add(name)
-        if _CONTROL.search(name):
+        if _CONTROL.search(name) or INVISIBLE.search(name) or re.search("[\x80-\x9f]", name):
             add("rule.manual", f"Remove inbox rule '{text(name)}'", "It hides or diverts mail. Its name holds control "
-                "characters, which a script can't match safely.", "manual", f["evidence"],
+                "or invisible characters, which a script can't match safely.", "manual", f["evidence"],
                 where="Get-InboxRule -Mailbox <user>, then Remove-InboxRule -Identity <the rule's Identity>")
             continue
         add("rule", f"Remove inbox rule '{text(name)}'", "It hides or diverts mail.", "scripted", f["evidence"], rule_name=name)

@@ -13,6 +13,7 @@ from casezero.evidence import open_evidence
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
 from casezero.report import render
+from casezero.safe_text import SafeStream
 from casezero.synth import SCENARIOS, generate
 from casezero.triage import TriageInput, run
 
@@ -107,9 +108,15 @@ def _cmd_triage(args: argparse.Namespace) -> int:
         print(f"  {len(case['suppressed'])} finding(s) suppressed by the allowlist (listed in the report).")
     if case.get("since_last_run"):
         print(headline(case["since_last_run"]))
+    trust = case.get("trust") or {"level": "intact", "issues": []}
+    if trust["level"] != "intact":
+        print(f"Evidence: {trust['level']}. " + "; ".join(i["title"] for i in trust["issues"][:3]) + ".")
     print(f"Report: {out / 'report.html'}")
     print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
+    if getattr(args, "strict", False):
+        # For scripts: 0 complete and intact, 3 the evidence is questionable or tampered.
+        return 3 if trust["level"] != "intact" else 0
     return 0
 
 
@@ -619,6 +626,8 @@ def build_parser() -> argparse.ArgumentParser:
                                                          "(repeatable).")
     triage_cmd.add_argument("--checks", action="append", help="Folder or file of your own checks in TOML (repeatable). "
                                                           "Test them with 'case-zero checks test'.")
+    triage_cmd.add_argument("--strict", action="store_true",
+                            help="Exit with 3 when the evidence looks incomplete or tampered with (for scripts).")
     triage_cmd.add_argument("--previous", help="An earlier case.json for this tenant: adds a 'Since last run' section.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
@@ -780,7 +789,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    # Log content reaches the terminal in verdicts and errors. Nothing written through these can carry an
+    # escape sequence, a direction override or an invisible character.
+    stdout, stderr = sys.stdout, sys.stderr
+    if not isinstance(stdout, SafeStream):
+        sys.stdout, sys.stderr = SafeStream(stdout), SafeStream(stderr)
+    try:
+        return args.func(args)
+    finally:
+        sys.stdout, sys.stderr = stdout, stderr
 
 
 if __name__ == "__main__":

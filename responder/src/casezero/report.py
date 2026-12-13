@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from casezero.detections import OAUTH_GRANTS
+from casezero.safe_text import terminal
 
 PHASE_LABEL = {
     "reconnaissance": "Reconnaissance",
@@ -51,7 +52,8 @@ QUESTIONS = (
 
 
 def e(value: Any) -> str:
-    return html.escape("" if value is None else str(value), quote=True)
+    # Invisible and direction-changing characters are shown as markers, never rendered (Trojan Source).
+    return html.escape(terminal(value), quote=True)
 
 
 def defang(value: str) -> str:
@@ -98,6 +100,7 @@ def render(case: dict[str, Any]) -> str:
         _since_last_run(case),
         _executive(case, affected),
         _coverage(case),
+        _trust(case),
         _timeline(case, affected, anchors),
     ]
 
@@ -249,8 +252,26 @@ def _coverage(case: dict[str, Any]) -> str:
     ])
 
 
+TRUST_MARK = {"intact": ("v-green", "Intact"), "questionable": ("v-yellow", "Questionable"), "tampered": ("v-red", "Tampered")}
+
+
+def _trust(case: dict[str, Any]) -> str:
+    trust = case.get("trust")
+    if not trust:
+        return ""
+    css, label = TRUST_MARK[trust["level"]]
+    items = "".join(f'<li><span class="pill {TRUST_MARK[i["level"]][0]}">{TRUST_MARK[i["level"]][1]}</span> '
+                    f'<strong>{e(i["title"])}.</strong> {e(i["detail"])}</li>' for i in trust["issues"])
+    return "\n".join([
+        '<section class="coverage" id="trust"><h2>Can these logs be trusted?</h2>',
+        f'<p><span class="pill {css}">{label}</span> {e(trust["headline"])}</p>',
+        f'<ul>{items}</ul>' if items else "",
+        '</section>',
+    ])
+
+
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
-    links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage")]
+    links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]

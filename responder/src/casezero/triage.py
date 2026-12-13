@@ -23,6 +23,7 @@ from casezero.detections import (
 )
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
+from casezero.trust import assess as assess_trust
 from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
@@ -236,6 +237,7 @@ def analyze(
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
+        "trust": assess_trust(events, findings, window_notes(coverage, accounts)),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
             for d in [*DETECTIONS, PIVOT, *extra_detections]

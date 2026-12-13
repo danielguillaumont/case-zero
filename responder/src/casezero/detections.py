@@ -23,6 +23,7 @@ from typing import Any
 from casezero import click
 from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
+from casezero.safe_text import hidden_characters, mixed_script, one_line
 
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
@@ -944,6 +945,55 @@ def _security_weakened(ctx: Context):
             "defense_evasion", event.user, event.timestamp, f"{op}: {_target_names(event)}{where}",
             [event.event_id], [event.ip] if novel and event.ip else [], {"operation": op, "novel_ip": novel},
         )
+
+
+def _shown_names(event: Event) -> list[tuple[str, str]]:
+    """The attacker-chosen names an event carries, as (what, value) pairs."""
+    names: list[tuple[str, str]] = []
+    if event.source is Source.UNIFIED_AUDIT_LOG:
+        for key in ("Name", "Identity", "DisplayName"):
+            value = _param(_params(event), key)
+            if value:
+                names.append((key.lower(), value))
+    elif event.source is Source.ENTRA_AUDIT:
+        names += [("target", str(t.get("name") or t.get("upn"))) for t in event.details.get("targets") or []
+                  if t.get("name") or t.get("upn")]
+    if event.user_agent:
+        names.append(("user agent", event.user_agent))
+    return names
+
+
+@detection(
+    "evasion.hidden_text", "Name built to look like something else", "defense_evasion",
+    (Source.UNIFIED_AUDIT_LOG, Source.ENTRA_AUDIT, Source.ENTRA_SIGNIN),
+    "A rule, app, device or account name, or a user agent, holding direction overrides, invisible characters, "
+    "terminal escape sequences or letters from two alphabets in one word. People don't type these; they are put "
+    "there to make a name read as something else or to tamper with the tools reading the logs.",
+)
+def _hidden_text(ctx: Context):
+    seen: set[tuple[str | None, str]] = set()
+    for event in ctx.events:
+        if event.source not in (Source.UNIFIED_AUDIT_LOG, Source.ENTRA_AUDIT, Source.ENTRA_SIGNIN):
+            continue
+        for what, value in _shown_names(event):
+            hidden = hidden_characters(value)
+            scripts = mixed_script(value) if what != "user agent" else []
+            if not hidden and not scripts or (event.user, value) in seen:
+                continue
+            seen.add((event.user, value))
+            escape = any(int(code[2:], 16) < 0x20 or 0x7f <= int(code[2:], 16) <= 0x9f for code in hidden)
+            reasons = []
+            if hidden:
+                reasons.append("hidden or control characters " + ", ".join(hidden[:6]))
+            if scripts:
+                reasons.append("letters from " + " and ".join(s.title() for s in scripts) + " mixed in one word")
+            yield Finding(
+                "evasion.hidden_text", "Name built to look like something else", "high" if escape else "medium",
+                "defense_evasion", event.user, event.timestamp,
+                f"{event.operation}: the {what} '{one_line(value, 120)}' has {'; '.join(reasons)}.",
+                [event.event_id], [], {"field": what, "shown": one_line(value, 200), "hidden": hidden,
+                                       "scripts": scripts, "escape_sequence": escape},
+            )
 
 
 # ---------------------------------------------------------- google workspace
