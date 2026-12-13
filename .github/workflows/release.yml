@@ -95,11 +95,24 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+
+      - name: Build the browser site
+        shell: bash
+        run: |
+          cd site
+          npm ci --no-audit --no-fund
+          npm run build
+          (cd dist && zip -qr ../../dist/case-zero-site.zip .)
+
       - name: Checksums, software bill of materials and package manifests
         shell: bash
         run: |
           cd dist
-          sha256sum case-zero.pyz case-zero.exe case_zero-*.whl > SHA256SUMS
+          sha256sum case-zero.pyz case-zero.exe case_zero-*.whl case-zero-site.zip > SHA256SUMS
           python3 ../responder/scripts/release_files.py "$GITHUB_REF_NAME" .
           ls -l
 
@@ -110,6 +123,7 @@ jobs:
             dist/case-zero.pyz
             dist/case-zero.exe
             dist/case_zero-*.whl
+            dist/case-zero-site.zip
 
       - name: Create release with checksums
         env:
@@ -117,7 +131,7 @@ jobs:
         shell: bash
         run: |
           cd dist
-          files=(case-zero.pyz case-zero.exe case_zero-*.whl SHA256SUMS sbom.cdx.json case-zero.rb winget.zip)
+          files=(case-zero.pyz case-zero.exe case_zero-*.whl case-zero-site.zip SHA256SUMS sbom.cdx.json case-zero.rb winget.zip)
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # The release was drafted on github.com, which created the tag: attach the files to it.
             gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber

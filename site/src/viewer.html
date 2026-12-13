@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Incident report</title>
+<!-- Shows a report handed over by the lab. Sandboxed without same-origin rights, and its policy allows no
+     connections, so a report built from hostile logs can't reach the page or the network. -->
+<script>
+addEventListener("message", (event) => {
+  if (event.source !== parent || typeof event.data !== "string") return;
+  document.open();
+  document.write(event.data);
+  document.close();
+}, { once: true });
+parent.postMessage("case-zero-viewer-ready", "*");
+</script>

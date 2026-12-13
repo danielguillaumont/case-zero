@@ -61,9 +61,20 @@ def sbom(version: str, sums: dict[str, str]) -> dict:
              "hashes": [{"alg": "SHA-256", "content": digest}],
              "externalReferences": [{"type": "distribution", "url": download(version, name)}]}
             for name, digest in sorted(sums.items())
-        ],
-        "dependencies": [{"ref": "case-zero", "dependsOn": []}],
+        ] + _site_components(sums),
+        "dependencies": [{"ref": "case-zero", "dependsOn": []}]
+        + ([{"ref": "file:case-zero-site.zip", "dependsOn": ["pkg:npm/pyodide"]}] if _site_components(sums) else []),
     }
+
+
+def _site_components(sums: dict[str, str]) -> list[dict]:
+    """The browser site bundles the Pyodide runtime, the only third-party code any download carries."""
+    package = Path(__file__).resolve().parents[2] / "site" / "package.json"
+    if "case-zero-site.zip" not in sums or not package.exists():
+        return []
+    pinned = json.loads(package.read_text(encoding="utf-8"))["devDependencies"]["pyodide"]
+    return [{"type": "library", "bom-ref": "pkg:npm/pyodide", "name": "pyodide", "version": pinned,
+             "licenses": [{"license": {"id": "MPL-2.0"}}], "purl": f"pkg:npm/pyodide@{pinned}"}]
 
 
 def formula(version: str, sums: dict[str, str]) -> str:

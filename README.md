@@ -75,6 +75,16 @@ Verdict: Compromised (confirmed)
 
 The report is one offline HTML file, usable by keyboard and screen reader: a skip link, labelled controls, visible focus, table headers with scope, and colours that meet WCAG AA contrast in light and dark, all checked by tests. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
+### Nothing to install: the lab in your browser
+
+The [Case Zero site](site/README.md) runs the same triage inside a browser tab. Pick a demo incident or drop in your own export, and the report appears beside it. The site loads Case Zero's own Python code on Pyodide, so for the same evidence it writes the same case and the same fingerprint as the command line. CI checks that on every change. The page's security policy blocks every outside connection, so evidence never leaves the tab. Each release attaches the site as `case-zero-site.zip`, so you can run the lab on a machine with no network at all:
+
+```powershell
+Expand-Archive case-zero-site.zip site; python -m http.server -d site 8000   # then open http://localhost:8000
+```
+
+![The lab: ConsentFix triaged in the browser](docs/screenshots/v17-lab.png)
+
 ### No terminal? Use the app
 
 ```powershell
@@ -578,7 +588,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats. Next: triage in the browser, root cause and hardening, reporting clocks, and scale ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, and v17 runs the whole triage in a browser tab. Next: root cause and hardening, reporting clocks, and scale ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
 
 ## Security
 

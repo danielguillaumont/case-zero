@@ -1,0 +1,14 @@
+{
+  "name": "case-zero-site",
+  "private": true,
+  "description": "The Case Zero product site, with triage that runs in the visitor's browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.8"
+  }
+}
