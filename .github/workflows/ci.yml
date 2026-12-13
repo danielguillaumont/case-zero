@@ -93,6 +93,10 @@ jobs:
         shell: bash
         run: |
           case-zero evaluate --seeds 1001-1100 --out "$RUNNER_TEMP/scoreboard.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0
+      - name: Noisy-tenant scoreboard (VPN, travel, carrier churn, shared mailboxes, service accounts, resets)
+        run: |
+          case-zero evaluate --seeds 2001-2050 --noise --out "$RUNNER_TEMP/noisy.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0
+
       - name: Scale regression check (150-mailbox month)
         shell: bash
         run: |

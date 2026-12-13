@@ -236,7 +236,7 @@ def _cmd_letters(args: argparse.Namespace) -> int:
         return 2
     case = json.loads(case_path.read_text(encoding="utf-8"))
     out = Path(args.out) if args.out else case_path.parent / "letters"
-    files = write_letters(case, out, org=args.org, contact=args.contact)
+    files = write_letters(case, out, org=args.org, contact=args.contact, lang=args.lang)
     print(f"Wrote {len(files)} draft file(s) to {out}. Nothing has been sent: read and edit each draft, then send it "
           "yourself.")
     return 0
@@ -694,6 +694,8 @@ def build_parser() -> argparse.ArgumentParser:
     letters_cmd.add_argument("--org", help="Your organisation's name as it should appear in the letters.")
     letters_cmd.add_argument("--contact", help="How people should reach you, e.g. a name and a phone number they know.")
     letters_cmd.add_argument("--out", help="Output folder (default: letters/ next to case.json).")
+    letters_cmd.add_argument("--lang", choices=("en", "fr", "es", "de"), default="en",
+                             help="Language of the partner and staff letters (the insurer summary stays in English).")
     letters_cmd.set_defaults(func=_cmd_letters)
     watch_cmd = commands.add_parser("watch", help="One scheduled pass over many tenants: triage, compare, alert on change.")
     watch_cmd.add_argument("config", help="watch.json listing the tenants, the state folder and an optional webhook.")

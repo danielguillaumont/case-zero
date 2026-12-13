@@ -73,7 +73,7 @@ Verdict: Compromised (confirmed)
     still active: Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 66h before the end of these logs, and no password reset, session revocation or rule removal appears after it.
 ```
 
-The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
+The report is one offline HTML file, usable by keyboard and screen reader: a skip link, labelled controls, visible focus, table headers with scope, and colours that meet WCAG AA contrast in light and dark, all checked by tests. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
 ### No terminal? Use the app
 
@@ -281,6 +281,8 @@ drafts the messages people actually have to send, and sends none of them:
 * `incident-summary.md` for the insurer or counsel: what happened, when, which accounts, how they got in, what was read and sent, whether access is still open and what the logs can't tell, with the evidence IDs beside each part.
 
 Every fact comes from the case, and unknowns are written as unknowns. Each letter comes as plain text and as an unsent `.eml` that opens as a draft in Outlook or Apple Mail.
+
+Partners and staff don't all read English: `--lang fr`, `--lang es` or `--lang de` writes the partner and staff letters in French, Spanish or German, with dates in the reader's format. They were written as templates, not machine translated. The insurer summary stays in English.
 
 ## Prove the cleanup worked
 

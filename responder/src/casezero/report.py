@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from typing import Any
 
 from casezero.detections import OAUTH_GRANTS
@@ -121,8 +122,22 @@ def render(case: dict[str, Any]) -> str:
     parts.append('</main>')
     parts.append(_script())
     parts.append('</body></html>')
-    parts[1] = _nav(affected, anchors, "\n".join(parts))
-    return "\n".join(parts)
+    parts[1] = '<a class="skip" href="#main">Skip to the report</a>\n' + _nav(affected, anchors, "\n".join(parts))
+    return accessible("\n".join(parts))
+
+
+_TH = re.compile(r"<th(?=[ >])(?![^>]*\bscope=)")
+
+
+def accessible(page: str) -> str:
+    """Give the main landmark a target and every table header its scope (column in thead, row in tbody)."""
+    page = page.replace("<main>", '<main id="main" tabindex="-1">', 1)
+
+    def scoped(block: re.Match[str]) -> str:
+        scope = "col" if block.group(1) == "thead" else "row"
+        return _TH.sub(f'<th scope="{scope}"', block.group(0))
+
+    return re.sub(r"<(thead|tbody)\b.*?</\1>", scoped, page, flags=re.S)
 
 
 def _since_last_run(case: dict[str, Any]) -> str:
@@ -751,6 +766,10 @@ button.pv {{ font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb)
 button.pv:hover {{ border-color:#1f5eff; }}
 button.chip {{ font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }}
 * {{ box-sizing:border-box; }}
+:focus-visible {{ outline:3px solid var(--accent); outline-offset:2px; border-radius:3px; }}
+a.skip {{ position:absolute; left:8px; top:-48px; z-index:20; background:var(--card); color:var(--ink); padding:8px 12px; border:2px solid var(--accent); border-radius:6px; }}
+a.skip:focus {{ top:8px; }}
+@media (prefers-reduced-motion: reduce) {{ * {{ scroll-behavior:auto !important; transition:none !important; animation:none !important; }} }}
 body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
 main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
 h1 {{ font-size:28px; margin:4px 0; }} h2 {{ font-size:20px; margin:0 0 12px; }} h3 {{ font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }}
