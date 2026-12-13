@@ -2,7 +2,7 @@
 
 **Was this mailbox compromised? Get the answer, the evidence and the report in five minutes, offline.**
 
-Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It finds the phishing page the user clicked and everyone else who got that email, lists who to call about payments before the money is gone, and turns the answer into action: reviewed, dry-run-first containment scripts, drafted warnings for partners and staff, and an incident summary for the insurer. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm. MSPs can schedule it across every tenant and hear only about change.
+Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It finds the phishing page the user clicked and everyone else who got that email, lists who to call about payments before the money is gone, and turns the answer into action: reviewed, dry-run-first containment scripts, drafted warnings for partners and staff, and an incident summary for the insurer. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm. It runs from the command line or as a local app in the browser for people who never open a terminal, remembers which findings a responder marked as expected and why, and carries the attacker infrastructure confirmed in one case into the next. MSPs can schedule it across every tenant and hear only about change.
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
@@ -82,6 +82,8 @@ case-zero app
 ```
 
 opens Case Zero in your browser. Pick the export folder or upload the ZIP, see what it covers, run the triage, read the report, then build and download the containment pack, the draft letters and the custody bundle, all from one screen. The app listens on 127.0.0.1 only, every link carries a token made fresh at each start, pages load nothing from the internet, and cases are kept in `case-zero-cases/`.
+
+![Case Zero local app showing a triaged case](docs/screenshots/v9-app.png)
 
 ### Not a forensics specialist? Use the guide
 

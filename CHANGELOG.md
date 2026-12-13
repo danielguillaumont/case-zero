@@ -4,6 +4,21 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [9.0.0] - 2026-12-13
+
+v9 makes Case Zero usable without a terminal and makes every case speed up the next. It stays offline, read-only and local. The plan is in [docs/roadmap/v9-plan.md](docs/roadmap/v9-plan.md).
+
+### Added
+
+- **`case-zero app`** starts a local web app on `127.0.0.1` with a per-run token: choose an evidence folder or ZIP, see the coverage check, run the triage, read the report, and download the containment pack, the letters and the custody bundle. No external resources, a strict Content Security Policy, size-limited uploads, and nothing listens on another interface.
+- **Decisions that stick.** `case-zero decide` and the app's **Mark expected** button record who decided a finding is expected, why and until when, write the narrowest allowlist rule that covers it, and re-run the triage. The finding moves to the Suppressed section with the reason and the name. High-severity actions inside an account need `--force`. Allowlist rules can now expire.
+- **Shared attacker infrastructure.** `case-zero intel export` writes the sign-in IPs, phishing hosts and URLs, senders, lookalike domains, kit user agents and OAuth app ids from confirmed cases, with no victim data. `triage --intel` flags matches and names the case each came from. Watch mode shares what one tenant confirmed with every other tenant on the same pass.
+- **The workbench.** The report puts every cited record from every log on one timeline. Click any account, IP, network, session, app, host or message to pivot to everything else it touched, and export ticked rows as CSV. Still one offline file.
+
+### Changed
+
+- Detection accuracy is unchanged from v8: on 100 held-out seeds per scenario, every victim caught, 99.8% finding precision, 99.9% of attacker IPs found and no innocent account flagged.
+
 ## [8.0.1] - 2026-12-13
 
 ### Fixed
