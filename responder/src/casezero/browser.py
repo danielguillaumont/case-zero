@@ -90,6 +90,8 @@ def iter_history(path: Path, display_name: str) -> Iterator[tuple[str, dict[str,
             db = sqlite3.connect(f"{copy.as_uri()}?mode=ro&immutable=1", uri=True)
         except sqlite3.Error as exc:
             raise HistoryError(f"{display_name} could not be opened: {exc}") from None
+        # A tampered or damaged file can hold bytes that are not UTF-8; keep reading and mark them.
+        db.text_factory = lambda raw: raw.decode("utf-8", "replace")
         try:
             tables = _tables(db)
             if {"urls", "visits"} <= tables:
@@ -120,7 +122,7 @@ def iter_history(path: Path, display_name: str) -> Iterator[tuple[str, dict[str,
                     }
             else:
                 raise HistoryError(f"{display_name} is a SQLite file but not a Chromium or Firefox history.")
-        except sqlite3.Error as exc:
+        except (sqlite3.Error, UnicodeDecodeError, OverflowError) as exc:
             raise HistoryError(f"{display_name} could not be read: {exc}") from None
         finally:
             db.close()

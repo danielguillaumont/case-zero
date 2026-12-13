@@ -74,3 +74,15 @@ def test_strict_exit_code_and_report_section(tmp_path, capsys):
     assert 'id="trust"' in html and "Can these logs be trusted?" in html
     generate("clean", 2, tmp_path / "c")
     assert main(["triage", str(tmp_path / "c" / "evidence"), "--out", str(tmp_path / "c" / "r"), "--strict"]) == 0
+
+
+def test_strict_exit_code_for_a_compromise_in_intact_evidence(tmp_path):
+    generate("aitm", 2, tmp_path)
+    assert main(["triage", str(tmp_path / "evidence"), "--ip-context", str(tmp_path / "ground_truth.json"),
+                 "--out", str(tmp_path / "r"), "--strict"]) == 1
+
+
+def test_verdict_says_when_the_evidence_was_tampered_with(tmp_path):
+    generate("mailflow_backdoor", 3, tmp_path)
+    case = _case(tmp_path)
+    assert case["verdict_text"].endswith("and the evidence was tampered with")

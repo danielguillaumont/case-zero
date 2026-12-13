@@ -4,6 +4,29 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [12.0.0] - 2026-12-13
+
+v12 assumes whoever planted the logs, built the ZIP or crafted the browser history has read Case Zero's source. The plan is in [docs/roadmap/v11-v15-roadmap.md](docs/roadmap/v11-v15-roadmap.md); the [threat model](docs/threat-model.md) lists every input and what protects it.
+
+### Added
+
+- **Can these logs be trusted?** A new report section and `trust` block in `case.json` rate the evidence intact, questionable or tampered with, citing the records: auditing switched off, record IDs that repeat with different content, timestamps in the future or before 2010, a mailbox whose activity stops while its owner keeps signing in, and coverage gaps next to the attacker's activity. The verdict says "and the evidence was tampered with" when it was, and a clean verdict on tampered evidence says absence proves nothing.
+- **Exit codes for scripts.** `triage --strict` exits 3 when the evidence isn't intact, 1 when an account is compromised or likely, and 0 otherwise.
+- **Hostile text, neutralised everywhere.** One sanitiser (`safe_text`) under the terminal, report, letters, exports, hunting queries and containment pack. Terminal escape sequences and control characters are stripped, bidirectional overrides and zero-width characters become visible markers such as `⟦U+202E⟧`, and CSV cells that would run as formulas are quoted. `evasion.hidden_text` flags rule names, display names and user agents built with escape codes, invisible characters or mixed alphabets. Inbox rules whose names can't be typed faithfully go to manual containment steps.
+- **The evasive attacker.** `evaluate --evasive` replays every Microsoft 365 and Okta scenario through residential proxies in the victim's country, with the victim's own browser, tidy rule names and office-hours timing. CI publishes this board next to the standard and noisy ones and fails below 90% of victims caught or on any innocent account flagged.
+- **Fuzzing.** `responder/tools/fuzz.py` mutates evidence from every log family, plus ZIP archives, and runs it through ingest, triage, the report, exports, hunting queries and the containment pack. CI runs it on every pull request in a new Attack Resistance job and uploads any crashing input.
+- **Supply chain.** Workflow actions are pinned by commit with Dependabot updates, CodeQL scans Python, JavaScript and the workflows, OpenSSF Scorecard runs weekly, and the `.pyz` is reproducible: sorted entries, fixed timestamps from `SOURCE_DATE_EPOCH`, checked byte for byte in CI.
+
+### Fixed
+
+- An attacker who hides the sign-in still has to act. An account is now confirmed when two different serious actions come from one address it has never used. On the evasive board this took `app_persistence` from 1% to 100% confirmed.
+- The `.pyz` always exited 0, even on errors, because the zipapp entry point dropped the return code. It now returns the CLI's exit code.
+- Found by the fuzzer: a browser history with text that isn't UTF-8 stopped ingestion, and an account with no name in the logs stopped the report. Both are regression tests now.
+
+### Accuracy
+
+On 100 held-out seeds per scenario: every victim caught, 99.9% finding precision, 99.9% of attacker IPs found, no innocent account flagged. Noisy tenants (seeds 2001-2050): every victim caught, 99.9% precision, no innocent account flagged. Evasive attacker: every victim caught, 99.8% precision, no innocent account flagged.
+
 ## [11.0.0] - 2026-12-13
 
 v11 follows the attacker beyond the mailbox, to the devices, connectors, admin accounts and audit settings that 2026 intrusions used to survive a password reset. The plan is in [docs/roadmap/v11-v15-roadmap.md](docs/roadmap/v11-v15-roadmap.md).

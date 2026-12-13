@@ -67,9 +67,12 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `okta_clean` | 100 | n/a | n/a | 0 | n/a | n/a |
 | `okta_push` | 100 | 100.0% | 100.0% | 0 | 97.9% | 100.0% |
 | `vendor_fraud` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `device_registration` | 100 | 100.0% | 100.0% | 0 | 99.8% | 100.0% |
+| `mailflow_backdoor` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
 
 | Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
 |---|---:|---:|---:|---:|
+| `evasion.audit_tampering` | 100 | 100 | 100.0% | 100 |
 | `files.anonymous_sharing` | 100 | 100 | 100.0% | 100 |
 | `google.account_security_changed` | 48 | 43 | 89.6% | 48 |
 | `google.account_warning` | 41 | 41 | 100.0% | 41 |
@@ -77,28 +80,60 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `google.forwarding_out_of_domain` | 100 | 100 | 100.0% | 100 |
 | `google.oauth_mail_grant` | 100 | 100 | 100.0% | 100 |
 | `identity.app_credential_added` | 200 | 200 | 100.0% | 100 |
-| `identity.mfa_method_added` | 100 | 100 | 100.0% | 100 |
+| `identity.backdoor_admin` | 100 | 100 | 100.0% | 100 |
+| `identity.device_registered` | 200 | 200 | 100.0% | 100 |
+| `identity.mfa_method_added` | 200 | 200 | 100.0% | 200 |
+| `identity.mfa_swap` | 100 | 100 | 100.0% | 100 |
 | `identity.oauth_consent` | 100 | 100 | 100.0% | 100 |
-| `mail.bulk_access_unfamiliar` | 400 | 400 | 100.0% | 400 |
+| `identity.privilege_change` | 100 | 100 | 100.0% | 100 |
+| `mail.bulk_access_unfamiliar` | 500 | 500 | 100.0% | 500 |
 | `mail.send_from_unfamiliar` | 400 | 400 | 100.0% | 300 |
 | `mailbox.external_forwarding` | 200 | 200 | 100.0% | 200 |
 | `mailbox.rule_in_place` | 100 | 100 | 100.0% | 100 |
 | `mailbox.suspicious_inbox_rule` | 400 | 400 | 100.0% | 300 |
+| `mailflow.inbound_connector` | 100 | 100 | 100.0% | 100 |
+| `mailflow.transport_rule` | 100 | 100 | 100.0% | 100 |
 | `okta.factor_added` | 72 | 72 | 100.0% | 72 |
 | `okta.push_fatigue` | 100 | 100 | 100.0% | 100 |
-| `signin.device_code_phish` | 100 | 100 | 100.0% | 100 |
+| `signin.device_code_phish` | 200 | 200 | 100.0% | 200 |
+| `signin.device_registration_service` | 100 | 100 | 100.0% | 100 |
 | `signin.mfa_fatigue` | 100 | 100 | 100.0% | 100 |
-| `signin.new_country` | 254 | 254 | 100.0% | 233 |
-| `signin.scripted_client` | 311 | 311 | 100.0% | 311 |
+| `signin.new_country` | 333 | 333 | 100.0% | 305 |
+| `signin.scripted_client` | 528 | 528 | 100.0% | 459 |
 | `signin.spray_success` | 100 | 100 | 100.0% | 100 |
-| `signin.unfamiliar_infrastructure` | 557 | 557 | 100.0% | 557 |
+| `signin.unfamiliar_infrastructure` | 766 | 766 | 100.0% | 719 |
 | `web.phishing_click` | 302 | 300 | 99.3% | 202 |
 
-Overall: victims caught 100.0%, finding precision 99.8%, attacker IPs found 99.9%, 0 innocent account(s) flagged.
+Overall: victims caught 100.0%, finding precision 99.9%, attacker IPs found 99.9%, 0 innocent account(s) flagged.
 
 Lookalike domains found in the money trail: 100 of 100.
 
 Phishing clicks traced from browser and proxy logs: 300 of 300.
+
+### Evasive attacker (v12)
+
+`case-zero evaluate --evasive` replays every Microsoft 365 and Okta scenario as an attacker who has read the detections: every attacker address becomes a residential proxy in the victim's own country, every user agent becomes the victim's own browser, inbox rules get tidy names such as "Receipts", and the intrusion moves into office hours. What is left to catch is behaviour: a network the user has never used, the order of the actions and what they do. CI runs it on 100 seeds per scenario and fails below 90% of victims caught or on any innocent account flagged.
+
+| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited | Attacker IPs found |
+|---|---:|---:|---:|---:|---:|---:|
+| `clean` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `aitm` | 100 | 100.0% | 100.0% | 0 | 83.2% | 100.0% |
+| `mfa_fatigue` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `oauth_consent` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `device_code` | 100 | 100.0% | 100.0% | 0 | 93.3% | 100.0% |
+| `spray` | 100 | 100.0% | 100.0% | 0 | 46.2% | 100.0% |
+| `app_persistence` | 100 | 100.0% | 100.0% | 0 | 66.7% | 100.0% |
+| `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 84.2% | 100.0% |
+| `dormant_rule` | 100 | 100.0% | 0.0% | 0 | 100.0% | n/a |
+| `okta_clean` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `okta_push` | 100 | 100.0% | 100.0% | 0 | 93.8% | 100.0% |
+| `vendor_fraud` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `device_registration` | 100 | 100.0% | 100.0% | 0 | 87.5% | 100.0% |
+| `mailflow_backdoor` | 100 | 100.0% | 100.0% | 0 | 83.3% | 100.0% |
+
+Overall: victims caught 100.0%, finding precision 99.8%, attacker IPs found 100.0%, 0 innocent account(s) flagged.
+
+The first run of this board found a gap. With the scripted client and hosting network hidden, `app_persistence` victims stayed at *likely*: 1% confirmed. v12 confirms an account when two different serious actions, such as adding itself as an app's owner and then a credential, come from one address it has never used. `dormant_rule` stays at *likely* by design, as on the standard board.
 
 `dormant_rule` stays at *likely* by design. The only evidence is a forwarding rule in the configuration export with no sign-in or creation record behind it, so Case Zero says the account was compromised at some point before the logs begin and doesn't claim more. It runs from v6 on, with message trace and configuration exports supplied for every scenario. From v7 the scoreboard also covers Google Workspace (`gws_*`), Microsoft 365 behind Okta (`okta_*`) and vendor impersonation from a lookalike domain (`vendor_fraud`, where no account is compromised and the check is that the lookalike lands in the money trail). From v8 every scenario also gets browser history or proxy logs, and the adversary-in-the-middle ones carry the phishing click and its email, so the scoreboard reports how many clicks were traced. The published dataset files are unchanged.
 

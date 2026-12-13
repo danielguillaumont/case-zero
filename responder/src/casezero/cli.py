@@ -115,8 +115,11 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
     if getattr(args, "strict", False):
-        # For scripts: 0 complete and intact, 3 the evidence is questionable or tampered.
-        return 3 if trust["level"] != "intact" else 0
+        # For scripts and RMM checks: 3 the evidence is questionable or tampered with (whatever the verdict),
+        # 1 an account is compromised or likely compromised, 0 nothing found in intact evidence. 2 is an error.
+        if trust["level"] != "intact":
+            return 3
+        return 1 if case["verdict"] in ("confirmed", "likely") else 0
     return 0
 
 
@@ -470,7 +473,7 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(f"error: --seeds: {exc}", file=sys.stderr)
         return 2
-    result = evaluate(seeds, randomize=not args.fixed, noise=args.noise)
+    result = evaluate(seeds, randomize=not args.fixed, noise=args.noise, evasive=args.evasive)
     text = markdown(result)
     print(text, end="")
     if args.out:
@@ -627,7 +630,8 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.add_argument("--checks", action="append", help="Folder or file of your own checks in TOML (repeatable). "
                                                           "Test them with 'case-zero checks test'.")
     triage_cmd.add_argument("--strict", action="store_true",
-                            help="Exit with 3 when the evidence looks incomplete or tampered with (for scripts).")
+                            help="Exit codes for scripts: 3 when the evidence is questionable or tampered "
+                                 "with, 1 when an account is compromised or likely, 0 otherwise.")
     triage_cmd.add_argument("--previous", help="An earlier case.json for this tenant: adds a 'Since last run' section.")
     triage_cmd.set_defaults(func=_cmd_triage)
 
@@ -731,6 +735,9 @@ def build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument("--fixed", action="store_true", help="Use the fixed attacker values the tests use.")
     eval_cmd.add_argument("--noise", action="store_true", help="Add the benign mess of a real tenant: carrier IP churn, "
                                                                "VPN, travel, shared mailboxes, service accounts, resets.")
+    eval_cmd.add_argument("--evasive", action="store_true",
+                          help="Replay every attack as a careful attacker would: residential proxies in the victim's "
+                               "country, the victim's own browser, plausible rule names, business hours.")
     eval_cmd.add_argument("--out", help="Write the scoreboard as Markdown, plus a .json beside it.")
     eval_cmd.add_argument("--min-detection", type=float, default=0.0, help="Fail below this victim detection rate (0-1).")
     eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")

@@ -20,7 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from casezero.synth.tenant import CLEAN_SCENARIOS, SCENARIOS, generate
+from casezero.synth.tenant import CLEAN_SCENARIOS, SCENARIOS, V7_SCENARIOS, generate
 from casezero.triage import TriageInput, run
 
 SERIOUS = {"medium", "high"}
@@ -66,7 +66,10 @@ def grade(truth: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
 
 
 def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize: bool = True,
-             workdir: Path | None = None, noise: bool = False) -> dict[str, Any]:
+             workdir: Path | None = None, noise: bool = False, evasive: bool = False) -> dict[str, Any]:
+    if evasive:
+        # The evasive rewrite works on the Microsoft 365 and Okta generator; Google Workspace has its own.
+        scenarios = tuple(s for s in scenarios if s not in V7_SCENARIOS)
     by_scenario: dict[str, dict[str, Any]] = {}
     detections: dict[str, dict[str, int]] = defaultdict(lambda: {"fired": 0, "true_positive": 0, "cases": 0})
     misses: list[dict[str, Any]] = []
@@ -79,7 +82,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
             for seed in seeds:
                 out = Path(scratch) / f"{scenario}-{seed}"
                 truth = generate(scenario, seed, out, randomize=randomize, message_trace=True, snapshot=True, web=True,
-                                 noise=noise)
+                                 noise=noise, evasive=evasive)
                 case = run(TriageInput(out / "evidence", ip_context=out / "ground_truth.json"))
                 result = grade(truth, case)
                 row["cases"] += 1
@@ -125,6 +128,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
         "seeds": seeds,
         "randomized": randomize,
         "noise": noise,
+        "evasive": evasive,
         "scenarios": by_scenario,
         "detections": table,
         "misses": misses,
@@ -161,7 +165,9 @@ def markdown(result: dict[str, Any]) -> str:
         + ("attacker infrastructure, tooling, timing and naming redrawn per seed." if result["randomized"]
            else "fixed attacker values.")
         + (" Noisy tenants: carrier IP churn, a privacy VPN user, an executive abroad, a shared mailbox, a scripted "
-           "scan-to-email account and a helpdesk reset (Microsoft 365 and Okta scenarios)." if result.get("noise") else ""),
+           "scan-to-email account and a helpdesk reset (Microsoft 365 and Okta scenarios)." if result.get("noise") else "")
+        + (" Evasive attacker: residential proxies in the victim's country, the victim's own browser, plausible "
+           "inbox rule names and business-hours timing (Microsoft 365 and Okta scenarios)." if result.get("evasive") else ""),
         "",
         "| Scenario | Cases | Victim caught | Victim confirmed | Innocent accounts flagged | Attacker records cited "
         "| Attacker IPs found |",

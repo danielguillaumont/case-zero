@@ -180,14 +180,15 @@ def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
         return ""
     starts = sorted(a["first_attacker_activity"] for a in affected if a.get("first_attacker_activity"))
     ends = sorted(a["last_attacker_activity"] for a in affected if a.get("last_attacker_activity"))
-    compromised = [a["user"] for a in affected if a["verdict"] == "confirmed"]
-    suspected = [a["user"] for a in affected if a["verdict"] != "confirmed"]
+    compromised = [a["user"] or "(account not named in the logs)" for a in affected if a["verdict"] == "confirmed"]
+    suspected = [a["user"] or "(account not named in the logs)" for a in affected if a["verdict"] != "confirmed"]
     reads = sum(a["answers"]["touched"].get("mail_reads", 0) for a in affected)
     sent = sum(a["answers"]["touched"].get("emails_sent", 0) for a in affected)
     files = sum(a["answers"]["touched"].get("file_operations", 0) for a in affected)
     persistence = sum(len(a["answers"]["persistence"].get("items", [])) for a in affected)
-    still = [a["user"] for a in affected if a["answers"]["still_active"]["answer"].startswith("Assume yes")]
-    exposed = [r["user"] for r in case.get("blast_radius", {}).get("accounts", []) if r["relation"] != "compromised"]
+    still = [a["user"] or "(account not named in the logs)" for a in affected
+             if a["answers"]["still_active"]["answer"].startswith("Assume yes")]
+    exposed = [r["user"] or "(account not named in the logs)" for r in case.get("blast_radius", {}).get("accounts", []) if r["relation"] != "compromised"]
 
     facts = []
     if starts:

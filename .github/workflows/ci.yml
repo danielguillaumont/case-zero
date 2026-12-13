@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -103,16 +103,63 @@ jobs:
           case-zero bench --seats 150 --min-rate 4000 --max-memory-mb 600
           cat "$RUNNER_TEMP/scoreboard.md" >> "$GITHUB_STEP_SUMMARY"
 
+  attack-resistance:
+    name: Attack Resistance
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install responder
+        working-directory: responder
+        run: python -m pip install -e .
+
+      - name: Fuzz every reader, parser and output with hostile evidence
+        working-directory: responder
+        run: python tools/fuzz.py --iterations 300 --seed ${{ github.run_number }} --crashes "$RUNNER_TEMP/fuzz-crashes"
+
+      - name: Evasive-attacker scoreboard (residential proxies, the victim's browser, tidy rule names, office hours)
+        run: |
+          case-zero evaluate --seeds 1001-1100 --evasive --out "$RUNNER_TEMP/evasive.md" --min-detection 0.90 --min-precision 0.95 --max-false-accounts 0
+          cat "$RUNNER_TEMP/evasive.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The zipapp rebuilds byte for byte
+        working-directory: responder
+        shell: bash
+        run: |
+          python scripts/build_pyz.py "$RUNNER_TEMP/one.pyz"
+          find src -type f -exec touch {} +
+          python scripts/build_pyz.py "$RUNNER_TEMP/two.pyz"
+          cmp "$RUNNER_TEMP/one.pyz" "$RUNNER_TEMP/two.pyz"
+          sha256sum "$RUNNER_TEMP/one.pyz"
+
+      - name: Upload fuzz crashes
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fuzz-crashes
+          path: ${{ runner.temp }}/fuzz-crashes
+          if-no-files-found: ignore
+
+
   windows-exe:
     name: Windows Executable
     runs-on: windows-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -158,10 +205,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
           cache: pip
@@ -222,7 +269,7 @@ jobs:
 
       - name: Upload verified detection proof
         if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: case-zero-detection-proof
           path: |
@@ -242,10 +289,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
           cache: npm
