@@ -63,6 +63,11 @@ jobs:
           python scripts/build_pyz.py "$RUNNER_TEMP/case-zero.pyz"
           python "$RUNNER_TEMP/case-zero.pyz" demo --out "$RUNNER_TEMP/pyz-demo"
           test -s "$RUNNER_TEMP/pyz-demo/report/report.html"
+          # The same case from one process and from parallel workers, run from the zipapp.
+          CASEZERO_WORKERS=1 python "$RUNNER_TEMP/case-zero.pyz" triage "$RUNNER_TEMP/pyz-demo/evidence" --out "$RUNNER_TEMP/pyz-one"
+          CASEZERO_WORKERS=2 python "$RUNNER_TEMP/case-zero.pyz" triage "$RUNNER_TEMP/pyz-demo/evidence" --out "$RUNNER_TEMP/pyz-par"
+          python -c "import json,sys; a,b=(json.load(open(p))['case_sha256'] for p in sys.argv[1:]); sys.exit(a!=b)" \
+            "$RUNNER_TEMP/pyz-one/case.json" "$RUNNER_TEMP/pyz-par/case.json"
 
       - name: Install the wheel into a clean environment and run it
         working-directory: responder
@@ -192,6 +197,9 @@ jobs:
           dist/case-zero.exe --version
           dist/case-zero.exe demo --out "$RUNNER_TEMP/demo"
           test -s "$RUNNER_TEMP/demo/report/report.html"
+          # Parallel parsing on Windows starts workers by spawning the executable again: check it.
+          CASEZERO_WORKERS=2 dist/case-zero.exe triage "$RUNNER_TEMP/demo/evidence" --out "$RUNNER_TEMP/demo2"
+          test -s "$RUNNER_TEMP/demo2/report.html"
 
   backend-tests:
     name: Backend Tests

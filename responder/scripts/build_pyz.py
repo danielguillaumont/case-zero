@@ -16,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHEBANG = b"#!/usr/bin/env python3\n"
-MAIN = "# -*- coding: utf-8 -*-\nimport casezero.cli\nraise SystemExit(casezero.cli.main())\n"
+MAIN = ("# -*- coding: utf-8 -*-\nimport casezero.cli\n\n"
+        "if __name__ == \"__main__\":  # worker processes import this too; only the parent runs the CLI\n"
+        "    raise SystemExit(casezero.cli.main())\n")
 
 
 def _stamp() -> tuple[int, int, int, int, int, int]:

@@ -1198,29 +1198,48 @@ def _texts(details: dict[str, Any]) -> list[tuple[str, str]]:
     """Strings inside an event's details that could carry prose or markup, with where they sit.
 
     Bounded so a hostile record stays cheap, and skipping values with no space or markup character (IDs,
-    addresses, times), which can't hold an instruction to a model.
+    addresses, times), which can't hold an instruction to a model. Depth first, last child first, at most 200
+    strings, six levels deep and 50 items per list. Scalars are tested in place instead of being queued, which
+    keeps a month of logs fast: almost every value is skipped.
     """
     out: list[tuple[str, str]] = []
-    # Paths are kept as (parent, key) links and only joined for the few strings kept: most values are skipped.
-    stack: list[tuple[Any, Any, int]] = [(None, details, 0)]
-    pop, push = stack.pop, stack.append
-    while stack and len(out) < 200:
-        link, value, depth = pop()
-        if value.__class__ is str:
-            if len(value) >= 12 and (" " in value or "<" in value or "[" in value or "{" in value or "#" in value):
-                parts = []
-                while link is not None:
-                    link, key = link
-                    if key is not None:
-                        parts.append(str(key))
-                out.append((".".join(reversed(parts)) or "value", value))
-        elif depth < 6:
-            if isinstance(value, dict):
-                for k, v in value.items():
-                    push(((link, k), v, depth + 1))
-            elif isinstance(value, (list, tuple)):
-                for v in value[:50]:
-                    push(((link, None), v, depth + 1))
+    path: list[Any] = []
+
+    def keep(value: str) -> None:
+        if len(value) >= 12 and (" " in value or "<" in value or "[" in value or "{" in value or "#" in value):
+            out.append((".".join(map(str, path)) or "value", value))
+
+    def visit(value: Any, depth: int) -> None:
+        # ``value`` is a container at ``depth``; its children sit at depth + 1.
+        deeper = depth + 1 < 6
+        if isinstance(value, dict):
+            for key, child in reversed(value.items()):
+                if len(out) >= 200:
+                    return
+                cls = child.__class__
+                if cls is str:
+                    if len(child) >= 12:
+                        path.append(key)
+                        keep(child)
+                        path.pop()
+                elif deeper and (cls is dict or cls is list or isinstance(child, (dict, list, tuple))):
+                    path.append(key)
+                    visit(child, depth + 1)
+                    path.pop()
+        else:
+            for child in reversed(value[:50]):
+                if len(out) >= 200:
+                    return
+                cls = child.__class__
+                if cls is str:
+                    keep(child)
+                elif deeper and (cls is dict or cls is list or isinstance(child, (dict, list, tuple))):
+                    visit(child, depth + 1)
+
+    if details.__class__ is str:
+        keep(details)
+    elif isinstance(details, (dict, list, tuple)):
+        visit(details, 0)
     return out
 
 
