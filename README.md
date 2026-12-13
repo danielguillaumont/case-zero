@@ -13,7 +13,7 @@ Case Zero is a first responder for business email compromise (BEC) on Microsoft 
 
 ![Case Zero incident report](docs/screenshots/v5-report.png)
 
-Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) · [forwarding rule older than the logs](docs/sample-reports/dormant_rule.html) · [Google Workspace AiTM](docs/sample-reports/gws_aitm.html) · [Okta push fatigue](docs/sample-reports/okta_push.html) · [vendor impersonation](docs/sample-reports/vendor_fraud.html) (download and open in a browser).
+Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) · [forwarding rule older than the logs](docs/sample-reports/dormant_rule.html) · [Google Workspace AiTM](docs/sample-reports/gws_aitm.html) · [Okta push fatigue](docs/sample-reports/okta_push.html) · [vendor impersonation](docs/sample-reports/vendor_fraud.html) · [rogue device registration](docs/sample-reports/device_registration.html) · [mail-flow backdoor](docs/sample-reports/mailflow_backdoor.html) (download and open in a browser).
 
 ---
 
@@ -185,6 +185,21 @@ case-zero collect --tenant contoso.onmicrosoft.com --days 30 --out .\case --tria
 ```
 
 The first step for an Okta-fronted account becomes clearing its Okta sessions and resetting its factors, because they sign the attacker straight back in to Microsoft 365.
+
+## Beyond the mailbox
+
+In 2026 attackers stopped at the inbox less and less. With a stolen token they register their own device, swap the victim's MFA for theirs, create an admin account, trust their own mail servers and switch auditing off. Case Zero follows them there:
+
+* **Rogue devices.** A device registered from an unfamiliar network, or with the `DESKTOP-` plus eight hex characters name that ROADtools gives rogue devices, and the Device Registration Service sign-in that came before it. A registered device holds a Primary Refresh Token that survives a password reset, so the containment pack deletes it.
+* **MFA swapped.** The victim's security info deleted and the attacker's registered minutes later.
+* **Mail-flow backdoors.** Inbound connectors from domains the attacker controls, transport rules that blind-copy, redirect, delete or unfilter mail for every mailbox, automatic external forwarding switched back on, and Power Automate flows using the Outlook connector.
+* **Backdoor admins.** A new account given an administrator role by the same identity within a day.
+* **Audit tampering.** Unified audit ingestion turned off, mailbox auditing disabled or bypassed, retention cut, per-user MFA disabled, Conditional Access policies deleted. The report then says plainly that silence after that point is not innocence.
+* **Still trying.** Sign-ins that replay an already revoked session (`AADSTS50133`) after a password reset mean the attacker still holds the old token, and "still active" says so.
+
+![v11: a rogue device and a mail-flow backdoor, both confirmed](docs/screenshots/v11-beyond-mailbox.png)
+
+Routine admin work from the admin's usual network, such as a new laptop, a payroll provider's connector or a user's new phone, stays low. Both new attack scenarios, `device_registration` and `mailflow_backdoor`, are caught on every held-out seed, on tidy and noisy tenants.
 
 ## Tune it to the tenant
 

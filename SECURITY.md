@@ -16,4 +16,4 @@ In scope: anything that lets a crafted log file crash Case Zero, exhaust memory,
 
 ## Supported versions
 
-Only the latest 10.x release gets security fixes. Case Zero v2, the SOC simulator under `backend/` and `frontend/`, is archived and unsupported.
+Only the latest 11.x release gets security fixes. Case Zero v2, the SOC simulator under `backend/` and `frontend/`, is archived and unsupported.

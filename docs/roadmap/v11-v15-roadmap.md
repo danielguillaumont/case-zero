@@ -10,7 +10,7 @@ This roadmap covers the next five releases. It comes from three sources: what co
 
 | Tool | Idea worth taking | Where it lands |
 |---|---|---|
-| [G1tLost/BEC](https://github.com/G1tLost/BEC) | Telemetry gaps reported as a first-class result with their own exit code; message-level views that join trace, URL click and post-delivery records | v12 (evidence integrity), v11 (exit codes) |
+| [G1tLost/BEC](https://github.com/G1tLost/BEC) | Telemetry gaps reported as a first-class result with their own exit code; message-level views that join trace, URL click and post-delivery records | v12 (evidence integrity and exit codes) |
 | [M365 Incident Response Console](https://github.com/fusiontechstrategies/M365-Incident-Response-Console) | Hash-chained, sequence-numbered action log so an edit or deletion breaks the chain; "evidence before action"; heuristics labelled as leads, not proof | v15 (case journal), v13 (leads) |
 | [prodfail/m365-ir-toolkit](https://github.com/prodfail/m365-ir-toolkit) | Power Automate flows as persistence that survives a password reset; legacy-auth sign-ins checked against Conditional Access gaps | v11 |
 | [JONeillSr/m365-incident-response](https://github.com/JONeillSr/m365-incident-response), [securigeek/M365-Investigation-Toolkit](https://github.com/securigeek/M365-Investigation-Toolkit) | Device-code blocking proof and read-only compromise assessment. Case Zero already covers both; the takeaway is that the field is crowded with PowerShell collectors and empty of tools that give a verdict and measure their accuracy. That stays Case Zero's edge. | positioning |

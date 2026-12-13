@@ -68,6 +68,12 @@ V2_IP_CONTEXT: dict[str, dict[str, Any]] = {
     "203.0.113.77": {"asn": 64516, "org": "Example Residential ISP", "country": "US", "hosting": False},
 }
 ALL_IP_CONTEXT = {**IP_CONTEXT, **V2_IP_CONTEXT}
+# v11 infrastructure, kept apart so the ground truth of older scenarios keeps its exact bytes.
+V11_IP_CONTEXT: dict[str, dict[str, Any]] = {
+    "192.0.2.201": {"asn": 64517, "org": "Example Rented Servers", "country": "DE", "hosting": True},
+    "192.0.2.202": {"asn": 64517, "org": "Example Rented Servers", "country": "DE", "hosting": True},
+    "192.0.2.210": {"asn": 64518, "org": "Example Cloud Hosting", "country": "US", "hosting": True},
+}
 
 V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
 V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
@@ -75,7 +81,9 @@ V6_SCENARIOS = ("dormant_rule",)
 V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see casezero.synth.google
 OKTA_SCENARIOS = ("okta_clean", "okta_push")  # Microsoft 365 federated to Okta, see casezero.synth.okta
 FRAUD_SCENARIOS = ("vendor_fraud",)  # outside fraud with no account compromised
-SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS + FRAUD_SCENARIOS
+V11_SCENARIOS = ("device_registration", "mailflow_backdoor")  # the attacker moves beyond the mailbox
+SCENARIOS = (V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS + FRAUD_SCENARIOS
+             + V11_SCENARIOS)
 CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean") + FRAUD_SCENARIOS  # no account should be flagged
 
 
@@ -120,10 +128,11 @@ class Tenant:
         device_id: str | None = None,
         session_id: str | None = None,
         auth_protocol: str | None = None,
+        resource: tuple[str, str] | None = None,
         label: str | None = None,
     ) -> str:
         record_id = self.new_id()
-        context = ALL_IP_CONTEXT.get(ip) or _noise_context(ip)
+        context = ALL_IP_CONTEXT.get(ip) or V11_IP_CONTEXT.get(ip) or _noise_context(ip)
         reasons = {
             0: None,
             50126: "Error validating credentials due to invalid username or password.",
@@ -164,6 +173,8 @@ class Tenant:
             self.signins[-1]["authenticationProtocol"] = auth_protocol
             if auth_protocol == "deviceCode":
                 self.signins[-1]["originalTransferMethod"] = "deviceCodeFlow"
+        if resource:  # only v11 scenarios set it
+            self.signins[-1]["resourceDisplayName"], self.signins[-1]["resourceId"] = resource
         self._label("entra_signin", record_id, label)
         return record_id
 
@@ -795,12 +806,142 @@ def _vendor_fraud(tenant: Tenant, victim: str) -> dict[str, Any]:
         "start": _iso(t0),
     }
 
+DRS = ("Device Registration Service", "01cb2876-7ebd-4aa4-9cc9-d28bd4d359a9")
+
+
+def _device_registration(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Device code phish, a rogue device registered with the stolen token, the victim's MFA swapped, token replay."""
+    ip, replay_ip = "192.0.2.201", "192.0.2.202"
+    t0 = START + timedelta(days=6, hours=15, minutes=10)  # 10:10 Toronto, a "shared document" lure
+    session = tenant.new_id()
+    first = tenant.signin(
+        t0, victim, ip, WINDOWS_CHROME, app="Microsoft Authentication Broker",
+        auth_requirement="multiFactorAuthentication", mfa_method="Mobile app notification",
+        session_id=session, auth_protocol="deviceCode", label="malicious",
+    )
+    tenant.signin(
+        t0 + timedelta(minutes=4), victim, ip, "node", app="Microsoft Authentication Broker", interactive=False,
+        auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied", session_id=session,
+        resource=DRS, label="malicious",
+    )
+    device = "DESKTOP-" + "".join(tenant.rng.choice("0123456789ABCDEF") for _ in range(8))
+    device_id = tenant.new_id()
+    registered = tenant.audit_record(
+        t0 + timedelta(minutes=6), "Register device", "Device", actor=victim, ip=ip, service="Device Registration Service",
+        targets=[{"id": device_id, "type": "Device", "displayName": device}],
+        additional={"Device OS": "Windows", "Device Trust Type": "Workplace", "User-Agent": "node"}, label="malicious",
+    )
+    tenant.audit_record(
+        t0 + timedelta(minutes=6, seconds=30), "Add registered owner to device", "Device", actor=victim, ip=ip,
+        targets=[{"id": device_id, "type": "Device", "displayName": device},
+                 {"id": tenant.new_id(), "type": "User", "userPrincipalName": victim}],
+        label="malicious",
+    )
+    removed = tenant.audit_record(
+        t0 + timedelta(minutes=19), "User deleted security info", "UserManagement", actor=victim, ip=ip,
+        service="Authentication Methods", targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": victim}],
+        additional={"Method": "Microsoft Authenticator"}, label="malicious",
+    )
+    added = tenant.audit_record(
+        t0 + timedelta(minutes=23), "User registered security info", "UserManagement", actor=victim, ip=ip,
+        service="Authentication Methods", targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": victim}],
+        additional={"Method": "Microsoft Authenticator - iPhone 13"}, label="malicious",
+    )
+    replay = tenant.new_id()
+    for minutes in (95, 140, 260):
+        tenant.signin(
+            t0 + timedelta(minutes=minutes), victim, replay_ip, "node", app="Microsoft Office", interactive=False,
+            auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied", device_id=device_id,
+            session_id=replay, label="malicious",
+        )
+    reads = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=97, seconds=30 * n), victim, "MailItemsAccessed", record_type=50, ip=replay_ip,
+            ClientInfoString="Client=REST;Client=RESTSystem;", MailboxOwnerUPN=victim, LogonType=0,
+            OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+            Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+            label="malicious",
+        )
+        for n in range(15)
+    ]
+    return {
+        "technique": "Device code phishing with rogue device registration",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip, replay_ip],
+        "mfa_bypass": "the user completed MFA for the attacker's device code",
+        "persistence": [
+            {"type": "device_registered", "record_id": registered, "detail": f"rogue device {device}"},
+            {"type": "mfa_swap", "record_id": added, "detail": "victim's authenticator removed, attacker's iPhone 13 added",
+             "related": [removed]},
+        ],
+        "actions": [{"type": "mail_collection", "record_ids": reads}],
+        "start": _iso(t0),
+    }
+
+
+def _mailflow_backdoor(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """An admin's stolen session builds tenant-level backdoors: an admin account, a connector, a BCC rule, audit off."""
+    ip = "192.0.2.210"
+    ua = "python-requests/2.32.3"
+    t0 = START + timedelta(days=10, hours=6, minutes=2)  # 01:02 Toronto
+    first = tenant.signin(
+        t0, victim, ip, ua, app="OfficeHome", auth_requirement="multiFactorAuthentication",
+        mfa_method="Previously satisfied", session_id=tenant.new_id(), label="malicious",
+    )
+    backdoor = f"svc-mailsync@{DOMAIN}"
+    created = tenant.audit_record(
+        t0 + timedelta(minutes=9), "Add user", "UserManagement", actor=victim, ip=ip,
+        targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": backdoor}],
+        additional={"User-Agent": ua}, label="malicious",
+    )
+    role = tenant.audit_record(
+        t0 + timedelta(minutes=13), "Add member to role", "RoleManagement", actor=victim, ip=ip,
+        targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": backdoor,
+                  "modifiedProperties": [{"displayName": "Role.DisplayName", "oldValue": None,
+                                          "newValue": "\"Global Administrator\""}]}],
+        additional={"User-Agent": ua}, label="malicious",
+    )
+    relay = "mailhub-relay.example"
+    connector = tenant.ual_record(
+        t0 + timedelta(minutes=31), victim, "New-InboundConnector", record_type=1, ip=ip,
+        ObjectId="Partner Relay",
+        Parameters=[{"Name": "Name", "Value": "Partner Relay"}, {"Name": "ConnectorType", "Value": "Partner"},
+                    {"Name": "SenderDomains", "Value": relay}, {"Name": "RequireTls", "Value": "False"}],
+        label="malicious",
+    )
+    rule = tenant.ual_record(
+        t0 + timedelta(minutes=36), victim, "New-TransportRule", record_type=1, ip=ip, ObjectId="Compliance archive",
+        Parameters=[{"Name": "Name", "Value": "Compliance archive"},
+                    {"Name": "SubjectOrBodyContainsWords", "Value": "invoice;payment;remittance;wire"},
+                    {"Name": "BlindCopyTo", "Value": f"archive@{relay}"}],
+        label="malicious",
+    )
+    audit_off = tenant.ual_record(
+        t0 + timedelta(minutes=44), victim, "Set-AdminAuditLogConfig", record_type=1, ip=ip, ObjectId="Admin Audit Log Settings",
+        Parameters=[{"Name": "UnifiedAuditLogIngestionEnabled", "Value": "False"}],
+        label="malicious",
+    )
+    return {
+        "technique": "Tenant-level mail-flow backdoor",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "stolen session token (MFA previously satisfied)",
+        "persistence": [
+            {"type": "backdoor_admin", "record_id": role, "detail": f"{backdoor} made Global Administrator",
+             "related": [created]},
+            {"type": "inbound_connector", "record_id": connector, "detail": f"connector trusting {relay}"},
+            {"type": "transport_rule", "record_id": rule, "detail": f"payment mail blind-copied to archive@{relay}"},
+        ],
+        "actions": [{"type": "audit_disabled", "record_ids": [audit_off]}],
+        "start": _iso(t0),
+    }
+
 
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
     "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
     "dormant_rule": _dormant_rule, "okta_push": _okta_push, "okta_clean": lambda tenant, victim: None,
-    "vendor_fraud": _vendor_fraud,
+    "vendor_fraud": _vendor_fraud, "device_registration": _device_registration, "mailflow_backdoor": _mailflow_backdoor,
 }
 
 
@@ -832,10 +973,13 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
 
     attack = ATTACKS[scenario](tenant, victim) if scenario not in ("clean",) else None
     ip_context = IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT
+    if scenario in V11_SCENARIOS:
+        ip_context = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
     if randomize and attack:
         from casezero.synth.variants import randomize as redraw
 
-        ip_context = {**ip_context, **redraw(tenant, attack, ALL_IP_CONTEXT, random.Random(f"variant:{scenario}:{seed}"))}
+        known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
+        ip_context = {**ip_context, **redraw(tenant, attack, known, random.Random(f"variant:{scenario}:{seed}"))}
     noisy = None
     if noise:
         from casezero.synth import noise as noisegen

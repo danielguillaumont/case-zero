@@ -4,6 +4,23 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [11.0.0] - 2026-12-13
+
+v11 follows the attacker beyond the mailbox, to the devices, connectors, admin accounts and audit settings that 2026 intrusions used to survive a password reset. The plan is in [docs/roadmap/v11-v15-roadmap.md](docs/roadmap/v11-v15-roadmap.md).
+
+### Added
+
+- **Rogue devices and token replay.** `identity.device_registered` flags a device registered or joined from an unfamiliar network or with the `DESKTOP-` plus eight hex characters name rogue-device tools generate; `signin.device_registration_service` flags the Device Registration Service sign-in from unfamiliar infrastructure that precedes it; `identity.mfa_swap` flags security info deleted and replaced within 30 minutes. Sign-ins that replay a revoked session (`AADSTS50133`) after remediation turn "still active" into "still trying".
+- **Mail-flow and admin backdoors.** `mailflow.inbound_connector`, `mailflow.transport_rule` (blind copy, redirect, delete or SCL -1), `mailflow.auto_forward_enabled` (remote domain or outbound spam policy), `mailflow.power_automate_flow` (flows with the Outlook connector) and `identity.backdoor_admin` (an account created and given an admin role by the same actor within a day).
+- **Defense evasion.** `evasion.audit_tampering` (unified audit ingestion off, mailbox auditing off or bypassed, retention cut) is always high and adds a limitation saying later silence is not innocence; `evasion.security_weakened` covers per-user MFA disabled, Conditional Access policies deleted and federation changed.
+- **Remediation and containment** steps for every new finding: delete the rogue device, restore the user's MFA, remove the connector and the transport rule, delete the backdoor admin, turn auditing back on, block automatic forwarding, disable the flows.
+- **Two new scenarios**, `device_registration` and `mailflow_backdoor`, in the generator and on both held-out scoreboards. The noisy tenant gains routine admin work (a new laptop, a payroll provider's connector, a user's new phone) that must stay low.
+- Sign-in records keep the resource ID, and UAL records keep Power Automate connector names.
+
+### Accuracy
+
+On 100 held-out seeds per scenario: every victim caught, 99.9% finding precision, 99.9% of attacker IPs found, no innocent account flagged, with both new scenarios at 100% detection and 100% confirmed. The noisy scoreboard (seeds 2001-2050) holds with no innocent account flagged.
+
 ## [10.0.0] - 2026-12-13
 
 v10 opens Case Zero up and earns trust: teams add their own checks without forking, the accuracy numbers now hold on messy tenants, every download can be traced to the commit that built it, and the report and letters work for more readers. The plan is in [docs/roadmap/v10-plan.md](docs/roadmap/v10-plan.md).

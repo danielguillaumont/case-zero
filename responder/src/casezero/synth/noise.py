@@ -144,5 +144,26 @@ def add(tenant, context: dict[str, Any], victim: str, rng: random.Random) -> dic
                                   "userPrincipalName": reset_user}],
                         additional={"User-Agent": WINDOWS_CHROME, "Method": "Microsoft Authenticator"}, label=control)
 
+    # 7. Routine tenant admin from the office: a new laptop registered, a payroll provider's inbound connector,
+    # and a user moving to a new phone (old authenticator removed, new one added minutes later).
+    it_day = rng.choice(workdays[1:-1]) + timedelta(hours=15, minutes=rng.randint(0, 40))
+    laptop = "LAPTOP-" + "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(7))
+    tenant.audit_record(it_day, "Register device", "Device", actor=reset_user, ip=OFFICE_IP,
+                        service="Device Registration Service",
+                        targets=[{"id": tenant.new_id(), "type": "Device", "displayName": laptop}],
+                        additional={"Device OS": "Windows", "Device Trust Type": "AzureAd"}, label=control)
+    tenant.ual_record(it_day + timedelta(minutes=50), admin, "New-InboundConnector", record_type=1, ip=OFFICE_IP,
+                      ObjectId="Payroll provider",
+                      Parameters=[{"Name": "Name", "Value": "Payroll provider"}, {"Name": "ConnectorType", "Value": "Partner"},
+                                  {"Name": "SenderDomains", "Value": "payroll-partner.example"},
+                                  {"Name": "RequireTls", "Value": "True"}], label=control)
+    phone_day = rng.choice(workdays[2:]) + timedelta(hours=13, minutes=rng.randint(0, 40))
+    for minutes, activity, method in ((0, "User deleted security info", "Microsoft Authenticator"),
+                                      (6, "User registered security info", "Microsoft Authenticator - Pixel 9")):
+        tenant.audit_record(phone_day + timedelta(minutes=minutes), activity, "UserManagement", actor=delegate,
+                            ip=OFFICE_IP, service="Authentication Methods",
+                            targets=[{"id": tenant.new_id(), "type": "User", "userPrincipalName": delegate}],
+                            additional={"Method": method}, label=control)
+
     return {"carrier_signins": churn, "vpn_user": vpn_user, "executive": executive, "delegate": delegate,
             "shared_mailbox": shared, "service_account": scanner, "reset_user": reset_user}

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Case Zero incident report: northwind-dental.example</title>
+<style>
+:root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
+  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
+  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
+  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; } }
+:root[data-theme=dark] { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
+  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
+  --code:#0b0e14; color-scheme:dark; }
+html { scroll-padding-top:64px; }
+nav.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
+  background:var(--card); border-bottom:1px solid var(--line); }
+nav.bar .brand { white-space:nowrap; } nav.bar .links { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
+nav.bar .links a { color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+nav.bar .links a:hover, nav.bar .links a.on { color:var(--ink); background:var(--bg); }
+nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }
+nav.bar button, .filters button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }
+.filters { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }
+.filters select { max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+.filters .count { margin-left:auto; }
+.story .anchor { margin-left:6px; color:var(--line); text-decoration:none; } .story li:hover .anchor { color:var(--accent); }
+.story a.who { font-size:12px; color:var(--muted); margin-left:6px; }
+.story li:target { background:var(--hit); border-radius:6px; }
+[hidden], .gone { display:none !important; }
+.wb-scroll { overflow-x:auto; max-height:70vh; overflow-y:auto; }
+table.workbench td { white-space:nowrap; font-size:13px; }
+button.pv { font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }
+button.pv:hover { border-color:#1f5eff; }
+button.chip { font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }
+* { box-sizing:border-box; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:3px; }
+a.skip { position:absolute; left:8px; top:-48px; z-index:20; background:var(--card); color:var(--ink); padding:8px 12px; border:2px solid var(--accent); border-radius:6px; }
+a.skip:focus { top:8px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
+h1 { font-size:28px; margin:4px 0; } h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }
+.top { padding:8px 0 4px; } .brand { font-weight:800; letter-spacing:.08em; font-size:13px; } .brand span { font-weight:500; color:var(--muted); letter-spacing:0; }
+.muted { color:var(--muted); font-size:13px; }
+.verdict, .since { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.vtext { font-size:26px; font-weight:750; margin:2px 0 8px; }
+.v-red { border-color:var(--red); } .v-red .vtext, .pill.v-red { color:var(--red); }
+.v-orange { border-color:var(--orange); } .v-orange .vtext, .pill.v-orange { color:var(--orange); }
+.v-yellow { border-color:var(--yellow); } .v-yellow .vtext, .pill.v-yellow { color:var(--yellow); }
+.v-green { border-color:var(--green); } .v-green .vtext, .pill.v-green { color:var(--green); }
+.pill { font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+.qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
+.q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
+.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }
+.story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
+.story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
+.story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
+.story li.sev-high::before { background:var(--red); } .story li.sev-medium::before { background:var(--orange); }
+.story .when { font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); } .story p { margin:4px 0 0; }
+.phase { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.sev { font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }
+.sev-high .sev { color:var(--red); } .sev-medium .sev { color:var(--orange); }
+table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
+table.exec-facts th { width:34%; font-weight:600; }
+table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
+tr.attacker td { background:var(--bad); } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
+tr.unusual td:nth-child(2) { color:var(--orange); }
+.fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
+.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
+code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
+.limits li { margin-bottom:6px; }
+details.hunt { border-top:1px solid var(--line); padding:10px 0; } details.hunt summary { cursor:pointer; font-weight:600; }
+table.evidence tr:target td { background:var(--hit); }
+@media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
+@media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
+  nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
+  body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
+  .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
+  details { display:none; } #hunt { display:none; } a.ev { background:none; } }
+</style></head><body>
+<a class="skip" href="#main">Skip to the report</a>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">quinn.larsen</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#workbench">Workbench</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<main id="main" tabindex="-1">
+<header class="top">
+<div class="brand">CASE//ZERO <span>incident report</span></div>
+<h1>northwind-dental.example</h1>
+<p class="muted">Logs from 2026-11-02 13:17:00 UTC to 2026-11-13 21:50:00 UTC &middot; 707 events &middot; 8 accounts</p>
+</header>
+<section class="verdict v-red">
+<div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
+<p>1 account(s) affected: quinn.larsen@northwind-dental.example. Earliest attacker activity: 2026-11-12 06:02:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
+</section>
+
+<section class="exec" id="summary"><h2>Executive summary</h2>
+<table class="grid exec-facts"><tbody><tr><th scope="row">When</th><td>2026-11-12 06:02:00 UTC to 2026-11-12 06:46:00 UTC</td></tr><tr><th scope="row">Accounts compromised</th><td>quinn.larsen@northwind-dental.example</td></tr><tr><th scope="row">What the attacker did</th><td>0 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th scope="row">Footholds left behind</th><td>2 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th scope="row">Attacker may still have access</th><td>quinn.larsen@northwind-dental.example</td></tr></tbody></table>
+<h3>Open actions</h3>
+<ol><li>Revoke all sessions and refresh tokens</li><li>Reset the password and require MFA re-registration review</li><li>Undo the role or policy changes made during the incident</li><li>Delete the backdoor account svc-mailsync@northwind-dental.example</li><li>Remove the inbound connector &#x27;Partner Relay&#x27;</li><li>Remove the mail flow rule &#x27;Compliance archive&#x27;</li><li>Turn auditing back on</li><li>Block the attacker IPs with a Conditional Access named location</li></ol>
+<p class="muted">+1 more steps in the account sections.</p>
+<p class="muted">2 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
+</section>
+<section class="coverage" id="coverage"><h2>What the evidence covers</h2>
+<p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
+<table class="grid"><thead><tr><th scope="col">Evidence</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead>
+<tbody><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>573 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>128 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>6 records, 2026-11-03 to 2026-11-12</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>263 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>182 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-yellow">Check</span></td><td>Not provided. Add a Get-MessageTraceV2 or historical search export to list who received the attacker&#x27;s mail.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-yellow">Check</span></td><td>Not provided. Add Get-InboxRule and Get-Mailbox exports (or run collect) to catch rules and forwarding created before the logs begin.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>128 of 128 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+
+</section>
+<section id="timeline"><h2>Attack timeline</h2>
+<p class="muted">Every step across all affected accounts, in order. Filter it, or search from the bar above; each step links to its records.</p>
+<div class="filters">
+<label>Account <select data-filter="account"><option value="">All</option><option value="quinn.larsen@northwind-dental.example">quinn.larsen@northwind-dental.example</option></select></label>
+<label>Phase <select data-filter="phase"><option value="">All</option><option value="defense_evasion">Defense evasion</option><option value="initial_access">Initial access</option><option value="persistence">Persistence</option><option value="privilege_escalation">Privilege escalation</option></select></label>
+<label>Severity <select data-filter="severity"><option value="">All</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option></select></label>
+<label>Log <select data-filter="source"><option value="">All</option><option value="entra_audit">entra_audit</option><option value="entra_signin">entra_signin</option><option value="ual">ual</option></select></label>
+<span class="count" aria-live="polite"><span id="shown">8</span> of 8 steps</span>
+<button id="clear" type="button">Clear</button>
+</div>
+<ol class="story timeline">
+<li id="step-1" class="sev-low" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="low" data-source="entra_audit" data-text="quinn.larsen@northwind-dental.example new mfa method registered user registered security info (microsoft authenticator). persistence entra_audit 198.51.100.20 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 user registered security info"><div class="when">2026-11-03 14:05:00 UTC<a class="anchor" href="#step-1" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>New MFA method registered</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>User registered security info (Microsoft Authenticator).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:1c73e3edc85364a6">1c73e3ed</a></div></div></li>
+<li id="step-2" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="initial_access" data-severity="high" data-source="entra_signin" data-text="quinn.larsen@northwind-dental.example sign-in by a scripted http client 1 successful sign-in(s) with user agent &#x27;python-requests/2.32.3&#x27; from 192.0.2.210, as64518, us, mfa satisfied by an existing token (session replay). initial_access entra_signin 192.0.2.210 signin python-requests/2.32.3"><div class="when">2026-11-12 06:02:00 UTC<a class="anchor" href="#step-2" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in by a scripted HTTP client</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>1 successful sign-in(s) with user agent &#x27;python-requests/2.32.3&#x27; from 192.0.2.210, AS64518, US, MFA satisfied by an existing token (session replay).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></li>
+<li id="step-3" class="sev-medium" data-account="quinn.larsen@northwind-dental.example" data-phase="initial_access" data-severity="medium" data-source="entra_signin" data-text="quinn.larsen@northwind-dental.example sign-in from a new country 1 successful sign-in(s) from us via 192.0.2.210, as64518, us from a device and client this user has not used. initial_access entra_signin 192.0.2.210 signin python-requests/2.32.3"><div class="when">2026-11-12 06:02:00 UTC<a class="anchor" href="#step-3" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">medium</span> <strong>Sign-in from a new country</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>1 successful sign-in(s) from US via 192.0.2.210, AS64518, US from a device and client this user has not used.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></li>
+<li id="step-4" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="privilege_escalation" data-severity="high" data-source="entra_audit" data-text="quinn.larsen@northwind-dental.example new account created and given an admin role quinn.larsen@northwind-dental.example created svc-mailsync@northwind-dental.example and gave it global administrator 4 minute(s) later, from a network unusual for this account. privilege_escalation entra_audit 192.0.2.210 add member to role add user python-requests/2.32.3"><div class="when">2026-11-12 06:11:00 UTC<a class="anchor" href="#step-4" title="Link to this step">#</a></div><div class="what"><span class="phase">Privilege escalation</span> <span class="sev">high</span> <strong>New account created and given an admin role</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>quinn.larsen@northwind-dental.example created svc-mailsync@northwind-dental.example and gave it Global Administrator 4 minute(s) later, from a network unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:434d70ead6838b4b">434d70ea</a> <a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a></div></div></li>
+<li id="step-5" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="privilege_escalation" data-severity="high" data-source="entra_audit" data-text="quinn.larsen@northwind-dental.example admin role, conditional access or tenant security change add member to role: svc-mailsync@northwind-dental.example from 192.0.2.210, as64518, us, which is unusual for this account. privilege_escalation entra_audit 192.0.2.210 add member to role python-requests/2.32.3"><div class="when">2026-11-12 06:15:00 UTC<a class="anchor" href="#step-5" title="Link to this step">#</a></div><div class="what"><span class="phase">Privilege escalation</span> <span class="sev">high</span> <strong>Admin role, Conditional Access or tenant security change</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>Add member to role: svc-mailsync@northwind-dental.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a></div></div></li>
+<li id="step-6" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example inbound mail connector created or changed new-inboundconnector &#x27;partner relay&#x27; trusting mail from mailhub-relay.example from 192.0.2.210, as64518, us, which is unusual for this account. persistence ual 192.0.2.210 new-inboundconnector"><div class="when">2026-11-12 06:33:00 UTC<a class="anchor" href="#step-6" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbound mail connector created or changed</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>New-InboundConnector &#x27;Partner Relay&#x27; trusting mail from mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:132e8309f00793d7">132e8309</a></div></div></li>
+<li id="step-7" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example mail flow rule that copies, redirects or unfilters mail new-transportrule &#x27;compliance archive&#x27;: copies or redirects mail to archive@mailhub-relay.example from 192.0.2.210, as64518, us, which is unusual for this account. persistence ual 192.0.2.210 new-transportrule"><div class="when">2026-11-12 06:38:00 UTC<a class="anchor" href="#step-7" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mail flow rule that copies, redirects or unfilters mail</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>New-TransportRule &#x27;Compliance archive&#x27;: copies or redirects mail to archive@mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:04f17ca9c4a7af0e">04f17ca9</a></div></div></li>
+<li id="step-8" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="defense_evasion" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example auditing turned off or bypassed set-adminauditlogconfig turned off unified audit log ingestion for the whole tenant from 192.0.2.210, as64518, us, which is unusual for this account. activity after this may be missing from the logs. defense_evasion ual 192.0.2.210 set-adminauditlogconfig"><div class="when">2026-11-12 06:46:00 UTC<a class="anchor" href="#step-8" title="Link to this step">#</a></div><div class="what"><span class="phase">Defense evasion</span> <span class="sev">high</span> <strong>Auditing turned off or bypassed</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>Set-AdminAuditLogConfig turned off unified audit log ingestion for the whole tenant from 192.0.2.210, AS64518, US, which is unusual for this account. Activity after this may be missing from the logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:baad07a41012fac3">baad07a4</a></div></div></li>
+</ol>
+<p class="none muted" hidden>No step matches these filters.</p>
+</section>
+<section class="account" id="acct-1"><h2>quinn.larsen@northwind-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<h3>First-hour answers</h3>
+<div class="qas">
+<div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a> <a class="ev" href="#ev-entra_audit:434d70ead6838b4b">434d70ea</a> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a> <a class="ev" href="#ev-ual:04f17ca9c4a7af0e">04f17ca9</a> <a class="ev" href="#ev-ual:132e8309f00793d7">132e8309</a> <a class="ev" href="#ev-ual:baad07a41012fac3">baad07a4</a></div></div></div>
+<div class="qa"><div class="q">When and how did the attacker first get in?</div><div class="a">2026-11-12T06:02:00Z from 192.0.2.210 (OfficeHome, user agent &#x27;python-requests/2.32.3&#x27;)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></div>
+<div class="qa"><div class="q">How did they get past MFA?</div><div class="a">Adversary-in-the-middle phishing: MFA was satisfied by a stolen session token, so a password reset alone will not remove the attacker.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></div>
+<div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">Inbound mail connector created or changed: New-InboundConnector &#x27;Partner Relay&#x27; trusting mail from mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.; Mail flow rule that copies, redirects or unfilters mail: New-TransportRule &#x27;Compliance archive&#x27;: copies or redirects mail to archive@mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:132e8309f00793d7">132e8309</a> <a class="ev" href="#ev-ual:04f17ca9c4a7af0e">04f17ca9</a></div></div></div>
+<div class="qa"><div class="q">What did they touch?</div><div class="a">No mail, file or send activity attributed to the attacker.</div></div>
+<div class="qa"><div class="q">What did they read?</div><div class="a">No MailItemsAccessed records attributed to the attacker.</div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-12T06:46:00Z, 39h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:baad07a41012fac3">baad07a4</a></div></div></div>
+</div>
+<h3>What happened, in order</h3>
+<ol class="story">
+<li class="sev-low"><div class="when">2026-11-03 14:05:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>New MFA method registered</strong><p>User registered security info (Microsoft Authenticator).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:1c73e3edc85364a6">1c73e3ed</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:02:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in by a scripted HTTP client</strong><p>1 successful sign-in(s) with user agent &#x27;python-requests/2.32.3&#x27; from 192.0.2.210, AS64518, US, MFA satisfied by an existing token (session replay).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></li>
+<li class="sev-medium"><div class="when">2026-11-12 06:02:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">medium</span> <strong>Sign-in from a new country</strong><p>1 successful sign-in(s) from US via 192.0.2.210, AS64518, US from a device and client this user has not used.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:11:00 UTC</div><div class="what"><span class="phase">Privilege escalation</span> <span class="sev">high</span> <strong>New account created and given an admin role</strong><p>quinn.larsen@northwind-dental.example created svc-mailsync@northwind-dental.example and gave it Global Administrator 4 minute(s) later, from a network unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:434d70ead6838b4b">434d70ea</a> <a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:15:00 UTC</div><div class="what"><span class="phase">Privilege escalation</span> <span class="sev">high</span> <strong>Admin role, Conditional Access or tenant security change</strong><p>Add member to role: svc-mailsync@northwind-dental.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:33:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbound mail connector created or changed</strong><p>New-InboundConnector &#x27;Partner Relay&#x27; trusting mail from mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:132e8309f00793d7">132e8309</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:38:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mail flow rule that copies, redirects or unfilters mail</strong><p>New-TransportRule &#x27;Compliance archive&#x27;: copies or redirects mail to archive@mailhub-relay.example from 192.0.2.210, AS64518, US, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:04f17ca9c4a7af0e">04f17ca9</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-12 06:46:00 UTC</div><div class="what"><span class="phase">Defense evasion</span> <span class="sev">high</span> <strong>Auditing turned off or bypassed</strong><p>Set-AdminAuditLogConfig turned off unified audit log ingestion for the whole tenant from 192.0.2.210, AS64518, US, which is unusual for this account. Activity after this may be missing from the logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:baad07a41012fac3">baad07a4</a></div></div></li>
+</ol>
+
+<h3>Normal for this user vs the attacker</h3>
+<table class="grid"><thead><tr><th scope="col">IP address</th><th scope="col">Status</th><th scope="col">Days seen</th><th scope="col">Events</th><th scope="col">First seen</th><th scope="col">Last seen</th></tr></thead><tbody>
+<tr class="normal"><td>198.51.100.20, AS64500, CA</td><td>normal</td><td>6</td><td>49</td><td>2026-11-02 14:05:00 UTC</td><td>2026-11-13 17:54:00 UTC</td></tr>
+<tr class="normal"><td>198.51.100.102, AS64501, CA</td><td>normal</td><td>10</td><td>41</td><td>2026-11-02 20:05:00 UTC</td><td>2026-11-13 16:31:00 UTC</td></tr>
+<tr class="attacker"><td>192.0.2.210, AS64518, US</td><td>attacker</td><td>1</td><td>6</td><td>2026-11-12 06:02:00 UTC</td><td>2026-11-12 06:46:00 UTC</td></tr>
+</tbody></table>
+<table class="grid narrow"><thead><tr><th scope="col">Sign-in client</th><th scope="col">Status</th><th scope="col">Days seen</th><th scope="col">Sign-ins</th></tr></thead><tbody>
+<tr class="normal"><td>Outlook desktop</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="normal"><td>Outlook mobile</td><td>normal</td><td>10</td><td>10</td></tr>
+<tr class="unusual"><td>Python HTTP library (scripted)</td><td>unusual</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<h3>Do this now</h3>
+<ol class="fixes">
+<li><label><input type="checkbox"> <strong>Revoke all sessions and refresh tokens</strong></label><div class="muted">Stolen tokens survive a password reset.</div><div class="cmd"><code>Revoke-MgUserSignInSession -UserId &#x27;quinn.larsen@northwind-dental.example&#x27;</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Reset the password and require MFA re-registration review</strong></label><div class="muted">Remove the attacker&#x27;s known credential.</div><div class="cmd"><code>Update-MgUser -UserId &#x27;quinn.larsen@northwind-dental.example&#x27; -PasswordProfile @{ForceChangePasswordNextSignIn=$true; Password=&#x27;&lt;new&gt;&#x27;}</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Undo the role or policy changes made during the incident</strong></label><div class="muted">Admin rights or a weakened policy let the attacker back in.</div><div class="cmd"><code>Get-MgAuditLogDirectoryAudit -Filter &quot;category eq &#x27;RoleManagement&#x27; or category eq &#x27;Policy&#x27;&quot; -Top 50</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Delete the backdoor account svc-mailsync@northwind-dental.example</strong></label><div class="muted">The attacker created it and gave it Global Administrator.</div><div class="cmd"><code>Remove-MgUser -UserId &#x27;svc-mailsync@northwind-dental.example&#x27;  # after saving its audit trail</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Remove the inbound connector &#x27;Partner Relay&#x27;</strong></label><div class="muted">It lets the attacker&#x27;s servers send trusted mail into the tenant, and has been used to come back in.</div><div class="cmd"><code>Remove-InboundConnector -Identity &#x27;Partner Relay&#x27;</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Remove the mail flow rule &#x27;Compliance archive&#x27;</strong></label><div class="muted">It copies or unfilters mail for every mailbox.</div><div class="cmd"><code>Remove-TransportRule -Identity &#x27;Compliance archive&#x27;</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Turn auditing back on</strong></label><div class="muted">The attacker switched it off; nothing after that is reliably logged.</div><div class="cmd"><code>Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $true; Get-MailboxAuditBypassAssociation | Where-Object AuditBypassEnabled | Set-MailboxAuditBypassAssociation -AuditBypassEnabled $false</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Block the attacker IPs with a Conditional Access named location</strong></label><div class="muted">Stops the same infrastructure coming back.</div><div class="cmd"><code># Entra admin center &gt; Protection &gt; Conditional Access &gt; Named locations: 192.0.2.210</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
+</ol>
+</section>
+
+
+
+<section id="blast"><h2>Blast radius</h2>
+<p>Case Zero took every indicator confirmed on quinn.larsen@northwind-dental.example (<code>192[.]0[.]2[.]210</code>) and searched every other account in these logs for it.</p>
+<p>No other account in these logs touched the attacker's infrastructure or apps.</p>
+
+
+</section>
+<section id="limits"><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>Auditing was tampered with.</strong> Set-AdminAuditLogConfig turned off unified audit log ingestion for the whole tenant from 192.0.2.210, AS64518, US, which is unusual for this account. Activity after this may be missing from the logs. (2026-11-12T06:46:00Z). Records after that point may be missing, so a quiet account or a quiet tenant after it is not evidence of innocence.</li><li><strong>Retention.</strong> Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here.</li></ul></section>
+
+<section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
+<table class="grid"><thead><tr><th scope="col">IP</th><th scope="col">Network</th><th scope="col">ASN</th><th scope="col">Country</th><th scope="col">Hosting/VPN</th></tr></thead><tbody>
+<tr><td><code>192[.]0[.]2[.]210</code></td><td></td><td>AS64518</td><td>US</td><td>no</td></tr>
+<tr><td><code>203[.]0[.]113[.]50</code></td><td></td><td>AS64502</td><td>US</td><td>no</td></tr>
+</tbody></table>
+<ul><li>User agent <code>python-requests/2.32.3</code></li></ul></section>
+<section id="hunt"><h2>Hunt past the export</h2>
+<p class="muted">Ready-to-run queries built from this case's indicators, for Defender XDR advanced hunting, Sentinel and the Purview audit log. They reach before and after this export and into other tenants. The same queries are in hunting.md.</p>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Every sign-in from the attacker&#x27;s addresses</summary><p class="muted">Finds accounts and times the export didn&#x27;t cover, in every tenant you run it in.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.210&#x27;);
+EntraIdSignInEvents
+| where Timestamp &gt; ago(30d) and IPAddress in (AttackerIPs)
+| summarize Signins = count(), Succeeded = countif(ErrorCode == 0), First = min(Timestamp), Last = max(Timestamp),
+    Apps = make_set(Application, 10), Agents = make_set(UserAgent, 5) by AccountUpn, IPAddress
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Cloud activity from the attacker&#x27;s addresses</summary><p class="muted">Mailbox, SharePoint and admin actions from the same infrastructure.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.210&#x27;);
+CloudAppEvents
+| where Timestamp &gt; ago(30d) and IPAddress in (AttackerIPs)
+| summarize Actions = count(), First = min(Timestamp), Last = max(Timestamp), Types = make_set(ActionType, 25)
+    by AccountDisplayName, AccountObjectId, IPAddress, Application
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Sentinel</span> Interactive and token sign-ins from the attacker&#x27;s addresses</summary><p class="muted">Reaches as far back as your workspace keeps sign-in logs.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.210&#x27;);
+union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated &gt; ago(90d) and IPAddress in (AttackerIPs)
+| summarize Signins = count(), Succeeded = countif(ResultType == &quot;0&quot;), First = min(TimeGenerated), Last = max(TimeGenerated),
+    Apps = make_set(AppDisplayName, 10) by UserPrincipalName, IPAddress, Type
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Sentinel</span> Office 365 activity from the attacker&#x27;s addresses</summary><p class="muted">Exchange, SharePoint and Teams operations.</p><div class="cmd"><code>let AttackerIPs = pack_array(@&#x27;192.0.2.210&#x27;);
+OfficeActivity
+| where TimeGenerated &gt; ago(90d) and ClientIP has_any (AttackerIPs)
+| summarize Operations = count(), First = min(TimeGenerated), Last = max(TimeGenerated), Ops = make_set(Operation, 25)
+    by UserId, ClientIP, OfficeWorkload
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Purview</span> Audit log records from the attacker&#x27;s addresses</summary><p class="muted">Runs in Exchange Online PowerShell; reaches the full audit retention.</p><div class="cmd"><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date) `
+  -IPAddresses &#x27;192.0.2.210&#x27; -ResultSize 5000 -SessionCommand ReturnLarge |
+  Select-Object CreationDate, UserIds, Operations, AuditData |
+  Export-Csv .\hunt-attacker-ips.csv -NoTypeInformation</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Sign-ins with the phishing kit&#x27;s user agent</summary><p class="muted">The same kit often hits other users from fresh addresses.</p><div class="cmd"><code>let KitAgents = pack_array(@&#x27;python-requests/2.32.3&#x27;);
+EntraIdSignInEvents
+| where Timestamp &gt; ago(30d) and UserAgent in (KitAgents)
+| summarize Signins = count(), IPs = make_set(IPAddress, 25), First = min(Timestamp) by AccountUpn
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Sentinel</span> Sign-ins with the phishing kit&#x27;s user agent</summary><p class="muted">Same kit, other users or addresses.</p><div class="cmd"><code>let KitAgents = pack_array(@&#x27;python-requests/2.32.3&#x27;);
+union isfuzzy=true SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated &gt; ago(90d) and UserAgent in (KitAgents)
+| summarize Signins = count(), IPs = make_set(IPAddress, 25), First = min(TimeGenerated) by UserPrincipalName
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Defender XDR</span> Mail the compromised accounts sent, past the trace window</summary><p class="muted">Recipients to warn beyond the message trace you exported.</p><div class="cmd"><code>let Compromised = pack_array(@&#x27;quinn.larsen@northwind-dental.example&#x27;);
+EmailEvents
+| where Timestamp &gt; ago(30d) and SenderFromAddress in~ (Compromised)
+| summarize Messages = count(), Subjects = make_set(Subject, 10), First = min(Timestamp)
+    by SenderFromAddress, RecipientEmailAddress, DeliveryAction
+| order by First asc</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Purview</span> Everything the compromised accounts did across the full retention</summary><p class="muted">The attacker may have been in earlier than this export starts.</p><div class="cmd"><code>Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date) `
+  -UserIds &#x27;quinn.larsen@northwind-dental.example&#x27; -ResultSize 5000 -SessionCommand ReturnLarge |
+  Select-Object CreationDate, UserIds, Operations, AuditData |
+  Export-Csv .\hunt-compromised-users.csv -NoTypeInformation</code><button class="copy" type="button">Copy</button></div></details>
+</section>
+<section id="workbench"><h2>Workbench</h2>
+<p class="muted">All 9 records the case cites, across every log, in time order. Click any value to pivot to everything else it touched; click more to narrow. Tick records and export them for your notes.</p>
+<div class="filters"><span>Pivots: <span id="pivots" class="muted">none</span></span> <span class="muted"><span id="wb-shown"></span> shown</span> <button type="button" id="wb-clear">Clear pivots</button> <button type="button" id="wb-export">Export ticked as CSV</button></div>
+<div class="wb-scroll"><table class="grid workbench"><thead><tr><th scope="col"></th><th scope="col">Time</th><th scope="col">Log</th><th scope="col">Operation</th><th scope="col">Account</th><th scope="col">IP</th><th scope="col">Network</th><th scope="col">Session</th><th scope="col">App</th><th scope="col">Host</th><th scope="col">Message</th><th scope="col">Record</th></tr></thead><tbody>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="198.51.100.20" data-asn="" data-session="" data-app="" data-host="" data-message="" data-id="entra_audit:1c73e3edc85364a6" data-time="2026-11-03T14:05:00Z" data-source="entra_audit" data-op="User registered security info"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="198.51.100.20" title="Show everything with this ip">198.51.100.20</button></td><td></td><td></td><td></td><td></td><td></td><td><a class="ev" href="#ev-entra_audit:1c73e3edc85364a6">1c73e3ed</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502" data-session="16f3ddb8-0162-4670-9213-b841970cdf5c" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:b1b94e4394d871b2" data-time="2026-11-09T13:05:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 13:05:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502" title="Show everything with this network">AS64502</button></td><td><button class=pv data-k=session data-v="16f3ddb8-0162-4670-9213-b841970cdf5c" title="Show everything with this session">16f3ddb8-0162-4670-9213-b841970cdf5c</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:b1b94e4394d871b2">b1b94e43</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502" data-session="673cb94d-c080-4094-9774-51ec531ff43a" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:9dc2d1e10693c8da" data-time="2026-11-10T13:56:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 13:56:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502" title="Show everything with this network">AS64502</button></td><td><button class=pv data-k=session data-v="673cb94d-c080-4094-9774-51ec531ff43a" title="Show everything with this session">673cb94d-c080-4094-9774-51ec531ff43a</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:9dc2d1e10693c8da">9dc2d1e1</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="1c1dbeec-d6ec-4045-8fd3-ef1f90e6877b" data-app="4765445b-32c6-49b0-83e6-1d93765276ca" data-host="" data-message="" data-id="entra_signin:5e4147739a273621" data-time="2026-11-12T06:02:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:02:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td><button class=pv data-k=session data-v="1c1dbeec-d6ec-4045-8fd3-ef1f90e6877b" title="Show everything with this session">1c1dbeec-d6ec-4045-8fd3-ef1f90e6877b</button></td><td><button class=pv data-k=app data-v="4765445b-32c6-49b0-83e6-1d93765276ca" title="Show everything with this app">4765445b-32c6-49b0-83e6-1d93765276ca</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:5e4147739a273621">5e414773</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="" data-app="" data-host="" data-message="" data-id="entra_audit:434d70ead6838b4b" data-time="2026-11-12T06:11:00Z" data-source="entra_audit" data-op="Add user"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:11:00 UTC</td><td>entra_audit</td><td>Add user</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td></td><td></td><td></td><td></td><td><a class="ev" href="#ev-entra_audit:434d70ead6838b4b">434d70ea</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="" data-app="" data-host="" data-message="" data-id="entra_audit:3dd63a398e23ffb8" data-time="2026-11-12T06:15:00Z" data-source="entra_audit" data-op="Add member to role"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:15:00 UTC</td><td>entra_audit</td><td>Add member to role</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td></td><td></td><td></td><td></td><td><a class="ev" href="#ev-entra_audit:3dd63a398e23ffb8">3dd63a39</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="" data-app="Exchange" data-host="" data-message="" data-id="ual:132e8309f00793d7" data-time="2026-11-12T06:33:00Z" data-source="ual" data-op="New-InboundConnector"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:33:00 UTC</td><td>ual</td><td>New-InboundConnector</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td></td><td><button class=pv data-k=app data-v="Exchange" title="Show everything with this app">Exchange</button></td><td></td><td></td><td><a class="ev" href="#ev-ual:132e8309f00793d7">132e8309</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="" data-app="Exchange" data-host="" data-message="" data-id="ual:04f17ca9c4a7af0e" data-time="2026-11-12T06:38:00Z" data-source="ual" data-op="New-TransportRule"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:38:00 UTC</td><td>ual</td><td>New-TransportRule</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td></td><td><button class=pv data-k=app data-v="Exchange" title="Show everything with this app">Exchange</button></td><td></td><td></td><td><a class="ev" href="#ev-ual:04f17ca9c4a7af0e">04f17ca9</a></td></tr>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="192.0.2.210" data-asn="AS64518" data-session="" data-app="Exchange" data-host="" data-message="" data-id="ual:baad07a41012fac3" data-time="2026-11-12T06:46:00Z" data-source="ual" data-op="Set-AdminAuditLogConfig"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-12 06:46:00 UTC</td><td>ual</td><td>Set-AdminAuditLogConfig</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="192.0.2.210" title="Show everything with this ip">192.0.2.210</button></td><td><button class=pv data-k=asn data-v="AS64518" title="Show everything with this network">AS64518</button></td><td></td><td><button class=pv data-k=app data-v="Exchange" title="Show everything with this app">Exchange</button></td><td></td><td></td><td><a class="ev" href="#ev-ual:baad07a41012fac3">baad07a4</a></td></tr>
+</tbody></table></div>
+</section>
+<section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
+<p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
+<table class="grid evidence"><thead><tr><th scope="col">Time</th><th scope="col">Log</th><th scope="col">Operation</th><th scope="col">Account</th><th scope="col">IP</th><th scope="col">Source record</th><th scope="col"></th></tr></thead><tbody>
+<tr id="ev-entra_audit:1c73e3edc85364a6" data-text="user registered security info quinn.larsen@northwind-dental.example 198.51.100.20 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36  entra_audit {
+  &quot;additional&quot;: {
+    &quot;method&quot;: &quot;microsoft authenticator&quot;,
+    &quot;user-agent&quot;: &quot;mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;usermanagement&quot;,
+  &quot;correlation_id&quot;: &quot;c97a9a39-2fa8-412c-989e-8dea17ce52fc&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;authentication methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;5587cf15-42fb-44f2-838a-abae76811c9b&quot;,
+      &quot;name&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;quinn.larsen@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td>quinn.larsen@northwind-dental.example</td><td>198.51.100.20</td><td><code>AuditLogs/AuditLogs.json</code> index:0<br><span class="muted">record Directory_3c768940-acbb-4df0-99d1-e9fe5c50271f<br>sha256 1c73e3edc85364a6&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;additional&quot;: {
+    &quot;Method&quot;: &quot;Microsoft Authenticator&quot;,
+    &quot;User-Agent&quot;: &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36&quot;
+  },
+  &quot;category&quot;: &quot;UserManagement&quot;,
+  &quot;correlation_id&quot;: &quot;c97a9a39-2fa8-412c-989e-8dea17ce52fc&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Authentication Methods&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;5587cf15-42fb-44f2-838a-abae76811c9b&quot;,
+      &quot;name&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+      &quot;type&quot;: &quot;User&quot;,
+      &quot;upn&quot;: &quot;quinn.larsen@northwind-dental.example&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_audit:3dd63a398e23ffb8" data-text="add member to role quinn.larsen@northwind-dental.example 192.0.2.210 python-requests/2.32.3  entra_audit {
+  &quot;additional&quot;: {
+    &quot;user-agent&quot;: &quot;python-requests/2.32.3&quot;
+  },
+  &quot;category&quot;: &quot;rolemanagement&quot;,
+  &quot;correlation_id&quot;: &quot;f19482a8-faba-405d-9488-5bfd317676be&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;core directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;34344416-21bd-4353-a862-ddc1314ea7eb&quot;,
+      &quot;modified&quot;: [
+        {
+          &quot;name&quot;: &quot;role.displayname&quot;,
+          &quot;new&quot;: &quot;\&quot;global administrator\&quot;&quot;,
+          &quot;old&quot;: null
+        }
+      ],
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;svc-mailsync@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-12 06:15:00 UTC</td><td>entra_audit</td><td>Add member to role</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>AuditLogs/AuditLogs.json</code> index:5<br><span class="muted">record Directory_b8504425-53e1-49ae-8dd3-eea897d64803<br>sha256 3dd63a398e23ffb8&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;additional&quot;: {
+    &quot;User-Agent&quot;: &quot;python-requests/2.32.3&quot;
+  },
+  &quot;category&quot;: &quot;RoleManagement&quot;,
+  &quot;correlation_id&quot;: &quot;f19482a8-faba-405d-9488-5bfd317676be&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Core Directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;34344416-21bd-4353-a862-ddc1314ea7eb&quot;,
+      &quot;modified&quot;: [
+        {
+          &quot;name&quot;: &quot;Role.DisplayName&quot;,
+          &quot;new&quot;: &quot;\&quot;Global Administrator\&quot;&quot;,
+          &quot;old&quot;: null
+        }
+      ],
+      &quot;type&quot;: &quot;User&quot;,
+      &quot;upn&quot;: &quot;svc-mailsync@northwind-dental.example&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_audit:434d70ead6838b4b" data-text="add user quinn.larsen@northwind-dental.example 192.0.2.210 python-requests/2.32.3  entra_audit {
+  &quot;additional&quot;: {
+    &quot;user-agent&quot;: &quot;python-requests/2.32.3&quot;
+  },
+  &quot;category&quot;: &quot;usermanagement&quot;,
+  &quot;correlation_id&quot;: &quot;b1db3674-7583-455b-9fe1-a8fc0dd91e7a&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;core directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;caf81d62-f447-4106-b544-498748641048&quot;,
+      &quot;type&quot;: &quot;user&quot;,
+      &quot;upn&quot;: &quot;svc-mailsync@northwind-dental.example&quot;
+    }
+  ]
+}"><td>2026-11-12 06:11:00 UTC</td><td>entra_audit</td><td>Add user</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>AuditLogs/AuditLogs.json</code> index:4<br><span class="muted">record Directory_3a6fde22-7093-45cd-a0f5-71ac7470ecc9<br>sha256 434d70ead6838b4b&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;additional&quot;: {
+    &quot;User-Agent&quot;: &quot;python-requests/2.32.3&quot;
+  },
+  &quot;category&quot;: &quot;UserManagement&quot;,
+  &quot;correlation_id&quot;: &quot;b1db3674-7583-455b-9fe1-a8fc0dd91e7a&quot;,
+  &quot;initiated_by_user&quot;: &quot;quinn.larsen@northwind-dental.example&quot;,
+  &quot;logged_by&quot;: &quot;Core Directory&quot;,
+  &quot;targets&quot;: [
+    {
+      &quot;id&quot;: &quot;caf81d62-f447-4106-b544-498748641048&quot;,
+      &quot;type&quot;: &quot;User&quot;,
+      &quot;upn&quot;: &quot;svc-mailsync@northwind-dental.example&quot;
+    }
+  ]
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:5e4147739a273621" data-text="signin quinn.larsen@northwind-dental.example 192.0.2.210 python-requests/2.32.3 officehome entra_signin {
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64518,
+  &quot;auth_requirement&quot;: &quot;multifactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;ac138ea4-d4f2-428e-bedb-1911f9ac34b6&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;mfa_method&quot;: &quot;previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;1c1dbeec-d6ec-4045-8fd3-ef1f90e6877b&quot;
+}"><td>2026-11-12 06:02:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>SignInLogs/SignInLogs.json</code> index:103<br><span class="muted">record 6b2ec4a1-a643-4ebd-b948-9bde8b24c5f3<br>sha256 5e4147739a273621&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
+  &quot;asn&quot;: 64518,
+  &quot;auth_requirement&quot;: &quot;multiFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;ac138ea4-d4f2-428e-bedb-1911f9ac34b6&quot;,
+  &quot;device_compliant&quot;: false,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;mfa_method&quot;: &quot;Previously satisfied&quot;,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;1c1dbeec-d6ec-4045-8fd3-ef1f90e6877b&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:9dc2d1e10693c8da" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;c400db2c-d345-46f8-80ca-49c1e8e61559&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;b34f484d-89aa-4451-8095-4c7f8f06e597&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;673cb94d-c080-4094-9774-51ec531ff43a&quot;
+}"><td>2026-11-10 13:56:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:80<br><span class="muted">record 9d451ab1-c666-4d0d-9c87-bbed18ab806d<br>sha256 9dc2d1e10693c8da&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;c400db2c-d345-46f8-80ca-49c1e8e61559&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;b34f484d-89aa-4451-8095-4c7f8f06e597&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;673cb94d-c080-4094-9774-51ec531ff43a&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:b1b94e4394d871b2" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;6888d530-48e6-4b46-a884-adbb0e4843c4&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;b34f484d-89aa-4451-8095-4c7f8f06e597&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;16f3ddb8-0162-4670-9213-b841970cdf5c&quot;
+}"><td>2026-11-09 13:05:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:66<br><span class="muted">record f556fc80-cbd5-46cf-911e-27a818afbd29<br>sha256 b1b94e4394d871b2&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;6888d530-48e6-4b46-a884-adbb0e4843c4&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;b34f484d-89aa-4451-8095-4c7f8f06e597&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;16f3ddb8-0162-4670-9213-b841970cdf5c&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:04f17ca9c4a7af0e" data-text="new-transportrule quinn.larsen@northwind-dental.example 192.0.2.210  exchange ual {
+  &quot;object_id&quot;: &quot;compliance archive&quot;,
+  &quot;parameters&quot;: {
+    &quot;blindcopyto&quot;: &quot;archive@mailhub-relay.example&quot;,
+    &quot;name&quot;: &quot;compliance archive&quot;,
+    &quot;subjectorbodycontainswords&quot;: &quot;invoice;payment;remittance;wire&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-12 06:38:00 UTC</td><td>ual</td><td>New-TransportRule</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>UnifiedAuditLog/UAL.json</code> index:443<br><span class="muted">record cdd5d4bf-2a44-44f5-8822-2c88dd0f5bf2<br>sha256 04f17ca9c4a7af0e&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;object_id&quot;: &quot;Compliance archive&quot;,
+  &quot;parameters&quot;: {
+    &quot;BlindCopyTo&quot;: &quot;archive@mailhub-relay.example&quot;,
+    &quot;Name&quot;: &quot;Compliance archive&quot;,
+    &quot;SubjectOrBodyContainsWords&quot;: &quot;invoice;payment;remittance;wire&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:132e8309f00793d7" data-text="new-inboundconnector quinn.larsen@northwind-dental.example 192.0.2.210  exchange ual {
+  &quot;object_id&quot;: &quot;partner relay&quot;,
+  &quot;parameters&quot;: {
+    &quot;connectortype&quot;: &quot;partner&quot;,
+    &quot;name&quot;: &quot;partner relay&quot;,
+    &quot;requiretls&quot;: &quot;false&quot;,
+    &quot;senderdomains&quot;: &quot;mailhub-relay.example&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-12 06:33:00 UTC</td><td>ual</td><td>New-InboundConnector</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>UnifiedAuditLog/UAL.json</code> index:442<br><span class="muted">record 62e00342-7bb0-4f95-9f6a-41a970af7e62<br>sha256 132e8309f00793d7&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;object_id&quot;: &quot;Partner Relay&quot;,
+  &quot;parameters&quot;: {
+    &quot;ConnectorType&quot;: &quot;Partner&quot;,
+    &quot;Name&quot;: &quot;Partner Relay&quot;,
+    &quot;RequireTls&quot;: &quot;False&quot;,
+    &quot;SenderDomains&quot;: &quot;mailhub-relay.example&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+<tr id="ev-ual:baad07a41012fac3" data-text="set-adminauditlogconfig quinn.larsen@northwind-dental.example 192.0.2.210  exchange ual {
+  &quot;object_id&quot;: &quot;admin audit log settings&quot;,
+  &quot;parameters&quot;: {
+    &quot;unifiedauditlogingestionenabled&quot;: &quot;false&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;succeeded&quot;,
+  &quot;workload&quot;: &quot;exchange&quot;
+}"><td>2026-11-12 06:46:00 UTC</td><td>ual</td><td>Set-AdminAuditLogConfig</td><td>quinn.larsen@northwind-dental.example</td><td>192.0.2.210</td><td><code>UnifiedAuditLog/UAL.json</code> index:444<br><span class="muted">record bb6ca61f-e038-43de-946f-c3112b59c363<br>sha256 baad07a41012fac3&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;object_id&quot;: &quot;Admin Audit Log Settings&quot;,
+  &quot;parameters&quot;: {
+    &quot;UnifiedAuditLogIngestionEnabled&quot;: &quot;False&quot;
+  },
+  &quot;record_type&quot;: 1,
+  &quot;result_status&quot;: &quot;Succeeded&quot;,
+  &quot;workload&quot;: &quot;Exchange&quot;
+}</pre></details></td></tr>
+</tbody></table>
+<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-09 13:05:00 UTC riley.martin@northwind-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, AS64502, US using the user&#x27;s usual device or client, consistent with travel.</li></ul>
+</section>
+<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
+<table class="grid"><thead><tr><th scope="col">Input file</th><th scope="col">Records</th><th scope="col">Used</th><th scope="col">SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>6</td><td>6</td><td><code>69443e006a0546ac0b63e360c500d4c258b24ce4cd7e634fa7596758479c1a37</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>128</td><td>128</td><td><code>31b6417f1beb8990894c4f009b4cfd92786de137b0f9bb13372e72cab5246c7b</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>573</td><td>573</td><td><code>cecbf2cc098312639346aedff873615b14ce65a60450793fcc9747b42c94fe8b</code></td></tr></tbody></table>
+<p>Produced by case-zero 11.0.0, detection pack <code>3292d13e8e80352e</code>. Case fingerprint <code>5f3bf3dbd3080a7237f990c36b5d00058d252f972f9611fcc2a9ccb3f1d48c1d</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (41)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>identity.device_registered</code> Device registered or joined to the account</li><li><code>signin.device_registration_service</code> Sign-in to the Device Registration Service from unfamiliar infrastructure</li><li><code>identity.mfa_swap</code> MFA methods removed and replaced within minutes</li><li><code>mailflow.inbound_connector</code> Inbound mail connector created or changed</li><li><code>mailflow.transport_rule</code> Mail flow rule that copies, redirects or unfilters mail</li><li><code>mailflow.auto_forward_enabled</code> Automatic forwarding to outside domains allowed</li><li><code>mailflow.power_automate_flow</code> Power Automate flow created with a mail connector</li><li><code>identity.backdoor_admin</code> New account created and given an admin role</li><li><code>evasion.audit_tampering</code> Auditing turned off or bypassed</li><li><code>evasion.security_weakened</code> MFA or Conditional Access weakened</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>web.phishing_click</code> Visit to a phishing sign-in page</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+</section>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('casezero-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var themeButton = document.getElementById('theme');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]'));
+  var search = document.getElementById('q');
+  var shown = document.getElementById('shown');
+  var none = document.querySelector('#timeline .none');
+
+  function apply() {
+    var words = (search && search.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var matches = function (el) { var text = el.dataset.text || ''; return words.every(function (w) { return text.indexOf(w) >= 0; }); };
+    var count = 0;
+    steps.forEach(function (step) {
+      var ok = matches(step) && selects.every(function (sel) {
+        if (!sel.value) return true;
+        var have = (step.dataset[sel.dataset.filter] || '').split(' ');
+        return sel.dataset.filter === 'account' ? step.dataset.account === sel.value : have.indexOf(sel.value) >= 0;
+      });
+      step.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    rows.forEach(function (row) { row.classList.toggle('gone', !matches(row)); });
+    if (shown) shown.textContent = count;
+    if (none) none.hidden = count > 0 || !steps.length;
+    var params = new URLSearchParams();
+    if (search && search.value) params.set('q', search.value);
+    selects.forEach(function (sel) { if (sel.value) params.set(sel.dataset.filter, sel.value); });
+    var query = params.toString();
+    if (history.replaceState) history.replaceState(null, '', (query ? '?' + query : location.pathname) + location.hash);
+  }
+
+  function clear() {
+    if (search) search.value = '';
+    selects.forEach(function (sel) { sel.value = ''; });
+    apply();
+  }
+
+  function reveal() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    if (target.classList.contains('gone')) clear();
+    var details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  var initial = new URLSearchParams(location.search);
+  if (search && initial.get('q')) search.value = initial.get('q');
+  selects.forEach(function (sel) { var v = initial.get(sel.dataset.filter); if (v) sel.value = v; });
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+  var clearButton = document.getElementById('clear');
+  if (clearButton) clearButton.addEventListener('click', clear);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && document.activeElement !== search && search) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { clear(); search.blur(); }
+  });
+  window.addEventListener('hashchange', reveal);
+  apply();
+  reveal();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.bar .links a'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
+  }
+})();
+(function () {
+  var table = document.querySelector('table.workbench');
+  if (!table) return;
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  var pivots = [];
+  var label = document.getElementById('pivots');
+  var shown = document.getElementById('wb-shown');
+  function render() {
+    var count = 0;
+    rows.forEach(function (row) {
+      var ok = pivots.every(function (p) { return row.dataset[p.k] === p.v; });
+      row.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    shown.textContent = count;
+    label.textContent = '';
+    if (!pivots.length) { label.textContent = 'none'; return; }
+    pivots.forEach(function (p, i) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = p.k + ' = ' + p.v + ' ×';
+      chip.addEventListener('click', function () { pivots.splice(i, 1); render(); });
+      label.appendChild(chip);
+    });
+  }
+  table.addEventListener('click', function (event) {
+    var button = event.target.closest('button.pv');
+    if (!button) return;
+    var k = button.dataset.k, v = button.dataset.v;
+    if (!pivots.some(function (p) { return p.k === k && p.v === v; })) pivots.push({ k: k, v: v });
+    render();
+  });
+  document.getElementById('wb-clear').addEventListener('click', function () { pivots = []; render(); });
+  document.getElementById('wb-export').addEventListener('click', function () {
+    var cols = ['time', 'source', 'op', 'account', 'ip', 'asn', 'session', 'app', 'host', 'message', 'id'];
+    var quote = function (v) { v = String(v || ''); if (/^[=+@-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var lines = [cols.join(',')];
+    rows.forEach(function (row) {
+      var box = row.querySelector('input[type=checkbox]');
+      if (box && box.checked) lines.push(cols.map(function (c) { return quote(row.dataset[c]); }).join(','));
+    });
+    var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'case-zero-selection.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+  render();
+})();
+document.querySelectorAll('button.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var text = button.previousElementSibling.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+    });
+  });
+});
+</script>
+</body></html>

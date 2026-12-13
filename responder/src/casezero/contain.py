@@ -158,6 +158,30 @@ def plan_account(case: dict[str, Any], account: dict[str, Any]) -> dict[str, Any
         add("device_code", "Block the device code flow", "Stops the same lure working on the next person.", "manual",
             by["signin.device_code_phish"][0]["evidence"],
             where="Entra admin center > Conditional Access > Authentication flows > Device code flow > Block")
+    for f in by.get("identity.device_registered", []):
+        add("device", f"Delete the device '{text(f['facts'].get('device'))}' registered during the incident",
+            "Its Primary Refresh Token signs the attacker back in after a password reset.", "manual", f["evidence"],
+            where="Entra admin center > Users > the user > Devices, or Remove-MgDevice")
+    if "identity.mfa_swap" in by:
+        add("mfa_swap", "Restore the user's own MFA methods", "The attacker deleted them and registered their own.",
+            "manual", by["identity.mfa_swap"][0]["evidence"],
+            where="Entra admin center > Users > the user > Authentication methods; re-register with the user in person")
+    for f in by.get("mailflow.inbound_connector", []):
+        add("connector", f"Remove the inbound connector '{text(f['facts'].get('connector'))}'",
+            "It lets the attacker's servers send trusted mail in. Tenant-wide, so this step is yours.", "manual",
+            f["evidence"], where="Exchange admin center > Mail flow > Connectors")
+    for f in by.get("mailflow.transport_rule", []):
+        add("transport_rule", f"Remove the mail flow rule '{text(f['facts'].get('rule'))}'",
+            "It copies or unfilters mail for every mailbox. Tenant-wide, so this step is yours.", "manual",
+            f["evidence"], where="Exchange admin center > Mail flow > Rules")
+    for f in by.get("identity.backdoor_admin", []):
+        add("backdoor_admin", f"Delete the backdoor account {text(f['facts'].get('account'))}",
+            f"The attacker created it and gave it {text(f['facts'].get('role'))}.", "manual", f["evidence"],
+            where="Entra admin center > Users; save its sign-in and audit history first")
+    if "evasion.audit_tampering" in by:
+        add("audit", "Turn auditing back on", "The attacker switched it off; nothing after that is reliably logged.",
+            "manual", by["evasion.audit_tampering"][0]["evidence"],
+            where="Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $true; review Get-MailboxAuditBypassAssociation")
     if account.get("attacker_ips"):
         add("ips", "Block the attacker IPs: " + ", ".join(text(ip) for ip in account["attacker_ips"]),
             "Stops the same infrastructure coming back. Tenant-wide, so this step is yours.", "manual", [],

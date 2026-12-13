@@ -623,6 +623,329 @@ def _privilege_change(ctx: Context):
         )
 
 
+# ------------------------------------------------- beyond the mailbox (v11)
+
+# Device Registration Service: the resource a rogue device signs in to before Entra hands it a Primary Refresh Token.
+DRS_APP_ID = "01cb2876-7ebd-4aa4-9cc9-d28bd4d359a9"
+# ROADtools-style default: DESKTOP- and eight hex characters. Windows itself uses seven alphanumerics.
+_ROGUE_DEVICE_NAME = re.compile(r"^DESKTOP-[0-9A-F]{8}$")
+_DEVICE_REGISTERED = re.compile(r"^(register device|add device|add registered owner to device|"
+                                r"add registered users to device)$", re.I)
+
+
+def _device_name(event: Event) -> str | None:
+    for target in event.details.get("targets") or []:
+        if (target.get("type") or "").lower() == "device" and target.get("name"):
+            return str(target["name"])
+    names = [str(t.get("name")) for t in event.details.get("targets") or [] if t.get("name")]
+    return names[0] if names else None
+
+
+@detection(
+    "identity.device_registered", "Device registered or joined to the account", "persistence", (Source.ENTRA_AUDIT,),
+    "A device registered in Entra ID gets a Primary Refresh Token that survives a password reset and satisfies "
+    "'registered device' Conditional Access. High from an unfamiliar IP or with the DESKTOP- plus eight hex name "
+    "that ROADtools gives rogue devices; low from the user's usual place.",
+)
+def _device_registered(ctx: Context):
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        if not _DEVICE_REGISTERED.match(event.operation.strip()):
+            continue
+        name = _device_name(event)
+        rogue_name = bool(name and _ROGUE_DEVICE_NAME.match(name))
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        severity = "high" if novel or rogue_name else "low"
+        yield Finding(
+            "identity.device_registered", "Device registered or joined to the account", severity, "persistence",
+            event.user, event.timestamp,
+            f"{event.operation}: '{name or '?'}'"
+            + (" (DESKTOP- and eight hex characters, the name rogue-device tools generate)" if rogue_name else "")
+            + where + (" A registered device keeps signing in after a password reset." if severity == "high" else ""),
+            [event.event_id], [event.ip] if novel and event.ip else [],
+            {"device": name, "rogue_name": rogue_name, "novel_ip": novel, "operation": event.operation},
+        )
+
+
+@detection(
+    "signin.device_registration_service", "Sign-in to the Device Registration Service from unfamiliar infrastructure",
+    "persistence", (Source.ENTRA_SIGNIN,),
+    "A token used against the Device Registration Service from a hosting network or an address the user never uses: "
+    "the step where a stolen session is turned into a registered device.",
+)
+def _drs_signin(ctx: Context):
+    def is_drs(event: Event) -> bool:
+        return (event.details.get("resource_id") or "").lower() == DRS_APP_ID or \
+            (event.details.get("resource") or "").lower() == "device registration service"
+
+    for (user, ip), events in _group([e for e in _successful_signins(ctx) if is_drs(e)], lambda e: (e.user, e.ip)).items():
+        if ctx.baseline.familiar_source(user, ip):
+            continue
+        info = ctx.baseline.enricher.info(ip)
+        yield Finding(
+            "signin.device_registration_service",
+            "Sign-in to the Device Registration Service from unfamiliar infrastructure",
+            "high" if info and info.hosting else "medium", "persistence", user, events[0].timestamp,
+            f"{len(events)} sign-in(s) to the Device Registration Service from {_ip_label(ctx, ip)}, which this user "
+            "never uses. That is how a stolen token becomes a device the attacker controls.",
+            [e.event_id for e in events], [ip] if ip else [], {"hosting": bool(info and info.hosting)},
+        )
+
+
+_SECURITY_INFO_DELETED = re.compile(r"(user|admin) deleted security info|delete user authentication method|"
+                                    r"user deleted all security info", re.I)
+_SECURITY_INFO_ADDED = re.compile(r"(user|admin) registered (all required )?security info", re.I)
+
+
+@detection(
+    "identity.mfa_swap", "MFA methods removed and replaced within minutes", "persistence", (Source.ENTRA_AUDIT,),
+    "The account's security info is deleted and new info registered within 30 minutes: the attacker swapping the "
+    "victim's MFA for their own, so the victim can't approve or reset anything. High from an unfamiliar IP, low "
+    "from the user's usual place (a new phone).",
+)
+def _mfa_swap(ctx: Context):
+    events = ctx.by_source(Source.ENTRA_AUDIT)
+    for user, mine in _group([e for e in events if _SECURITY_INFO_DELETED.search(e.operation)
+                              or _SECURITY_INFO_ADDED.search(e.operation)], lambda e: e.user).items():
+        deleted = [e for e in mine if _SECURITY_INFO_DELETED.search(e.operation)]
+        for removal in deleted:
+            added = [e for e in mine if _SECURITY_INFO_ADDED.search(e.operation)
+                     and timedelta(0) <= e.timestamp - removal.timestamp <= timedelta(minutes=30)]
+            if not added:
+                continue
+            novel, where = _actor_signal(ctx, added[0], at_the_time=True)
+            yield Finding(
+                "identity.mfa_swap", "MFA methods removed and replaced within minutes", "high" if novel else "low",
+                "persistence", user, removal.timestamp,
+                f"{removal.operation} at {removal.timestamp:%H:%M}Z, then {added[0].operation} "
+                f"{int((added[0].timestamp - removal.timestamp).total_seconds() // 60)} minute(s) later{where}",
+                [removal.event_id] + [e.event_id for e in added], [added[0].ip] if novel and added[0].ip else [],
+                {"novel_ip": novel},
+            )
+            break
+
+
+def _params(event: Event) -> dict[str, Any]:
+    params = event.details.get("parameters")
+    return params if isinstance(params, dict) else {}
+
+
+def _param(params: dict[str, Any], name: str) -> str:
+    for key, value in params.items():
+        if key.lower() == name.lower():
+            return "" if value is None else str(value)
+    return ""
+
+
+_FALSE = {"false", "$false", "0", "no"}
+_TRUE = {"true", "$true", "1", "yes"}
+
+
+@detection(
+    "mailflow.inbound_connector", "Inbound mail connector created or changed", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "An inbound connector tells Exchange to trust mail from a partner's servers and can skip spam filtering. "
+    "Attackers add one for a domain they control, then use it again after the tenant thinks it's clean. High from "
+    "an unfamiliar IP, low from the admin's usual place.",
+)
+def _inbound_connector(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in {"new-inboundconnector", "set-inboundconnector"}:
+            continue
+        params = _params(event)
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        domains = _param(params, "SenderDomains") or _param(params, "TlsSenderCertificateName") or "?"
+        yield Finding(
+            "mailflow.inbound_connector", "Inbound mail connector created or changed", "high" if novel else "low",
+            "persistence", event.user, event.timestamp,
+            f"{event.operation} '{_param(params, 'Name') or event.details.get('object_id') or '?'}' trusting mail from "
+            f"{domains}{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [],
+            {"connector": _param(params, "Name"), "sender_domains": domains, "novel_ip": novel},
+        )
+
+
+_RULE_ACTIONS = ("RedirectMessageTo", "BlindCopyTo", "AddToRecipients", "CopyTo", "AddManagerAsRecipientType")
+
+
+@detection(
+    "mailflow.transport_rule", "Mail flow rule that copies, redirects or unfilters mail", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "A tenant-wide transport rule that sends copies of mail outside, redirects it, deletes it or sets SCL -1 so it "
+    "skips spam filtering. One rule reads every mailbox, and it isn't on any user's inbox.",
+)
+def _transport_rule(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in {"new-transportrule", "set-transportrule"}:
+            continue
+        params = _params(event)
+        recipients = [v for name in _RULE_ACTIONS for v in re.split(r"[;, ]+", _param(params, name)) if "@" in v]
+        external = [r for r in recipients if ctx.is_external(r)]
+        unfiltered = _param(params, "SetSCL").strip() == "-1"
+        deletes = _param(params, "DeleteMessage").lower() in _TRUE
+        if not (recipients or unfiltered or deletes):
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        what = []
+        if external:
+            what.append("copies or redirects mail to " + ", ".join(external[:3]))
+        elif recipients:
+            what.append("copies or redirects mail to " + ", ".join(recipients[:3]))
+        if unfiltered:
+            what.append("sets SCL -1 so matching mail skips spam filtering")
+        if deletes:
+            what.append("deletes matching mail")
+        yield Finding(
+            "mailflow.transport_rule", "Mail flow rule that copies, redirects or unfilters mail",
+            "high" if external or novel else "medium", "persistence", event.user, event.timestamp,
+            f"{event.operation} '{_param(params, 'Name') or '?'}': {'; '.join(what)}{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [],
+            {"rule": _param(params, "Name"), "recipients": recipients, "external": external, "scl_bypass": unfiltered,
+             "novel_ip": novel},
+        )
+
+
+@detection(
+    "mailflow.auto_forward_enabled", "Automatic forwarding to outside domains allowed", "defense_evasion",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "A remote domain or the outbound spam policy changed to allow automatic forwarding outside the tenant, "
+    "which Microsoft blocks by default. It is what lets an inbox rule's forwarding actually leave.",
+)
+def _auto_forward_enabled(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        op = event.operation.lower()
+        params = _params(event)
+        allowed = (op in {"set-remotedomain", "new-remotedomain"} and _param(params, "AutoForwardEnabled").lower() in _TRUE) \
+            or (op in {"set-hostedoutboundspamfilterpolicy", "new-hostedoutboundspamfilterpolicy"}
+                and _param(params, "AutoForwardingMode").lower() == "on")
+        if not allowed:
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        yield Finding(
+            "mailflow.auto_forward_enabled", "Automatic forwarding to outside domains allowed",
+            "high" if novel else "medium", "defense_evasion", event.user, event.timestamp,
+            f"{event.operation} on '{_param(params, 'Identity') or _param(params, 'Name') or '?'}' allows automatic "
+            f"forwarding outside the tenant{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [], {"operation": event.operation, "novel_ip": novel},
+        )
+
+
+@detection(
+    "mailflow.power_automate_flow", "Power Automate flow created with a mail connector", "persistence",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "A flow that uses the Outlook connector can forward or copy mail on a trigger and keeps running after a "
+    "password reset. High from an unfamiliar IP, low from the user's usual place.",
+)
+def _power_automate(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        if event.operation.lower() not in {"createflow", "editflow"}:
+            continue
+        connectors = str(event.details.get("flowConnectorNames") or "")
+        if "outlook" not in connectors.lower() and "exchange" not in connectors.lower():
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        yield Finding(
+            "mailflow.power_automate_flow", "Power Automate flow created with a mail connector",
+            "high" if novel else "low", "persistence", event.user, event.timestamp,
+            f"{event.operation} using {connectors[:200]}{where} Flows keep running after a password reset.",
+            [event.event_id], [event.ip] if novel and event.ip else [], {"connectors": connectors[:200], "novel_ip": novel},
+        )
+
+
+_ADMIN_ROLE = re.compile(r"admin|administrator", re.I)
+
+
+@detection(
+    "identity.backdoor_admin", "New account created and given an admin role", "privilege_escalation",
+    (Source.ENTRA_AUDIT,),
+    "An account is created and, within a day, given an administrator role by the same actor: a backdoor admin "
+    "that survives the original victim's reset. High when the actor was on an unfamiliar network for either step.",
+)
+def _backdoor_admin(ctx: Context):
+    audit = ctx.by_source(Source.ENTRA_AUDIT)
+    created = [e for e in audit if e.operation.lower() == "add user"]
+    roles = [e for e in audit if e.operation.lower() in {"add member to role", "add eligible member to role"}]
+    for new in created:
+        account = next((t.get("upn") or t.get("name") for t in new.details.get("targets") or [] if t.get("upn") or t.get("name")), None)
+        if not account:
+            continue
+        for grant in roles:
+            if grant.user != new.user or not timedelta(0) <= grant.timestamp - new.timestamp <= timedelta(hours=24):
+                continue
+            targets = grant.details.get("targets") or []
+            if not any(account.lower() in str(t.get("upn") or t.get("name") or "").lower() for t in targets):
+                continue
+            role = next((m.get("new") for t in targets for m in t.get("modified") or []
+                         if "role.displayname" in (m.get("name") or "").lower()), None) or _target_names(grant)
+            if not _ADMIN_ROLE.search(str(role)):
+                continue
+            novel = any(_actor_signal(ctx, e, at_the_time=True)[0] for e in (new, grant))
+            yield Finding(
+                "identity.backdoor_admin", "New account created and given an admin role", "high" if novel else "medium",
+                "privilege_escalation", new.user, new.timestamp,
+                f"{new.user or '?'} created {account} and gave it {str(role).strip(chr(34))[:80]} "
+                f"{int((grant.timestamp - new.timestamp).total_seconds() // 60)} minute(s) later"
+                + (", from a network unusual for this account." if novel else "."),
+                [new.event_id, grant.event_id], sorted({e.ip for e in (new, grant) if e.ip}) if novel else [],
+                {"account": account, "role": str(role).strip('"')[:80], "novel_ip": novel},
+            )
+            break
+
+
+@detection(
+    "evasion.audit_tampering", "Auditing turned off or bypassed", "defense_evasion", (Source.UNIFIED_AUDIT_LOG,),
+    "Unified audit ingestion switched off, mailbox auditing disabled or bypassed for an account, or audit retention "
+    "shortened. Always high: after it, silence in the logs is not innocence.",
+)
+def _audit_tampering(ctx: Context):
+    for event in ctx.by_source(Source.UNIFIED_AUDIT_LOG):
+        op = event.operation.lower()
+        params = _params(event)
+        what = None
+        if op == "set-adminauditlogconfig" and _param(params, "UnifiedAuditLogIngestionEnabled").lower() in _FALSE:
+            what = "turned off unified audit log ingestion for the whole tenant"
+        elif op == "set-mailboxauditbypassassociation" and _param(params, "AuditBypassEnabled").lower() in _TRUE:
+            what = f"exempted {_param(params, 'Identity') or 'an account'} from mailbox auditing"
+        elif op == "set-mailbox" and _param(params, "AuditEnabled").lower() in _FALSE:
+            what = f"turned off mailbox auditing on {_param(params, 'Identity') or 'a mailbox'}"
+        elif op == "set-organizationconfig" and _param(params, "AuditDisabled").lower() in _TRUE:
+            what = "turned off mailbox auditing for the whole organization"
+        elif op in {"new-unifiedauditlogretentionpolicy", "set-unifiedauditlogretentionpolicy"} and \
+                _param(params, "RetentionDuration").lower() in {"sevendays", "onemonth"}:
+            what = f"set audit retention to {_param(params, 'RetentionDuration')}"
+        if not what:
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        yield Finding(
+            "evasion.audit_tampering", "Auditing turned off or bypassed", "high", "defense_evasion", event.user,
+            event.timestamp, f"{event.operation} {what}{where} Activity after this may be missing from the logs.",
+            [event.event_id], [event.ip] if novel and event.ip else [], {"operation": event.operation, "what": what},
+        )
+
+
+_WEAKEN = re.compile(r"^(disable strong authentication|delete conditional access policy|delete policy|"
+                     r"set federation settings on domain)$", re.I)
+
+
+@detection(
+    "evasion.security_weakened", "MFA or Conditional Access weakened", "defense_evasion", (Source.ENTRA_AUDIT,),
+    "Per-user MFA disabled, a Conditional Access policy deleted or domain federation changed. High from an "
+    "unfamiliar IP, medium from the actor's usual place.",
+)
+def _security_weakened(ctx: Context):
+    for event in ctx.by_source(Source.ENTRA_AUDIT):
+        op = event.operation.strip()
+        if not _WEAKEN.match(op):
+            continue
+        if op.lower() == "delete policy" and (event.details.get("category") or "").lower() != "policy":
+            continue
+        novel, where = _actor_signal(ctx, event, at_the_time=True)
+        yield Finding(
+            "evasion.security_weakened", "MFA or Conditional Access weakened", "high" if novel else "medium",
+            "defense_evasion", event.user, event.timestamp, f"{op}: {_target_names(event)}{where}",
+            [event.event_id], [event.ip] if novel and event.ip else [], {"operation": op, "novel_ip": novel},
+        )
+
+
 # ---------------------------------------------------------- google workspace
 
 # Checks shared across platforms: other modules treat these alike.

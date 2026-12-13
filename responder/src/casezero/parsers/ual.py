@@ -88,7 +88,8 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         details["extended"] = bounded(extended)
     if device:
         details["device"] = bounded(device)
-    for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target"):
+    for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target",
+                "FlowConnectorNames", "FlowDetailsUrl"):
         if key in audit:
             details[key[0].lower() + key[1:]] = bounded(audit[key])
     if operation == "MailItemsAccessed":

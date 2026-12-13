@@ -586,6 +586,9 @@ def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, 
         return {"answer": "Yes. The attacker's rule or forwarding is still configured on the mailbox at collection time, "
                           "and the logs hold nothing else from them, so how they got in is older than this evidence.",
                 "evidence": [e.event_id for e in in_place]}
+    # A replayed, already revoked session (AADSTS50133) is the attacker trying, not the attacker getting in.
+    replayed = [e for e in activity if e.success is False and e.details.get("error_code") == 50133]
+    activity = [e for e in activity if e not in replayed]
     if not activity:
         return {"answer": "Not applicable.", "evidence": []}
     last = activity[-1]
@@ -596,6 +599,16 @@ def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, 
     ]
     if remediation:
         first_fix = remediation[0]
+        # AADSTS50133: a revoked session was presented again. The attacker still holds the old token and is trying.
+        replays = sorted({e.event_id: e for e in replayed + user_events if e.timestamp > first_fix.timestamp
+                          and e.success is False and e.details.get("error_code") == 50133}.values(),
+                         key=lambda e: e.timestamp)
+        if replays:
+            return {"answer": f"Still trying. Remediation ({first_fix.operation}) at {_iso(first_fix.timestamp)}, then "
+                              f"{len(replays)} sign-in(s) replayed the revoked session (AADSTS50133), the last at "
+                              f"{_iso(replays[-1].timestamp)}. The attacker still holds the old token: confirm every "
+                              "device, app credential and MFA method they added is gone.",
+                    "evidence": [last.event_id, first_fix.event_id] + [e.event_id for e in replays[-5:]]}
         return {"answer": f"Remediation seen after the last attacker activity: {first_fix.operation} at "
                           f"{_iso(first_fix.timestamp)}. Confirm sessions were revoked as well.",
                 "evidence": [last.event_id, first_fix.event_id]}
@@ -702,6 +715,36 @@ def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[s
     if "mail.send_from_unfamiliar" in detections:
         steps.append({"step": "Warn everyone who received mail from the attacker", "why": "Payment-change emails are the actual fraud.",
                       "command": f"Get-MessageTraceV2 -SenderAddress '{who}' -StartDate (Get-Date).AddDays(-10)"})
+    for f in findings:
+        if f.detection == "identity.device_registered" and f.severity in ("high", "medium"):
+            steps.append({"step": f"Delete the device '{f.facts.get('device')}' the attacker registered",
+                          "why": "Its Primary Refresh Token signs the attacker back in after a password reset.",
+                          "command": f"Get-MgUserRegisteredDevice -UserId '{who}'  # then Remove-MgDevice -DeviceId <id> for '{f.facts.get('device')}'"})
+    if "identity.mfa_swap" in detections:
+        steps.append({"step": "Restore the user's own MFA methods", "why": "The attacker replaced them with theirs.",
+                      "command": f"Get-MgUserAuthenticationMethod -UserId '{who}'  # remove every method registered during the incident, then re-register with the user in person"})
+    for f in findings:
+        if f.severity not in ("high", "medium"):
+            continue
+        if f.detection == "mailflow.inbound_connector":
+            steps.append({"step": f"Remove the inbound connector '{f.facts.get('connector')}'",
+                          "why": "It lets the attacker's servers send trusted mail into the tenant, and has been used to come back in.",
+                          "command": f"Remove-InboundConnector -Identity '{f.facts.get('connector')}'"})
+        elif f.detection == "mailflow.transport_rule":
+            steps.append({"step": f"Remove the mail flow rule '{f.facts.get('rule')}'", "why": "It copies or unfilters mail for every mailbox.",
+                          "command": f"Remove-TransportRule -Identity '{f.facts.get('rule')}'"})
+        elif f.detection == "identity.backdoor_admin":
+            steps.append({"step": f"Delete the backdoor account {f.facts.get('account')}", "why": f"The attacker created it and gave it {f.facts.get('role')}.",
+                          "command": f"Remove-MgUser -UserId '{f.facts.get('account')}'  # after saving its audit trail"})
+    if "evasion.audit_tampering" in detections:
+        steps.append({"step": "Turn auditing back on", "why": "The attacker switched it off; nothing after that is reliably logged.",
+                      "command": "Set-AdminAuditLogConfig -UnifiedAuditLogIngestionEnabled $true; Get-MailboxAuditBypassAssociation | Where-Object AuditBypassEnabled | Set-MailboxAuditBypassAssociation -AuditBypassEnabled $false"})
+    if "mailflow.auto_forward_enabled" in detections:
+        steps.append({"step": "Block automatic external forwarding again", "why": "It lets inbox-rule forwarding leave the tenant.",
+                      "command": "Set-HostedOutboundSpamFilterPolicy -Identity Default -AutoForwardingMode Off; Get-RemoteDomain | Set-RemoteDomain -AutoForwardEnabled $false"})
+    if "mailflow.power_automate_flow" in detections:
+        steps.append({"step": "Disable the Power Automate flows created during the incident", "why": "Flows keep forwarding mail after a password reset.",
+                      "command": f"# Power Platform admin center > Environments > Default > Flows, owner {who}"})
     if attacker_ips:
         steps.append({"step": "Block the attacker IPs with a Conditional Access named location", "why": "Stops the same infrastructure coming back.",
                       "command": "# Entra admin center > Protection > Conditional Access > Named locations: " + ", ".join(attacker_ips)})
@@ -745,6 +788,12 @@ def _limitations(ingested: IngestResult, events, skipped, findings, enricher) ->
         notes.append({"topic": "IP ownership unknown",
                       "detail": "No ASN data for " + ", ".join(unknown[:10]) + ". Supply --ip-db with an iptoasn.com "
                                 "file to tell hosting from residential."})
+    tampered = sorted((f for f in findings if f.detection == "evasion.audit_tampering"), key=lambda f: f.timestamp)
+    if tampered:
+        first_off = tampered[0]
+        notes.append({"topic": "Auditing was tampered with",
+                      "detail": f"{first_off.summary} ({_iso(first_off.timestamp)}). Records after that point may be "
+                                "missing, so a quiet account or a quiet tenant after it is not evidence of innocence."})
     if microsoft:
         notes.append({"topic": "Retention",
                       "detail": "Audit Standard keeps logs for 180 days. Anything older than the export window is invisible here."})
