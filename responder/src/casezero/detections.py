@@ -1152,11 +1152,17 @@ def unrunnable(events: list[Event]) -> list[dict]:
 
 def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
     """Run every detection. Returns findings and the detections that could not run."""
+    return run_extra(DETECTIONS, events, baseline, tenant_domains)
+
+
+def run_extra(items: list[Detection], events: list[Event], baseline: Baseline,
+              tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:
+    """Run the given detections (the built-in pack, or a team's custom checks)."""
     ctx = Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in tenant_domains})
     present = {event.source for event in events}
     findings: list[Finding] = []
     skipped = []
-    for item in DETECTIONS:
+    for item in items:
         missing = _missing(item, present)
         if missing is None:
             continue

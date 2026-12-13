@@ -64,6 +64,10 @@ jobs:
           python "$RUNNER_TEMP/case-zero.pyz" demo --out "$RUNNER_TEMP/pyz-demo"
           test -s "$RUNNER_TEMP/pyz-demo/report/report.html"
 
+      - name: Starter custom checks pass their own examples
+        working-directory: responder
+        run: case-zero checks test examples/checks
+
       - name: Verify the published dataset and that it rebuilds byte for byte
         shell: bash
         run: |

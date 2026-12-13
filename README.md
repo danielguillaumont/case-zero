@@ -189,6 +189,29 @@ to = 2026-11-06
 
 Tuning never hides anything. A matching finding stops counting toward the verdict and moves to a **Suppressed by the allowlist** section of the report, together with the rule and the reason you wrote. Every rule must have a reason, and the allowlist's SHA-256 is recorded in the case.
 
+## Your own checks
+
+Every team has patterns of its own. Write them as TOML, not code, and test them like the built-in pack:
+
+```toml
+[[check]]
+id = "custom.payroll_rule"
+title = "Inbox rule that mentions payroll or direct deposit"
+severity = "high"
+phase = "defense_evasion"
+logs = ["ual"]
+operations = ["New-InboxRule", "Set-InboxRule"]
+where = [{ field = "details.parameters", op = "matches", value = "(?i)payroll|direct deposit" }]
+summary = "{user} got an inbox rule from {ip} that mentions payroll."
+```
+
+```powershell
+case-zero checks test .\my-checks
+case-zero triage .\export.zip --checks .\my-checks
+```
+
+A check matches records by log, operation and field conditions, and can count them in a time window per account or IP. Each one carries `expect` examples that must and must not fire, and `checks test` fails when one doesn't. Findings from your checks cite their records like any other, are marked as custom, and the report names the check files and their hash. Loading a check never runs code: the operators are a fixed list, and patterns that can stall on hostile log text are refused. [examples/checks/starter.toml](responder/examples/checks/starter.toml) has three to copy.
+
 ## What it answers
 
 For every affected account:

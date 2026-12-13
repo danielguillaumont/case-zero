@@ -1,0 +1,92 @@
+# Starter checks. Copy this file, change it for your own patterns, and test it:
+#   case-zero checks test examples/checks
+#   case-zero triage .\export.zip --checks examples/checks
+#
+# Fields: user, ip, user_agent, application, success, country, operation, source, details.<key>
+# Ops: equals, not_equals, in, not_in, contains, not_contains, starts_with, ends_with,
+#      matches, not_matches (regular expression), exists, missing, external, internal
+# Text comparisons ignore case, except matches (add (?i) to the pattern).
+
+[[check]]
+id = "custom.payroll_rule"
+title = "Inbox rule that mentions payroll or direct deposit"
+severity = "high"
+phase = "defense_evasion"
+description = "Payroll diversion crews hide the HR thread with a rule on payroll words."
+logs = ["ual"]
+operations = ["New-InboxRule", "Set-InboxRule"]
+where = [{ field = "details.parameters", op = "matches", value = "(?i)payroll|direct deposit|w-?2" }]
+summary = "{user} got an inbox rule from {ip} that mentions payroll: {details.parameters.Name}."
+
+  [[check.expect]]
+  fires = true
+  [[check.expect.records]]
+  log = "ual"
+  operation = "New-InboxRule"
+  user = "ap@contoso.com"
+  ip = "203.0.113.9"
+  details = { parameters = { Name = ".", SubjectOrBodyContainsWords = "direct deposit;payroll" } }
+
+  [[check.expect]]
+  fires = false
+  [[check.expect.records]]
+  log = "ual"
+  operation = "New-InboxRule"
+  user = "ap@contoso.com"
+  ip = "203.0.113.9"
+  details = { parameters = { Name = "Newsletters", FromAddressContainsWords = "news@vendor.example" } }
+
+
+[[check]]
+id = "custom.mass_delete"
+title = "Burst of deleted mail"
+severity = "medium"
+phase = "defense_evasion"
+description = "Attackers delete bounce-backs and replies in bulk to hide a fraud thread."
+logs = ["ual"]
+operations = ["SoftDelete", "HardDelete", "MoveToDeletedItems"]
+threshold = { count = 5, within = "2m", per = "user" }
+summary = "{count} delete operations by {user} between {first} and {last}."
+
+  [[check.expect]]
+  fires = 1
+  records = [
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:00:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:00:20Z" },
+    { log = "ual", operation = "SoftDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:00:40Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:01:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:01:20Z" },
+  ]
+
+  [[check.expect]]
+  fires = false  # the same five deletes spread over an afternoon
+  records = [
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T10:00:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T11:00:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T12:00:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T13:00:00Z" },
+    { log = "ual", operation = "HardDelete", user = "ceo@contoso.com", ip = "198.51.100.7", time = "2026-03-02T14:00:00Z" },
+  ]
+
+
+[[check]]
+id = "custom.legacy_imap_success"
+title = "Successful sign-in over IMAP or POP"
+severity = "medium"
+phase = "initial_access"
+description = "This tenant blocks legacy protocols; a successful IMAP or POP sign-in means a gap or an exception was used."
+logs = ["entra_signin"]
+operations = ["SignIn"]
+where = [
+  { field = "success", op = "equals", value = true },
+  { field = "details.client_app", op = "in", value = ["IMAP4", "POP3", "Authenticated SMTP"] },
+]
+summary = "{user} signed in over {details.client_app} from {ip}."
+
+  [[check.expect]]
+  fires = true
+  records = [{ log = "entra_signin", operation = "SignIn", user = "a@contoso.com", ip = "203.0.113.20", success = true, details = { client_app = "IMAP4" } }]
+
+  [[check.expect]]
+  fires = false
+  records = [{ log = "entra_signin", operation = "SignIn", user = "a@contoso.com", ip = "203.0.113.20", success = false, details = { client_app = "IMAP4" } }]

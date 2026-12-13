@@ -702,7 +702,11 @@ def _integrity(case: dict[str, Any]) -> str:
         '<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>',
         '<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead>'
         f'<tbody>{files}</tbody></table>',
-        f'<p>Produced by {e(tool["name"])} {e(tool["version"])}, detection pack <code>{e(tool["detection_pack"][:16])}</code>. '
+        f'<p>Produced by {e(tool["name"])} {e(tool["version"])}, detection pack <code>{e(tool["detection_pack"][:16])}</code>'
+        + (f', with {len(tool["custom_checks"]["checks"])} custom check(s) from '
+           f'{", ".join(e(f["path"]) for f in tool["custom_checks"]["files"])} (set <code>{e(tool["custom_checks"]["sha256"][:16])}</code>)'
+           if tool.get("custom_checks") else "")
+        + '. '
         f'Case fingerprint <code>{e(case["case_sha256"])}</code>. Running the same version on the same files '
         'produces the same fingerprint.</p>',
         f'<details><summary>Checks that ran ({len(case["detections"])})</summary><ul>{checks}</ul></details>',
