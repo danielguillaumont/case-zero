@@ -61,29 +61,44 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `app_persistence` | 100 | 100.0% | 100.0% | 0 | 99.3% | 100.0% |
 | `aitm_spread` | 100 | 100.0% | 100.0% | 0 | 95.9% | 100.0% |
 | `dormant_rule` | 100 | 100.0% | 0.0% | 0 | 100.0% | n/a |
+| `gws_clean` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `gws_aitm` | 100 | 100.0% | 99.0% | 0 | 86.1% | 99.0% |
+| `gws_oauth` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `okta_clean` | 100 | n/a | n/a | 0 | n/a | n/a |
+| `okta_push` | 100 | 100.0% | 100.0% | 0 | 97.9% | 100.0% |
+| `vendor_fraud` | 100 | n/a | n/a | 0 | n/a | n/a |
 
 | Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
 |---|---:|---:|---:|---:|
 | `files.anonymous_sharing` | 100 | 100 | 100.0% | 100 |
+| `google.account_security_changed` | 48 | 43 | 89.6% | 48 |
+| `google.account_warning` | 41 | 41 | 100.0% | 41 |
+| `google.app_mail_access` | 100 | 100 | 100.0% | 100 |
+| `google.forwarding_out_of_domain` | 100 | 100 | 100.0% | 100 |
+| `google.oauth_mail_grant` | 100 | 100 | 100.0% | 100 |
 | `identity.app_credential_added` | 200 | 200 | 100.0% | 100 |
 | `identity.mfa_method_added` | 100 | 100 | 100.0% | 100 |
 | `identity.oauth_consent` | 100 | 100 | 100.0% | 100 |
 | `mail.bulk_access_unfamiliar` | 400 | 400 | 100.0% | 400 |
 | `mail.send_from_unfamiliar` | 400 | 400 | 100.0% | 300 |
-| `mailbox.external_forwarding` | 100 | 100 | 100.0% | 100 |
+| `mailbox.external_forwarding` | 200 | 200 | 100.0% | 200 |
 | `mailbox.rule_in_place` | 100 | 100 | 100.0% | 100 |
-| `mailbox.suspicious_inbox_rule` | 300 | 300 | 100.0% | 200 |
+| `mailbox.suspicious_inbox_rule` | 400 | 400 | 100.0% | 300 |
+| `okta.factor_added` | 72 | 72 | 100.0% | 72 |
+| `okta.push_fatigue` | 100 | 100 | 100.0% | 100 |
 | `pivot.shared_infrastructure` | 15 | 15 | 100.0% | 15 |
 | `signin.device_code_phish` | 100 | 100 | 100.0% | 100 |
 | `signin.mfa_fatigue` | 100 | 100 | 100.0% | 100 |
-| `signin.new_country` | 230 | 230 | 100.0% | 209 |
-| `signin.scripted_client` | 230 | 230 | 100.0% | 230 |
+| `signin.new_country` | 254 | 254 | 100.0% | 233 |
+| `signin.scripted_client` | 311 | 311 | 100.0% | 311 |
 | `signin.spray_success` | 100 | 100 | 100.0% | 100 |
-| `signin.unfamiliar_infrastructure` | 413 | 413 | 100.0% | 413 |
+| `signin.unfamiliar_infrastructure` | 557 | 557 | 100.0% | 557 |
 
-Overall: victims caught 100.0%, finding precision 100.0%, attacker IPs found 100.0%, 0 innocent account(s) flagged.
+Overall: victims caught 100.0%, finding precision 99.9%, attacker IPs found 99.9%, 0 innocent account(s) flagged.
 
-`dormant_rule` stays at *likely* by design. The only evidence is a forwarding rule in the configuration export with no sign-in or creation record behind it, so Case Zero says the account was compromised at some point before the logs begin and doesn't claim more. It runs from v6 on, with message trace and configuration exports supplied for every scenario. The published dataset files are unchanged.
+Lookalike domains found in the money trail: 100 of 100.
+
+`dormant_rule` stays at *likely* by design. The only evidence is a forwarding rule in the configuration export with no sign-in or creation record behind it, so Case Zero says the account was compromised at some point before the logs begin and doesn't claim more. It runs from v6 on, with message trace and configuration exports supplied for every scenario. From v7 the scoreboard also covers Google Workspace (`gws_*`), Microsoft 365 behind Okta (`okta_*`) and vendor impersonation from a lookalike domain (`vendor_fraud`, where no account is compromised and the check is that the lookalike lands in the money trail). The published dataset files are unchanged.
 
 Running this scoreboard found a real gap, which v4 fixes. When an AiTM kit used a residential proxy, the sign-in was no longer flagged as hosting, and some victims stayed at *likely*. v4 adds a same-source chain to the verdict: a high-severity action from an address the user has never used, which also carried a flagged sign-in, confirms the account.
 

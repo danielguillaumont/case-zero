@@ -242,7 +242,7 @@ def money_at_risk(traced: list[dict[str, Any]], found: list[dict[str, Any]], ten
         "lookalikes": found,
         "staff_in_lookalike_threads": staff,
         "summary": (f"{len(rows)} counterpart{'y' if len(rows) == 1 else 'ies'} to call about payments"
-                    + (f", and {len(found)} lookalike domain(s) in the mail flow" if found else "") + "."
+                    + (f", and {len(found)} lookalike domain{'' if len(found) == 1 else 's'} in the mail flow" if found else "") + "."
                     if rows or found else "No payment-themed attacker mail or lookalike domains in the evidence."),
         "recall_advice": ("If money was sent in the last 72 hours, call the paying bank's fraud line now and ask for "
                           "a recall, then file at ic3.gov (US) or with your national fraud reporting service. Speed "
