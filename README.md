@@ -348,7 +348,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 is next.
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turns the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)).
 
 ## Security
 
