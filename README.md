@@ -111,7 +111,7 @@ opens Case Zero in your browser. Pick the export folder or upload the ZIP, see w
 case-zero collect --tenant contoso.onmicrosoft.com --days 30 --triage
 ```
 
-It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the window, writes them to `case-zero-collection/evidence`, records counts and endpoints in `collection.json`, and writes the report. Add `--user someone@contoso.com` to scope it to the accounts you suspect. The signed-in account needs Reports Reader or Security Reader, plus an audit role for the Unified Audit Log.
+It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the window, plus the tenant's security settings, writes them to `case-zero-collection/evidence`, records counts and endpoints in `collection.json`, and writes the report. Add `--user someone@contoso.com` to scope it to the accounts you suspect. The signed-in account needs Reports Reader or Security Reader, plus an audit role for the Unified Audit Log.
 
 **Or bring your own export:**
 
@@ -132,6 +132,18 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
 3. Optional, for better IP context: download the public-domain `ip2asn-combined.tsv` from iptoasn.com once and add `--ip-db ip2asn-combined.tsv`. Without it, Case Zero uses the ASN and country that the sign-in logs already carry.
 
 Do it soon: Audit Standard keeps logs for 180 days.
+
+## How did they get in, and could it happen again?
+
+Every report now ends with the root cause, from evidence. Each serious finding points at the control that blocks its technique, and when the evidence carries the tenant's settings, Case Zero checks them:
+
+> **Root cause:** Block the device code flow was missing. No enabled Conditional Access policy blocks the device code flow.
+
+`case-zero collect` now also reads the Conditional Access policies, consent settings, authentication methods and security defaults (read-only, `Policy.Read.All`). Each control behind the attack is marked *gap confirmed*, *partly in place* (phishing-resistant MFA for administrators only), *in place* or *check by hand*, with the exact setting to change. Report-only policies don't count, because they block nothing.
+
+The same checks run before anything goes wrong. `case-zero posture` reads the settings alone, lists every gap and exits 1 when one is confirmed, so it can run on a schedule. Details are in [docs/root-cause.md](docs/root-cause.md).
+
+![v18: the root cause, confirmed by the tenant's own settings](docs/screenshots/v18-root-cause.png)
 
 ## Follow the money
 
@@ -588,7 +600,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, and v17 runs the whole triage in a browser tab. Next: root cause and hardening, reporting clocks, and scale ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, v17 runs the whole triage in a browser tab, and v18 names the root cause and checks the tenant's settings against it. Next: reporting clocks and scale ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
 
 ## Security
 

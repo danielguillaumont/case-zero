@@ -25,13 +25,14 @@
     "ip_context",
     "case_sha256",
     "money",
-    "clicks"
+    "clicks",
+    "posture"
   ],
   "properties": {
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.5"
+        "1.6"
       ]
     },
     "tool": {
@@ -830,6 +831,144 @@
               "type": "string"
             }
           }
+        }
+      }
+    },
+    "posture": {
+      "type": "object",
+      "description": "Root cause and hardening (v18): the control that would have stopped the attack, the tenant's standing on every control behind a serious finding and, when the evidence carries TenantConfiguration/, the result of each configuration check.",
+      "required": [
+        "configuration",
+        "configuration_files",
+        "root_cause",
+        "root_control",
+        "controls",
+        "checks"
+      ],
+      "properties": {
+        "configuration": {
+          "type": "boolean"
+        },
+        "configuration_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "root_cause": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "control",
+              "title",
+              "stops",
+              "how",
+              "status",
+              "status_text",
+              "shows",
+              "would_have_stopped",
+              "findings",
+              "accounts"
+            ],
+            "properties": {
+              "control": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "stops": {
+                "type": "string"
+              },
+              "how": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "in_place",
+                  "partial",
+                  "gap",
+                  "not_in_export"
+                ]
+              },
+              "status_text": {
+                "type": "string"
+              },
+              "shows": {
+                "type": "string"
+              },
+              "would_have_stopped": {
+                "type": "boolean"
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "accounts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "control",
+              "title",
+              "status",
+              "status_text",
+              "shows",
+              "how"
+            ],
+            "properties": {
+              "control": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "in_place",
+                  "partial",
+                  "gap",
+                  "not_in_export"
+                ]
+              },
+              "status_text": {
+                "type": "string"
+              },
+              "shows": {
+                "type": "string"
+              },
+              "how": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "root_control": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The control that would have stopped the attack; first in controls."
         }
       }
     }

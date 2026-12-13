@@ -112,6 +112,9 @@ def _cmd_triage(args: argparse.Namespace) -> int:
     trust = case.get("trust") or {"level": "intact", "issues": []}
     if trust["level"] != "intact":
         print(f"Evidence: {trust['level']}. " + "; ".join(i["title"] for i in trust["issues"][:3]) + ".")
+    posture = case.get("posture") or {}
+    if posture.get("root_cause"):
+        print(f"Root cause: {posture['root_cause']}")
     print(f"Report: {out / 'report.html'}")
     print(f"Exports: {', '.join(exported)} (Timesketch timeline, indicators, STIX 2.1)")
     print(f"Case fingerprint: {case['case_sha256']}")
@@ -152,6 +155,33 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
             print(f"  {unread:,} record(s) not understood. Run 'case-zero ingest' for the list.")
     worst = {item["status"] for item in cov["checks"]}
     return 1 if "missing" in worst else 0
+
+
+def _cmd_posture(args: argparse.Namespace) -> int:
+    from casezero.posture import CONFIG_FILES, CONFIG_FOLDER, GAP, assess, load_config
+
+    try:
+        with open_evidence(Path(args.evidence)) as root:
+            config = load_config(root, bare=True)
+    except (NotADirectoryError, FileNotFoundError, InputLimitError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if config is None:
+        print(f"error: no tenant configuration found. Expected {CONFIG_FOLDER}/ with "
+              f"{', '.join(CONFIG_FILES.values())}; 'case-zero collect' writes it.", file=sys.stderr)
+        return 2
+    result = assess([], config)
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(f"Tenant hardening check ({len(result['configuration_files'])} configuration file(s))")
+        marks = {"gap": "GAP ", "partial": "PART", "in_place": "ok  ", "not_in_export": "?   "}
+        for check in result["checks"]:
+            print(f"  [{marks[check['status']]}] {check['title']}: {check['shows']}")
+            if check["status"] in ("gap", "partial"):
+                print(f"         {check['how']}")
+    # 1 when a gap is confirmed, so a scheduled run can alert on it.
+    return 1 if any(c["status"] == GAP for c in result["checks"]) else 0
 
 
 def _cmd_collect(args: argparse.Namespace) -> int:
@@ -697,7 +727,7 @@ def _cmd_bench(args: argparse.Namespace) -> int:
 def _cmd_demo(args: argparse.Namespace) -> int:
     """Generate a synthetic incident and triage it: the 30 second tour."""
     out = Path(args.out)
-    generate(args.scenario, args.seed, out, message_trace=True, snapshot=True, web=True)
+    generate(args.scenario, args.seed, out, message_trace=True, snapshot=True, web=True, posture=True)
     print(f"Generated a synthetic '{args.scenario}' incident in {out / 'evidence'}")
     args.evidence = str(out / "evidence")
     args.ip_context = str(out / "ground_truth.json")
@@ -709,7 +739,8 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 def _cmd_generate(args: argparse.Namespace) -> int:
     truth = generate(args.scenario, args.seed, Path(args.out), ual_format=args.ual_format, endpoint=args.endpoint,
-                     randomize=args.randomize, message_trace=args.message_trace, snapshot=args.snapshot)
+                     randomize=args.randomize, message_trace=args.message_trace, snapshot=args.snapshot,
+                     posture=args.posture)
     counts = truth["counts"]
     if "google_login" in counts:
         what = f"{counts['google_login']} Google login and {counts['google_audit']} account and token records."
@@ -765,6 +796,12 @@ def build_parser() -> argparse.ArgumentParser:
     collect_cmd.add_argument("--ip-db", help="Offline iptoasn TSV used when --triage is set.")
     collect_cmd.add_argument("--allow", help="Allowlist TOML used when --triage is set.")
     collect_cmd.set_defaults(func=_cmd_collect)
+
+    posture_cmd = commands.add_parser("posture", help="Check the tenant's settings against the controls that stop BEC, "
+                                                      "before or after an incident (reads collect's TenantConfiguration).")
+    posture_cmd.add_argument("evidence", help="Evidence folder or .zip with TenantConfiguration/, or that folder itself.")
+    posture_cmd.add_argument("--json", action="store_true", help="Print the checks as JSON.")
+    posture_cmd.set_defaults(func=_cmd_posture)
 
     doctor_cmd = commands.add_parser("doctor", help="Check what an evidence folder or ZIP covers before triage.")
     doctor_cmd.add_argument("evidence", help="Evidence folder or .zip archive.")
@@ -953,6 +990,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen_cmd.add_argument("--endpoint", choices=("benign", "ransomware"), help="Also write a Hayabusa timeline.")
     gen_cmd.add_argument("--message-trace", action="store_true", help="Also write a message trace export.")
     gen_cmd.add_argument("--snapshot", action="store_true", help="Also write inbox rule and mailbox exports.")
+    gen_cmd.add_argument("--posture", action="store_true", help="Also write the tenant's security settings (TenantConfiguration/).")
     gen_cmd.add_argument("--randomize", action="store_true", help="Redraw the attacker's infrastructure, tooling, timing and naming.")
     gen_cmd.set_defaults(func=_cmd_generate)
     return parser

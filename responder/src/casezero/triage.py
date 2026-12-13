@@ -27,6 +27,7 @@ from casezero.trust import assess as assess_trust
 from casezero import exposure, mailflow, risk
 from casezero.learn import Learner
 from casezero.evidence import open_evidence
+from casezero.posture import assess as assess_posture
 from casezero.ingest import IngestResult, ingest
 from casezero.model import SIGNIN_SOURCES, Event, Source
 from casezero.click import lures
@@ -81,7 +82,7 @@ class TriageInput:
     feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
-SCHEMA_VERSION = "1.5"
+SCHEMA_VERSION = "1.6"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -253,7 +254,7 @@ def analyze(
             "files": [
                 {"path": f.path, "sha256": f.sha256, "bytes": f.bytes, "records": f.records, "parsed": f.parsed,
                  "duplicates": f.duplicates, "unrecognized": f.unrecognized, "rejected": f.rejected,
-                 "skipped": f.skipped_reason}
+                 "skipped": f.skipped_reason, **({"role": f.role} if f.role != "logs" else {})}
                 for f in ingested.files
             ],
         },
@@ -272,6 +273,7 @@ def analyze(
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
         "trust": trust,
+        "posture": assess_posture([f.to_json() for f in findings], ingested.configuration, summary["platforms"]),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
             for d in [*DETECTIONS, PIVOT, *extra_detections]

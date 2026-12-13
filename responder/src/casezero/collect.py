@@ -31,13 +31,14 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.posture import CONFIG_FOLDER
 
 GRAPH = "https://graph.microsoft.com"
 LOGIN = "https://login.microsoftonline.com"
 # Microsoft Graph Command Line Tools: the public client most IR tooling uses,
 # so no app registration is needed. Override with --client-id.
 DEFAULT_CLIENT_ID = "14d82eec-204b-4c2f-b7e8-296a70dab67e"
-SCOPES = ("AuditLog.Read.All", "Directory.Read.All", "AuditLogsQuery.Read.All", "MailboxSettings.Read")
+SCOPES = ("AuditLog.Read.All", "Directory.Read.All", "AuditLogsQuery.Read.All", "MailboxSettings.Read", "Policy.Read.All")
 MAX_MAILBOXES = 5000
 MAX_PAGES = 5000
 USER_AGENT = f"case-zero/{__version__}"
@@ -249,7 +250,32 @@ class CollectPlan:
     days: int = 30
     users: list[str] = field(default_factory=list)
     end: datetime | None = None
-    sources: tuple[str, ...] = ("signins", "audit", "ual", "rules")
+    sources: tuple[str, ...] = ("signins", "audit", "ual", "rules", "config")
+
+
+# The tenant settings ``case-zero posture`` checks: file name and Graph v1.0 endpoint.
+CONFIG_ENDPOINTS = {
+    "ConditionalAccessPolicies.json": "identity/conditionalAccess/policies",
+    "AuthorizationPolicy.json": "policies/authorizationPolicy",
+    "AuthenticationMethodsPolicy.json": "policies/authenticationMethodsPolicy",
+    "SecurityDefaults.json": "policies/identitySecurityDefaultsEnforcementPolicy",
+}
+
+
+def collect_configuration(graph: Graph) -> tuple[dict[str, Any], dict[str, str]]:
+    """The tenant's current security settings, read-only. A setting the account can't read is reported, not fatal."""
+    saved: dict[str, Any] = {}
+    refused: dict[str, str] = {}
+    for name, path in CONFIG_ENDPOINTS.items():
+        url = f"{GRAPH}/v1.0/{path}"
+        try:
+            if name == "ConditionalAccessPolicies.json":
+                saved[name] = {"value": list(graph.pages(url))}
+            else:
+                saved[name] = graph.call("GET", url)
+        except CollectError as exc:
+            refused[name] = str(exc)
+    return saved, refused
 
 
 def collect_inbox_rules(graph: Graph, users: list[str]) -> tuple[list[dict[str, Any]], int]:
@@ -334,6 +360,17 @@ def collect(plan: CollectPlan, graph: Graph, progress: Callable[[str], None] = p
         rules, skipped = collect_inbox_rules(graph, users)
         save("MailboxConfiguration", "InboxRules.json", rules, endpoint="v1.0/users/{id}/mailFolders/inbox/messageRules",
              mailboxes_skipped=skipped)
+
+    if "config" in plan.sources:
+        progress("Reading the tenant's Conditional Access, consent and authentication settings (read-only)...")
+        settings, refused = collect_configuration(graph)
+        folder = evidence / CONFIG_FOLDER
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, data in settings.items():
+            (folder / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        manifest["configuration"] = {"folder": f"evidence/{CONFIG_FOLDER}", "files": sorted(settings), "refused": refused}
+        progress(f"  {CONFIG_FOLDER}: {len(settings)} of {len(CONFIG_ENDPOINTS)} settings"
+                 + (f" ({len(refused)} refused; Policy.Read.All is needed)" if refused else ""))
 
     manifest["graph_requests"] = graph.requests
     plan.out.mkdir(parents=True, exist_ok=True)
