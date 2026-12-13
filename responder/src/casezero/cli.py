@@ -499,6 +499,49 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    from casezero.casetools import CaseError
+    from casezero.mcp import serve
+
+    try:
+        # stdout carries the protocol: write it raw, not through the terminal sanitiser (the JSON is escaped).
+        return serve([Path(p) for p in args.cases], stdout=sys.__stdout__)
+    except CaseError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+def _cmd_ask(args: argparse.Namespace) -> int:
+    import os
+
+    from casezero import ask
+    from casezero.casetools import CaseError, load_case
+
+    try:
+        case = load_case(Path(args.case))
+        endpoint = ask.check_endpoint(args.endpoint, args.allow_remote)
+        key = os.environ.get(args.api_key_env) if args.api_key_env else None
+        if args.draft:
+            result = ask.draft(case, args.draft, endpoint, args.model, key)
+            text = ask.markdown(result, f"Draft {args.draft} summary")
+        else:
+            if not args.question:
+                print("error: ask needs a question, or --draft", file=sys.stderr)
+                return 2
+            result = ask.ask(case, args.question, endpoint, args.model, key)
+            text = ask.render(result["sentences"]) + "\n"
+    except (CaseError, ask.AskError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if result["planted_records"]:
+        print(f"Warning: {len(result['planted_records'])} record(s) in this case hold text aimed at AI tools "
+              "(defanged before the model saw it).", file=sys.stderr)
+    print(text, end="")
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    return 0 if result["backed"] == result["total"] else 1
+
+
 def _cmd_guide(args: argparse.Namespace) -> int:
     from casezero.guide import Guide
 
@@ -750,6 +793,24 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Fail above this expected calibration error of finding confidence (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
+
+    mcp_cmd = commands.add_parser("mcp", help="Serve triaged cases to an AI assistant over MCP (stdio, read-only).")
+    mcp_cmd.add_argument("cases", nargs="+", help="Report folders or case.json files from 'case-zero triage'.")
+    mcp_cmd.set_defaults(func=_cmd_mcp)
+
+    ask_cmd = commands.add_parser("ask", help="Ask a local model about a case; every citation is checked.")
+    ask_cmd.add_argument("case", help="Report folder or case.json from 'case-zero triage'.")
+    ask_cmd.add_argument("question", nargs="?", help="Your question, in quotes.")
+    ask_cmd.add_argument("--model", required=True, help="Model name on the server, e.g. llama3.1 or qwen2.5.")
+    ask_cmd.add_argument("--endpoint", default="http://127.0.0.1:11434/v1",
+                         help="OpenAI-compatible API base URL (default: Ollama on this machine).")
+    ask_cmd.add_argument("--allow-remote", action="store_true",
+                         help="Allow an endpoint that isn't this machine. Sends case evidence to it.")
+    ask_cmd.add_argument("--api-key-env", help="Name of an environment variable that holds the API key, if any.")
+    ask_cmd.add_argument("--draft", choices=("executive", "customer"),
+                         help="Draft an executive summary or a customer explanation instead of answering a question.")
+    ask_cmd.add_argument("--out", help="Also write the checked answer or draft to this file.")
+    ask_cmd.set_defaults(func=_cmd_ask)
 
     guide_cmd = commands.add_parser("guide", help="Step-by-step walkthrough for non-specialists: check, triage, next steps.")
     guide_cmd.add_argument("evidence", nargs="?", help="Folder or .zip of exports, or 'demo'. Asked for when omitted.")

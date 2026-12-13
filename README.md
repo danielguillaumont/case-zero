@@ -228,6 +228,18 @@ The [model card](docs/model-card.md) covers the inputs, the training data and it
 
 ![v13: calibrated confidence and leads](docs/screenshots/v13-learns.png)
 
+## Ask the case
+
+Point an AI assistant at a triaged case without letting it touch the record:
+
+* **`case-zero mcp`** serves one or more cases over the Model Context Protocol, read-only: verdict, findings, timeline, explain a finding, fetch a record, pivot, coverage and leads. Log values come back in a marked untrusted field, defanged.
+* **`case-zero ask`** puts a question to a model on your own machine (Ollama, llama.cpp or any OpenAI-compatible server on localhost) and checks the answer in code: every cited record must exist, every quoted value must be in a cited record, and every claim must cite something. Anything that fails is marked `NOT BACKED`. `--draft executive` and `--draft customer` write checked drafts beside the report, never into it.
+* **Prompt injection is evidence.** Text in the logs aimed at an AI tool ("ignore previous instructions", role tags, tool-call syntax) becomes a finding and a trust issue, and is defanged before any model sees it.
+
+The deterministic report, verdict and `case.json` are never changed by any of this. Details are in [Ask the case](docs/ask-the-case.md).
+
+![v14: a checked answer from a local model](docs/screenshots/v14-ask.png)
+
 ## Tune it to the tenant
 
 A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:
@@ -530,7 +542,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, and v13 learns each tenant ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)).
 
 ## Security
 
