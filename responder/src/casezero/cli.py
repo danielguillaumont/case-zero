@@ -198,6 +198,32 @@ def _cmd_contain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_watch(args: argparse.Namespace) -> int:
+    from casezero.watch import WatchError, load, run_once, schedule_hint
+
+    path = Path(args.config)
+    if args.schedule:
+        print(schedule_hint(path, args.schedule))
+        return 0
+    try:
+        config = load(path)
+    except WatchError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    summary = run_once(config)
+    for row in summary["tenants"]:
+        line = f"  {row['tenant']}: {row['result']}"
+        if row.get("verdict"):
+            line += f", {row['verdict']}"
+        if row.get("alerts"):
+            line += f", {len(row['alerts'])} alert(s)"
+        if row.get("error"):
+            line += f" ({row['error']})"
+        print(line)
+    print(f"{summary['alerts']} alert(s), {summary['failed']} failed. State in {config.state}.")
+    return 2 if summary["failed"] == len(summary["tenants"]) else 1 if summary["alerts"] else 0
+
+
 def _cmd_bundle(args: argparse.Namespace) -> int:
     from casezero.custody import CustodyError, build, sign, verify
 
@@ -482,6 +508,11 @@ def build_parser() -> argparse.ArgumentParser:
     contain_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
     contain_cmd.add_argument("--out", help="Output folder (default: contain/ next to case.json).")
     contain_cmd.set_defaults(func=_cmd_contain)
+    watch_cmd = commands.add_parser("watch", help="One scheduled pass over many tenants: triage, compare, alert on change.")
+    watch_cmd.add_argument("config", help="watch.json listing the tenants, the state folder and an optional webhook.")
+    watch_cmd.add_argument("--schedule", type=int, metavar="MINUTES",
+                           help="Print the Task Scheduler and cron lines to run it every MINUTES, and exit.")
+    watch_cmd.set_defaults(func=_cmd_watch)
     verify_cmd = commands.add_parser("verify", help="Check a closed case against logs collected after the cleanup.")
     verify_cmd.add_argument("case", help="case.json from the original triage.")
     verify_cmd.add_argument("evidence", help="Folder or .zip with logs exported after remediation.")

@@ -280,6 +280,27 @@ Each tenant is triaged in its own process and gets its full report. `sweep\index
 
 ![Case Zero sweep across five tenants](docs/screenshots/v6-sweep.png)
 
+## Watch every tenant, hear only about change
+
+`case-zero watch watch.json` makes one pass over a list of tenants. Schedule it and it becomes an early warning for an MSP: a new forwarding rule or a newly compromised account surfaces the morning it appears, not when the customer calls.
+
+```json
+{
+  "state": "case-zero-watch",
+  "webhook": {"url_env": "CASEZERO_WEBHOOK", "format": "teams"},
+  "tenants": [
+    {"name": "Acme Dental", "evidence": "drops/acme"},
+    {"name": "Harbourview", "collect": {"platform": "google", "days": 7}},
+    {"name": "Northwind", "collect": {"platform": "okta", "org": "https://northwind.okta.com", "days": 7}}
+  ]
+}
+```
+
+* **Evidence.** A drop folder your own export job fills (the newest folder or ZIP in it is used), or a read-only Google Workspace or Okta collection with the token from the environment. Microsoft 365 needs an interactive sign-in, so use a drop folder for it.
+* **Quiet by default.** A tenant whose evidence hasn't changed is skipped. A new case is compared with the last one, and only change for the worse raises an alert: an account newly confirmed or likely compromised, a rule or forwarding newly in place, a new lookalike domain, a new phishing click.
+* **Alerts.** Every alert goes to `alerts.jsonl` in the state folder, with the full case kept next to it. The optional webhook (generic JSON, Slack or Teams) gets counts and the case folder, not account names or mail content, unless you set `"include_accounts": true`.
+* `case-zero watch watch.json --schedule 60` prints the Task Scheduler and cron lines. The exit code is 1 when there are alerts, so it also fits an RMM check.
+
 ## Footholds older than the logs
 
 Audit logs reach back 90 to 180 days, but an attacker's inbox rule keeps forwarding invoices for years. Add the mailbox configuration beside the logs, and Case Zero checks what is set right now, however old it is:
