@@ -27,6 +27,7 @@ from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import SIGNIN_SOURCES, Event, Source
+from casezero.money import lookalikes, money_at_risk
 
 VERDICTS = ("confirmed", "likely", "possible", "no_evidence")
 VERDICT_TEXT = {
@@ -59,7 +60,7 @@ class TriageInput:
     allowlist: Path | None = None
 
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -154,6 +155,11 @@ def analyze(
     for message in traced:
         cited.add(message["event_id"])
         cited.update(message["trace_evidence"])
+    money = money_at_risk(traced, lookalikes(events, domains), domains)
+    for row in money["counterparties"]:
+        cited.update(row["evidence"])
+    for entry in money["lookalikes"]:
+        cited.update(entry["evidence"])
     coverage = measure(events, skipped)
     case = {
         "schema_version": SCHEMA_VERSION,
@@ -180,6 +186,7 @@ def analyze(
         "suppressed": suppressed,
         "blast_radius": blast,
         "notify": notify,
+        "money": money,
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),

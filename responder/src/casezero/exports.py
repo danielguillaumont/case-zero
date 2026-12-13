@@ -166,6 +166,7 @@ def write_all(case: dict[str, Any], out) -> list[str]:
 
     files["exposure.csv"] = exposure_csv(case)
     files["notify.csv"] = notify_csv(case)
+    files["counterparties.csv"] = counterparties_csv(case)
     from casezero.hunt import markdown as hunting
 
     files["hunting.md"] = hunting(case)
@@ -185,3 +186,15 @@ def notify_csv(case: dict[str, Any]) -> str:
                      "subjects": "; ".join(person["subjects"]), "senders": "; ".join(person["senders"]),
                      "delivery": "; ".join(person["statuses"])})
     return _csv(rows, NOTIFY_FIELDS)
+
+
+COUNTERPARTY_FIELDS = ["party", "why", "first_contact", "last_contact", "subjects", "what_to_do"]
+
+
+def counterparties_csv(case: dict[str, Any]) -> str:
+    """Who to call about payments, one row per party, for whoever works the phones."""
+    rows = [{"party": r["party"], "why": "; ".join(r["roles"]), "first_contact": r["first"], "last_contact": r["last"],
+             "subjects": "; ".join(r["subjects"]), "what_to_do": r["action"]}
+            for r in (case.get("money") or {}).get("counterparties", [])]
+    return _csv(rows, COUNTERPARTY_FIELDS)
+

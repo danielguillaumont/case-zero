@@ -107,6 +107,7 @@ def render(case: dict[str, Any]) -> str:
         parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
                      'Low severity observations, if any, are listed in the appendix.</p></section>')
 
+    parts.append(_money(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
     parts.append(_limitations(case))
@@ -236,7 +237,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -409,6 +410,36 @@ RELATION_TEXT = {
     "targeted": "Targeted: failed attempts only",
     "phished": "Received mail from a compromised account",
 }
+
+
+def _money(case: dict[str, Any]) -> str:
+    money = case.get("money")
+    if not money or not (money["counterparties"] or money["lookalikes"]):
+        return ""
+    parts = ['<section class="notify" id="money"><h2>Money at risk</h2>', f'<p>{e(money["summary"])}']
+    if money.get("recall_advice"):
+        parts[-1] += f' <strong>{e(money["recall_advice"])}</strong>'
+    parts[-1] += '</p>'
+    if money["lookalikes"]:
+        rows = "".join(
+            f'<tr><td><code>{e(defang(l["domain"]))}</code></td><td>{e(l["imitates"])} ({e(l["imitated_party"])})</td>'
+            f'<td>{e(l["reason"])}</td><td>{l["inbound"]} in, {l["outbound"]} out</td><td>{e(", ".join(l["staff"][:5]))}</td>'
+            f'<td>{_time(l["first_seen"])}</td><td>{_evidence_links(l["evidence"], 3)}</td></tr>'
+            for l in money["lookalikes"])
+        parts += ['<h3>Lookalike domains</h3>',
+                  '<table class="grid"><thead><tr><th>Domain</th><th>Imitates</th><th>Why</th><th>Messages</th>'
+                  f'<th>Staff in the thread</th><th>First seen</th><th>Evidence</th></tr></thead><tbody>{rows}</tbody></table>']
+    if money["counterparties"]:
+        rows = "".join(
+            f'<tr><td>{e(defang(r["party"]))}</td><td>{e("; ".join(r["roles"]))}</td><td>{_time(r["first"])}</td>'
+            f'<td>{e("; ".join(r["subjects"][:2]))}</td><td>{e(r["action"])}</td></tr>'
+            for r in money["counterparties"])
+        parts += ['<h3>Who to call</h3>',
+                  '<table class="grid"><thead><tr><th>Party</th><th>Why</th><th>First contact</th><th>Subject</th>'
+                  f'<th>What to do</th></tr></thead><tbody>{rows}</tbody></table>',
+                  '<p class="muted">Also in counterparties.csv.</p>']
+    parts.append('</section>')
+    return "\n".join(parts)
 
 
 def _notify(case: dict[str, Any]) -> str:

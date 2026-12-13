@@ -99,6 +99,15 @@ It pulls Entra sign-ins, Entra audit logs and the Unified Audit Log for the wind
 
 Do it soon: Audit Standard keeps logs for 180 days.
 
+## Follow the money
+
+BEC is payment fraud, and money can often be recalled only in the first 24 to 72 hours. With a message trace in the evidence, the report opens a **Money at risk** section and writes `counterparties.csv`:
+
+* **Who to call.** Every outside party that got payment-themed mail from a compromised mailbox, and every partner a lookalike domain impersonated, with first and last contact, the subjects and what to tell them. If money moved, the report says to call the paying bank's fraud line first.
+* **Lookalike domains.** Senders and recipients whose domain imitates yours or a regular correspondent's: a swapped or missing letter, `rn` for `m` or `1` for `l`, an international domain with Cyrillic look-alikes, a different ending, or the real name with `-billing` bolted on. A lookalike that writes for days never becomes a "regular correspondent" itself, because the older domain wins.
+
+This catches vendor impersonation even when no mailbox in the tenant was taken: the verdict stays *no evidence of compromise*, and the money section shows the impostor, the staff in the thread and the real supplier to call. Message trace exports carry no `Reply-To` header, so a reply silently steered by that header isn't visible here.
+
 ## Google Workspace too
 
 The same office on Gmail gets the same answer. Case Zero reads the Admin SDK Reports API activity for `login`, `user_accounts`, `token` and `admin`, either as the API's JSON or as GAM `report` CSV, and runs the sign-in checks (unfamiliar infrastructure, new country, password spray) plus five Google checks:

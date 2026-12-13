@@ -74,8 +74,9 @@ V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
 V6_SCENARIOS = ("dormant_rule",)
 V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see casezero.synth.google
 OKTA_SCENARIOS = ("okta_clean", "okta_push")  # Microsoft 365 federated to Okta, see casezero.synth.okta
-SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS
-CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean")
+FRAUD_SCENARIOS = ("vendor_fraud",)  # outside fraud with no account compromised
+SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS + FRAUD_SCENARIOS
+CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean") + FRAUD_SCENARIOS  # no account should be flagged
 
 
 def _iso(moment: datetime) -> str:
@@ -770,10 +771,30 @@ def _okta_push(tenant: Tenant, victim: str) -> dict[str, Any]:
     }
 
 
+LOOKALIKES = ["lab-partnres.example", "lab-partners-billing.example", "1ab-partners.example", "lab-partners.co",
+              "labpartners.example", "lab-partners-payments.example", "xn--lb-partners-yij.example"]
+
+
+def _vendor_fraud(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """No mailbox is taken: an outside crew registers a domain imitating a supplier and asks for a bank change."""
+    t0 = START + timedelta(days=tenant.rng.randint(5, 10), hours=tenant.rng.randint(13, 21), minutes=tenant.rng.randint(0, 59))
+    return {
+        "technique": "vendor impersonation from a lookalike domain",
+        "no_account_compromise": True,
+        "attacker_ips": [],
+        "lookalike": {"domain": LOOKALIKES[0], "imitates": "lab-partners.example", "target": victim, "start": _iso(t0),
+                      "replies": tenant.rng.randint(1, 2)},
+        "persistence": [],
+        "actions": [],
+        "start": _iso(t0),
+    }
+
+
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
     "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
     "dormant_rule": _dormant_rule, "okta_push": _okta_push, "okta_clean": lambda tenant, victim: None,
+    "vendor_fraud": _vendor_fraud,
 }
 
 
@@ -826,21 +847,25 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "seed": seed,
         "tenant_domain": DOMAIN,
         "window": {"start": _iso(START), "end": _iso(START + timedelta(days=DAYS))},
-        "compromised": attack is not None,
-        "victim": victim if attack else None,
+        "compromised": attack is not None and not attack.get("no_account_compromise"),
+        "victim": victim if attack and not attack.get("no_account_compromise") else None,
         "attack": attack,
         "malicious_record_ids": tenant.malicious,
         "benign_control_record_ids": tenant.benign_controls,
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
         "ip_context": ip_context,
     }
-    if message_trace:
+    if randomize and attack and attack.get("lookalike"):
+        attack["lookalike"]["domain"] = random.Random(f"variant:{scenario}:{seed}").choice(LOOKALIKES)
+        attack["variant"] = {"ip_map": {}, "lookalike": attack["lookalike"]["domain"]}
+    if message_trace or scenario in FRAUD_SCENARIOS:
         from casezero.synth import trace
 
         users = sorted(f"{handle}@{DOMAIN}" for handle, _ in USERS)
         rows, attacker_mail = trace.build(tenant.ual, truth, users, DOMAIN, random.Random(f"trace:{scenario}:{seed}"))
         trace.write(rows, evidence)
         truth["message_trace"] = {"rows": len(rows), "attacker_mail": attacker_mail}
+        truth["counts"]["message_trace"] = len(rows)
     if snapshot or (attack and attack.get("planted_rules")):
         from casezero.synth import snapshot as config
 
