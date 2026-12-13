@@ -32,6 +32,7 @@ from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
 
 from casezero import __version__
+from casezero.report import MARK
 
 MAX_UPLOAD = 200 * 1024 * 1024
 MAX_FORM = 64 * 1024
@@ -43,18 +44,20 @@ REPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe
 STEPS = {"contain": "Containment pack", "letters": "Draft letters", "bundle": "Custody bundle"}
 
 STYLE = """
-body{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
-header{background:#111827;color:#fff;padding:14px 28px;font-weight:600;letter-spacing:.04em}
+body{font:16px/1.5 "Archivo",system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#0e0e0c;background:#f2eee4}
+header{display:flex;align-items:center;gap:10px;background:#0e0e0c;color:#f2eee4;padding:14px 28px;border-bottom:3px solid #ffc81e}
+header svg{width:26px;height:24px} header b{font:800 19px/1 "Archivo","Arial Narrow",sans-serif;font-stretch:82%;text-transform:uppercase}
 main{max-width:1000px;margin:0 auto;padding:24px 28px}
-.card{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:20px 24px;margin:0 0 18px}
-h1{font-size:24px;margin:0 0 6px} h2{font-size:18px;margin:0 0 10px}
-input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c8ccd4;border-radius:6px;font:inherit}
-button{background:#1f5eff;color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer}
-button.ghost{background:#eef2ff;color:#1f3fae}
-table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eef0f3}
-.ok{color:#137333}.warn{color:#9a6700}.missing,.bad{color:#b42318}.muted{color:#667085;font-size:14px}
-.verdict{font-size:20px;font-weight:600} a{color:#1f5eff}
-iframe{width:100%;height:70vh;border:1px solid #e3e6eb;border-radius:10px;background:#fff}
+.card{background:#fbf9f4;border:1px solid #d9d3c4;border-radius:0;padding:20px 24px;margin:0 0 18px}
+h1{font:850 30px/1.05 "Archivo","Arial Narrow",sans-serif;font-stretch:75%;text-transform:uppercase;margin:0 0 8px}
+h2{font:850 21px/1.1 "Archivo","Arial Narrow",sans-serif;font-stretch:78%;text-transform:uppercase;margin:0 0 10px}
+input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:2px solid #0e0e0c;border-radius:0;font:inherit;background:#fff}
+button{background:#ffc81e;color:#0e0e0c;border:2px solid #0e0e0c;border-radius:0;padding:10px 16px;font:700 14px/1 inherit;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+button.ghost{background:transparent;color:#0e0e0c}
+table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #d9d3c4}
+.ok{color:#1f7a4d}.warn{color:#7f5700}.missing,.bad{color:#b81f18}.muted{color:#625e54;font-size:14px}
+.verdict{font:850 24px/1.1 "Archivo","Arial Narrow",sans-serif;font-stretch:75%;text-transform:uppercase} a{color:#6b5000}
+iframe{width:100%;height:70vh;border:2px solid #0e0e0c;border-radius:0;background:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 """
 
@@ -75,7 +78,7 @@ class App:
     def page(self, title: str, body: str) -> str:
         return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(title)} - Case Zero</title>'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><style>{STYLE}</style></head>'
-                f'<body><header>CASE//ZERO <span class="muted" style="color:#9aa4b2">{e(__version__)} · local, '
+                f'<body><header>{MARK}<b>Case Zero</b><span class="muted" style="color:#a8a294">{e(__version__)} · local, '
                 f'offline</span></header><main>{body}</main></body></html>')
 
     def url(self, path: str) -> str:
