@@ -300,6 +300,41 @@ jobs:
           overwrite: false
 
 
+  browser-site:
+    name: Browser Site
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: The browser build gives the command line's answer
+        run: |
+          pip install -e responder
+          case-zero generate --scenario helpdesk_vishing --seed 11 --out "$RUNNER_TEMP/parity" > /dev/null
+          (cd "$RUNNER_TEMP/parity" && zip -qr evidence.zip evidence)
+          case-zero triage "$RUNNER_TEMP/parity/evidence.zip" --out "$RUNNER_TEMP/parity/out" > /dev/null
+          expected=$(python -c "import json,sys; print(json.load(open(sys.argv[1]))['case_sha256'])" "$RUNNER_TEMP/parity/out/case.json")
+          node site/test.mjs "$RUNNER_TEMP/parity/evidence.zip" "$expected"
+
   frontend-build:
     name: Frontend Build
     runs-on: ubuntu-latest

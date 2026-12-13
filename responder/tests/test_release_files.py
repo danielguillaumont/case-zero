@@ -46,3 +46,15 @@ def test_version_command_says_how_it_was_built(capsys):
     assert main(["version"]) == 0
     out = capsys.readouterr().out
     assert out.startswith("case-zero ") and "Detection pack:" in out
+
+
+def test_the_browser_site_lists_its_pyodide_runtime_in_the_bill_of_materials(tmp_path):
+    sums = {"case-zero.pyz": "a" * 64, "case-zero.exe": "b" * 64, "case_zero-17.0.0-py3-none-any.whl": "c" * 64,
+            "case-zero-site.zip": "d" * 64}
+    (tmp_path / "SHA256SUMS").write_text("".join(f"{d}  {n}\n" for n, d in sums.items()), encoding="utf-8")
+    _module().write("17.0.0", tmp_path)
+    bom = json.loads((tmp_path / "sbom.cdx.json").read_text(encoding="utf-8"))
+    pinned = json.loads((SCRIPT.parents[2] / "site" / "package.json").read_text(encoding="utf-8"))["devDependencies"]["pyodide"]
+    runtime = next(c for c in bom["components"] if c["name"] == "pyodide")
+    assert runtime["version"] == pinned and runtime["purl"] == f"pkg:npm/pyodide@{pinned}"
+    assert {"ref": "file:case-zero-site.zip", "dependsOn": ["pkg:npm/pyodide"]} in bom["dependencies"]

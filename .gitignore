@@ -50,3 +50,6 @@ case-zero-demo/
 
 # Written by the release workflow
 responder/src/casezero/_build.py
+
+# Browser site build output
+site/dist/

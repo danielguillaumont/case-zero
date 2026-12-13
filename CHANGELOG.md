@@ -4,6 +4,32 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [17.0.0] - 2026-12-13
+
+v17 puts Case Zero in a browser tab. There is nothing to install and nothing to upload.
+
+### Added
+
+- **The lab.** A product site in `site/` runs Case Zero's own Python code, unmodified, on Pyodide (CPython compiled to WebAssembly). Visitors can generate any demo incident, or drop in a ZIP or a folder of exports, and read the full interactive report beside it, with `report.html` and `case.json` to download. For the same evidence, the browser writes the same case, with the same `case_sha256`, as the command line. Details are in [site/README.md](site/README.md).
+- **Private by construction.**
+  - The page's Content-Security-Policy allows connections only to its own origin, so the browser itself blocks any request that would send evidence elsewhere.
+  - Pyodide is served from the site, copied from the pinned npm package at build time, never loaded from a CDN.
+  - Evidence stays in the tab's memory.
+  - Reports open in a sandboxed frame without same-origin rights, under a policy that allows no connections.
+- **`case-zero-site.zip` on every release.** Unzip it and serve the folder to run the lab with no network at all. It is in `SHA256SUMS` and has a build provenance attestation, and the bill of materials lists Pyodide, the only third-party code any download carries.
+- **The Browser Site CI job.** It builds the site, triages one evidence file with the command line and again with the browser build, and fails if the fingerprints differ.
+
+### Measured
+
+- Lighthouse scores 100 for accessibility, best practices and SEO.
+- A headless Chromium run of the demo and an upload made no requests outside the site.
+- The engine loads in about a second and a half, and a two-week, eight-mailbox demo triages in under a second.
+
+### Not yet
+
+- The site is ready to host, but it is not live yet. Replacing the archived v2 site at `case-zero-nine.vercel.app` is the project owner's call.
+- The documentation still lives on GitHub rather than on the site.
+
 ## [16.0.0] - 2026-12-13
 
 v16 reads the 2026 attacker playbook. In the intrusions that made the news this year, there was no fake login page: the victim signed in on Microsoft's own page, or the organization's own help desk handed over the account. Details are in [docs/playbook-2026.md](docs/playbook-2026.md).
