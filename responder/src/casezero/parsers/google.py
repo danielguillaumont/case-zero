@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone
+from collections.abc import Collection
 from typing import Any
 
 from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp
@@ -36,13 +37,18 @@ WARNINGS = {
 MAX_EVENTS = 50
 
 
+def _known(value: Any, names: Collection[str]) -> bool:
+    """Set membership that a list or dict from a hostile export can't crash."""
+    return isinstance(value, str) and value in names
+
+
 def matches(record: dict[str, Any]) -> bool:
     ident = record.get("id")
     if isinstance(ident, dict) and isinstance(record.get("events"), list):
-        return ident.get("applicationName") in SOURCES
+        return _known(ident.get("applicationName"), SOURCES)
     if "id.time" in record and "actor.email" in record and record.get("name"):
         app = record.get("id.applicationName")
-        return app in SOURCES or (app in (None, "") and record.get("name") in _LOGIN_NAMES)
+        return _known(app, SOURCES) or (app in (None, "") and _known(record.get("name"), _LOGIN_NAMES))
     return False
 
 
@@ -121,7 +127,7 @@ def _parse_gam(record: dict[str, Any], provenance: Provenance) -> list[Event] | 
         return "no parseable id.time"
     name = str(record["name"])
     app = record.get("id.applicationName") or ("login" if name in _LOGIN_NAMES else None)
-    if app not in SOURCES:
+    if not _known(app, SOURCES):
         return f"unsupported Google application {app!r}"
     skip = {"id.time", "actor.email", "actor.profileId", "actor.callerType", "id.applicationName", "id.customerId",
             "id.uniqueQualifier", "ipAddress", "name", "type", "kind", "etag", "ownerDomain"}

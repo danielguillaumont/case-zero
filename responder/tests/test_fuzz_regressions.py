@@ -44,3 +44,19 @@ def test_fuzzer_runs_clean(tmp_path, monkeypatch):
     spec.loader.exec_module(module)
     monkeypatch.setattr(module, "SCENARIOS", ("aitm", "okta_push"))
     assert module.main(["--iterations", "15", "--seed", "11", "--crashes", str(tmp_path / "crashes")]) == 0
+
+
+def test_google_records_with_a_list_where_a_name_belongs_are_refused_cleanly(tmp_path):
+    import json
+
+    folder = tmp_path / "google"
+    folder.mkdir()
+    records = [
+        {"id": {"time": "2026-03-02T10:00:00Z", "applicationName": ["login"]}, "events": [{"name": "login_success"}]},
+        {"id.time": "2026-03-02T10:00:00Z", "actor.email": "a@contoso.com", "name": ["login_success"]},
+        {"id.time": "2026-03-02T10:00:00Z", "actor.email": "a@contoso.com", "name": "login_success",
+         "id.applicationName": {"x": 1}},
+    ]
+    (folder / "activities.json").write_text(json.dumps(records), encoding="utf-8")
+    result = ingest(tmp_path)
+    assert not any(e.source.value.startswith("google") for e in result.events)
