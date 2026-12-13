@@ -163,6 +163,8 @@ class Guide:
         if affected:
             self.say("  Reviewed containment scripts for each account (nothing runs until you run them):")
             self.say(f"     case-zero contain {out}")
+            self.say("  Draft warnings to partners and staff, and a summary for your insurer:")
+            self.say(f"     case-zero letters {out}")
             self.say("  After the cleanup, prove it worked with:")
             self.say(f"     case-zero verify {out / 'case.json'} <logs exported after the cleanup>")
         return steps[:3]

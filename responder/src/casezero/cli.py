@@ -224,6 +224,22 @@ def _cmd_watch(args: argparse.Namespace) -> int:
     return 2 if summary["failed"] == len(summary["tenants"]) else 1 if summary["alerts"] else 0
 
 
+def _cmd_letters(args: argparse.Namespace) -> int:
+    from casezero.letters import write_letters
+
+    source = Path(args.case)
+    case_path = source / "case.json" if source.is_dir() else source
+    if not case_path.is_file():
+        print(f"error: no case.json at {case_path}", file=sys.stderr)
+        return 2
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    out = Path(args.out) if args.out else case_path.parent / "letters"
+    files = write_letters(case, out, org=args.org, contact=args.contact)
+    print(f"Wrote {len(files)} draft file(s) to {out}. Nothing has been sent: read and edit each draft, then send it "
+          "yourself.")
+    return 0
+
+
 def _cmd_bundle(args: argparse.Namespace) -> int:
     from casezero.custody import CustodyError, build, sign, verify
 
@@ -508,6 +524,12 @@ def build_parser() -> argparse.ArgumentParser:
     contain_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
     contain_cmd.add_argument("--out", help="Output folder (default: contain/ next to case.json).")
     contain_cmd.set_defaults(func=_cmd_contain)
+    letters_cmd = commands.add_parser("letters", help="Draft (never send) warnings to partners and staff and an incident summary.")
+    letters_cmd.add_argument("case", help="The folder triage wrote, or its case.json.")
+    letters_cmd.add_argument("--org", help="Your organisation's name as it should appear in the letters.")
+    letters_cmd.add_argument("--contact", help="How people should reach you, e.g. a name and a phone number they know.")
+    letters_cmd.add_argument("--out", help="Output folder (default: letters/ next to case.json).")
+    letters_cmd.set_defaults(func=_cmd_letters)
     watch_cmd = commands.add_parser("watch", help="One scheduled pass over many tenants: triage, compare, alert on change.")
     watch_cmd.add_argument("config", help="watch.json listing the tenants, the state folder and an optional webhook.")
     watch_cmd.add_argument("--schedule", type=int, metavar="MINUTES",
