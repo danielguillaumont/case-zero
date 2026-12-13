@@ -154,6 +154,10 @@ class Guide:
             steps = ["Read 'What these logs cannot tell us' before calling this an all-clear.",
                      "If the export was short, collect 90 days and run the guide again.",
                      "Add Get-InboxRule and Get-Mailbox exports to check for footholds older than the logs."]
+        money = case.get("money") or {}
+        if money.get("counterparties"):
+            steps.insert(0, f"Call the {len(money['counterparties'])} counterparties in {out / 'counterparties.csv'} on known "
+                            "numbers about payments" + (": " + money["recall_advice"] if money.get("recall_advice") else "."))
         for number, text in enumerate(steps[:3], 1):
             self.say(f"  {number}. {text}")
         if affected:

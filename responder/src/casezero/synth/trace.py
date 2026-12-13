@@ -25,6 +25,7 @@ PARTNERS = ["orders@dental-supply.example", "billing@lab-partners.example", "off
             "support@practice-software.example"]
 CUSTOMERS = ["ap@clinic-north.example", "accounts@smile-group.example", "finance@family-dental.example",
              "payables@bright-teeth.example", "ap@kids-dentistry.example"]
+PARTNER_SUBJECTS = ["Order confirmation", "Lab results ready", "Referral", "Invoice", "Statement", "Delivery update"]
 NEWSLETTERS = ["news@dental-journal.example", "noreply@conference.example", "alerts@bank.example"]
 
 
@@ -85,6 +86,21 @@ def build(ual: list[dict[str, Any]], truth: dict[str, Any], users: list[str], do
         for _ in range(rng.randint(2, 5)):
             when = start + timedelta(days=day, minutes=rng.randint(0, 1439))
             add(when, rng.choice(NEWSLETTERS), [rng.choice(users)], "Weekly update", f"203.0.113.{rng.randint(100, 120)}")
+        if (start + timedelta(days=day)).weekday() < 5:  # partners write in too, invoices included
+            for _ in range(rng.randint(0, 2)):
+                when = start + timedelta(days=day, hours=13, minutes=rng.randint(0, 480))
+                add(when, rng.choice(PARTNERS), [rng.choice(users)], rng.choice(PARTNER_SUBJECTS) + f" {rng.randint(1000, 9999)}",
+                    f"203.0.113.{rng.randint(121, 140)}")
+    fake = attack.get("lookalike")
+    if fake:
+        first = _when(fake["start"])
+        impostor = f"accounts@{fake['domain']}"
+        for n, subject in enumerate(("Updated remittance details for invoice 4471", "RE: Updated remittance details for invoice 4471")):
+            add(first + timedelta(hours=n * 20), impostor, [fake["target"]], subject, "192.0.2.199")
+            attacker_mail[f"lookalike-in-{n}"] = [fake["target"]]
+        for n in range(fake["replies"]):
+            add(first + timedelta(hours=2 + n * 20, minutes=rng.randint(0, 50)), fake["target"], [impostor],
+                "RE: Updated remittance details for invoice 4471", "198.51.100.20")
     rows.sort(key=lambda r: (r["Received"], r["MessageTraceId"], r["RecipientAddress"]))
     for row in rows:
         row["Received"] = _us(row["Received"])

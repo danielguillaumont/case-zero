@@ -23,13 +23,14 @@
     "evidence",
     "baselines",
     "ip_context",
-    "case_sha256"
+    "case_sha256",
+    "money"
   ],
   "properties": {
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.1"
+        "1.2"
       ]
     },
     "tool": {
@@ -653,6 +654,72 @@
         "worse",
         "unchanged"
       ]
+    },
+    "money": {
+      "type": "object",
+      "description": "Money at risk: lookalike domains in the mail flow and the counterparties to call about payments (schema 1.2).",
+      "required": [
+        "counterparties",
+        "lookalikes",
+        "staff_in_lookalike_threads",
+        "summary",
+        "recall_advice"
+      ],
+      "properties": {
+        "counterparties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "party",
+              "domain",
+              "roles",
+              "first",
+              "last",
+              "subjects",
+              "evidence",
+              "action"
+            ]
+          }
+        },
+        "lookalikes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "domain",
+              "imitates",
+              "imitated_party",
+              "reason",
+              "first_seen",
+              "last_seen",
+              "inbound",
+              "outbound",
+              "addresses",
+              "staff",
+              "subjects",
+              "payment_themed",
+              "evidence",
+              "severity"
+            ]
+          }
+        },
+        "staff_in_lookalike_threads": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "recall_advice": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
   },
   "$defs": {
