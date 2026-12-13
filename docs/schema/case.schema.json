@@ -31,7 +31,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.4"
+        "1.5"
       ]
     },
     "tool": {
@@ -50,6 +50,40 @@
         },
         "detection_pack": {
           "type": "string"
+        },
+        "sigma": {
+          "type": "object",
+          "description": "Sigma rules given with --sigma (v15): rule IDs that ran, refusals with reasons, matched records and the rule set's SHA-256.",
+          "required": [
+            "rules",
+            "refused",
+            "matched_records",
+            "sha256"
+          ],
+          "properties": {
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "refused": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "reason"
+                ]
+              }
+            },
+            "matched_records": {
+              "type": "integer"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          }
         }
       }
     },

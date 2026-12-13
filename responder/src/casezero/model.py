@@ -112,9 +112,12 @@ class Event:
         return data
 
 
+_CANONICAL = json.JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode
+
+
 def canonical_hash(record: Any) -> str:
     """SHA-256 of a record serialized with sorted keys and no whitespace."""
-    payload = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    payload = _CANONICAL(record)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

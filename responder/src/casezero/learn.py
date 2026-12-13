@@ -124,6 +124,7 @@ class Profiles:
         self.tenant_counts: dict[str, Counter] = defaultdict(Counter)
         self.tenant_totals: Counter = Counter()
         self._features: dict[str, dict[str, str]] = {}
+        self._probability: dict[tuple[str, str, str], float] = {}
         for event in events:
             if not event.user or event.source is Source.WEB:
                 continue
@@ -139,6 +140,13 @@ class Profiles:
         return self._features.get(event.event_id) or features(event, self.enricher)
 
     def probability(self, user: str, name: str, value: str) -> float:
+        key = (user, name, value)
+        cached = self._probability.get(key)
+        if cached is None:
+            cached = self._probability[key] = self._compute(user, name, value)
+        return cached
+
+    def _compute(self, user: str, name: str, value: str) -> float:
         vocabulary = len(self.tenant_counts[name]) + 1
         tenant = (self.tenant_counts[name][value] + 1) / (self.tenant_totals[name] + vocabulary)
         own = self.user_counts[user][name][value] if user in self.user_counts else 0
@@ -225,6 +233,8 @@ class Learner:
         self._session_of: dict[str, Session] = {e.event_id: s for s in self.sessions for e in s.events}
         self._user_mean: dict[str, float] = {}
         self._scores: dict[int, dict[str, Any]] = {}
+        self._session_bits: dict[int, tuple[float, dict[str, tuple[str, float]]]] = {}
+        self._combo_bits: dict[tuple[str, tuple[tuple[str, str], ...]], float] = {}
         totals: dict[str, list[float]] = defaultdict(list)
         for session in self.sessions:
             totals[session.user].append(self._profile_bits(session)[0])
@@ -233,15 +243,29 @@ class Learner:
 
     def _profile_bits(self, session: Session) -> tuple[float, dict[str, tuple[str, float]]]:
         """Surprise of the session's least usual event, and that event's top features."""
-        best, reasons = 0.0, {}
+        cached = self._session_bits.get(id(session))
+        if cached is not None:
+            return cached
+        best, best_event = 0.0, None
         for event in session.events:
-            scores = self.profiles.surprise(event)
             # The kind of action is scored by the sequence model; here, who, where and how.
-            score = sum(v for k, v in scores.items() if k != "action")
+            user, values = event.user, self.profiles.features_of(event)
+            # Most events repeat a user's usual few combinations: score each combination once.
+            key = (user, tuple(values.items()))
+            score = self._combo_bits.get(key)
+            if score is None:
+                score = 0.0
+                for name, value in values.items():
+                    if name != "action":
+                        score -= math.log2(self.profiles.probability(user, name, value))
+                self._combo_bits[key] = score
             if score > best:
-                values = self.profiles.features_of(event)
-                best = score
-                reasons = {k: (values[k], v) for k, v in scores.items() if k != "action"}
+                best, best_event = score, event
+        reasons = {}
+        if best_event is not None:
+            values = self.profiles.features_of(best_event)
+            reasons = {k: (values[k], v) for k, v in self.profiles.surprise(best_event).items() if k != "action"}
+        self._session_bits[id(session)] = (best, reasons)
         return best, reasons
 
     def session_of(self, event_id: str) -> Session | None:

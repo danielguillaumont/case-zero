@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import io
 import re
+from functools import lru_cache
 import unicodedata
 from typing import Any, TextIO
 
@@ -146,9 +147,21 @@ _AI_DIRECTED = [
 ]
 
 
+# Every pattern above needs at least one of these words or marks, so text without any is skipped cheaply.
+# Hidden characters can only break a match (visible() turns them into spaced markers), never create one, so
+# testing the raw text is safe.
+_AI_TRIGGER = ("ignor", "disregard", "forget", "overrid", "you are", "as an ai", "prompt", "developer message", "<|",
+               "[inst", "[/inst", "<<sys", "<</sys", "system", "assistant", "instruction", "<user>", "</user>", "tool_",
+               "function_", "antml", '"arguments"', '"parameters"', '"input"', "mark", "classif", "report", "treat",
+               "label", "do not", "don't", "never")
+
+
 def ai_directed(value: Any, limit: int = 8000) -> list[str]:
     """The ways ``value`` addresses an AI tool, if any. Empty for ordinary log text."""
     if not isinstance(value, str) or len(value) < 8:
+        return []
+    lowered = value[:limit].lower()
+    if not any(word in lowered for word in _AI_TRIGGER):
         return []
     text = visible(value[:limit]).replace("⟦", " ").replace("⟧", " ")
     return sorted({reason for pattern, reason in _AI_DIRECTED if pattern.search(text)})

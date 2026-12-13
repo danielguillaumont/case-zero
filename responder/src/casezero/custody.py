@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from casezero import __version__
+from casezero.journal import head as journal_head
 
 NAMESPACE = "case-zero-custody"
 CUSTODY = "custody.json"
@@ -106,6 +107,7 @@ def build(folder: Path, evidence: Path | None = None, operator: str | None = Non
         "verdict": case["verdict_text"],
         "evidence": ev,
         "outputs": _outputs(folder),
+        **({"journal": jhead} if (jhead := journal_head(folder)) else {}),
         "evidence_intact": not problems if ev["reverified"] else None,
         "problems": problems,
     }
@@ -155,6 +157,11 @@ def verify(folder: Path, evidence: Path | None = None, signers: Path | None = No
         checks.append({"item": item["path"], "status": "ok" if now == item["sha256"] else "missing" if now is None else "changed"})
     for extra in sorted(current):
         checks.append({"item": extra, "status": "added after bundling"})
+    if custody.get("journal"):
+        now_head = journal_head(folder)
+        checks.append({"item": "journal chain",
+                       "status": "ok" if now_head and now_head["ok"] and now_head["head"] == custody["journal"]["head"]
+                       else "broken" if not now_head or not now_head["ok"] else "has entries after bundling"})
     if evidence is not None:
         container = custody["evidence"].get("container")
         if container and evidence.is_file():

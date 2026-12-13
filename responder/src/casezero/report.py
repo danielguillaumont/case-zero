@@ -773,6 +773,9 @@ def _integrity(case: dict[str, Any]) -> str:
         + (f', with {len(tool["custom_checks"]["checks"])} custom check(s) from '
            f'{", ".join(e(f["path"]) for f in tool["custom_checks"]["files"])} (set <code>{e(tool["custom_checks"]["sha256"][:16])}</code>)'
            if tool.get("custom_checks") else "")
+        + (f', with {len(tool["sigma"]["rules"])} Sigma rule(s) (set <code>{e(tool["sigma"]["sha256"][:16])}</code>'
+           + (f'; {len(tool["sigma"]["refused"])} refused as not exactly supported' if tool["sigma"]["refused"] else "")
+           + ')' if tool.get("sigma") else "")
         + '. '
         f'Case fingerprint <code>{e(case["case_sha256"])}</code>. Running the same version on the same files '
         'produces the same fingerprint.</p>',

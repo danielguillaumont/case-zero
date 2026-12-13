@@ -11,6 +11,7 @@ the baseline that the attacker is normal.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -42,11 +43,16 @@ _UA_RULES: tuple[tuple[str, str], ...] = (
 SCRIPTED_UA = re.compile(r"\(scripted\)$")
 
 
+_UA_COMPILED = tuple((re.compile(pattern, re.IGNORECASE), family) for pattern, family in _UA_RULES)
+
+
+@lru_cache(maxsize=8192)
 def ua_family(user_agent: str | None) -> str | None:
+    """The browser or client family; a tenant has a few hundred distinct user agents, so this is cached."""
     if not user_agent:
         return None
-    for pattern, family in _UA_RULES:
-        if re.search(pattern, user_agent, re.IGNORECASE):
+    for pattern, family in _UA_COMPILED:
+        if pattern.search(user_agent):
             return family
     return user_agent.split("/", 1)[0][:48] or None
 

@@ -4,6 +4,44 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [15.0.0] - 2026-12-13
+
+v15 makes Case Zero fit into the tools and habits a response team already has: their Sigma rules, their case platform, and a written record of what they did.
+
+### Added
+
+- **Sigma rules.** `case-zero triage --sigma DIR` runs Sigma rules for Microsoft 365, Entra ID and Okta against the raw records. `case-zero sigma check DIR` lists which rules run and which are refused, with each reason. The YAML reader is a strict subset (no anchors, aliases, tags or flow mappings), and loading a rule never runs code. Case Zero refuses three kinds of rule, each by name:
+  - rules that name fields the exports don't have;
+  - rules that compare a whole object to a single value;
+  - rules whose syntax it doesn't evaluate.
+
+  Matches become low findings that cite their records, so they never move a verdict. Details are in [docs/sigma.md](docs/sigma.md).
+- **The case journal.** `case-zero journal add`, `show`, `verify` and `merge` keep a hash-chained, sequence-numbered `journal.jsonl` beside the report. If anyone edits, removes or reorders an entry, `verify` names the first one that doesn't fit. `merge` brings in a second analyst's copy without losing or rewording an entry. The custody bundle pins the journal's last hash, and `bundle --verify` checks it. Details are in [docs/journal-and-handoff.md](docs/journal-and-handoff.md).
+- **Hand-off files.** Every triage also writes three files:
+  - `misp.event.json`: a MISP event, with `to_ids` only on values that are safe to block;
+  - `thehive.alert.json`: a TheHive 5 alert;
+  - `iris.case.json`: a DFIR-IRIS case with its IOCs and timeline.
+
+  Their IDs come from the case fingerprint, so a re-import updates the earlier one instead of duplicating it.
+- **CI against SigmaHQ.** Every change fetches SigmaHQ's cloud rules at a pinned commit and runs `sigma check --strict`. It fails if any rule is refused for its syntax rather than for its log source or fields.
+
+### Changed
+
+- `case.json` schema 1.5 adds `tool.sigma`: the rules that ran, the refusals, and the rule set's SHA-256. The report's integrity appendix names the rule set.
+- Faster analysis. The checks for text aimed at AI tools skip text that has none of the words they need. JSON encoders are built once. Learned profiles score each repeated combination once.
+
+### Measured
+
+- **SigmaHQ** (commit `97a340da`, 226 cloud rules): 29 run exactly, 197 refused by name, none for syntax. Most of the refused rules were written for the Azure Activity Log, AWS, GCP, or other log schemas.
+- **Noisy community rules.** In testing, one SigmaHQ rule matched 40 to 72 sign-ins in every clean synthetic tenant. That is why Sigma matches inform but never decide a verdict.
+- **Speed.** On the 150-mailbox benchmark month (one core), triage takes 15.8 s, against 17.4 s for v14 and 13.0 s for v10, with peak memory about the same as v14 (442 MB against 434 MB; v10 used 279 MB). The roadmap's bar was twice as fast as v10, and v15 doesn't meet it. The checks added in v11 to v14 (evidence integrity, learned profiles, AI-text checks) cost more than this release won back. Ingest reads the 100 MB audit log file as one stream, so it can't be split across cores.
+
+### Not done from the roadmap
+
+- **Exporting custom checks as Sigma.** Custom checks match Case Zero's normalised events, not raw records, so the exported rules would look right and match differently.
+- **Streaming ingest for ten-million-record tenants.**
+- **A documentation site.** Publishing one needs GitHub Pages turned on in the repository settings.
+
 ## [14.0.0] - 2026-12-13
 
 v14 lets analysts bring an AI assistant to a case safely. Everything here is optional and read-only: the deterministic report, verdict and `case.json` are never changed by a model. Details are in [docs/ask-the-case.md](docs/ask-the-case.md).
