@@ -43,7 +43,12 @@ function clean(path) {
   return parts.join("/").slice(0, 400) || "file";
 }
 
-self.onmessage = async ({ data }) => {
+self.onmessage = async (event) => {
+  // Only the lab page that started this worker can message it. Browsers give its messages an empty
+  // origin or the page's own; refuse anything else, and anything that isn't one of the lab's requests.
+  if (event.origin && event.origin !== self.location.origin) return;
+  const data = event.data;
+  if (!data || !["boot", "demo", "triage"].includes(data.type)) return;
   try {
     ready ??= boot();
     const { py, version } = await ready;
