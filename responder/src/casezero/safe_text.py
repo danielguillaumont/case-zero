@@ -1,0 +1,119 @@
+"""Hostile text, neutralised: one place that decides how attacker-controlled strings are shown.
+
+Everything Case Zero prints came, somewhere, from a log an attacker could
+write into: a user agent, a rule name, a subject, a device name. The records
+themselves are kept byte for byte as evidence. What changes is how they are
+*shown*:
+
+* **Terminal.** Escape sequences can recolour, hide or rewrite what a
+  responder sees, set the window title, or (on some terminals) write files.
+  :func:`terminal` drops every C0 and C1 control except newline and tab, so a
+  log string can never drive the terminal.
+* **Bidirectional and invisible characters.** U+202E and friends reorder what
+  is displayed ("Trojan Source"), and zero-width characters make two different
+  names look the same. :func:`visible` replaces each with a marker such as
+  ``⟦U+202E⟧`` so the reader sees that it is there.
+* **Mixed scripts.** A rule or account name that mixes Latin with Cyrillic or
+  Greek letters is a classic look-alike. :func:`mixed_script` reports it.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+import unicodedata
+from typing import Any, TextIO
+
+# Directional formatting (Trojan Source), invisible spaces and other format characters that change how text renders
+# without being seen. The zero-width joiner and variation selectors are left alone: emoji need them.
+INVISIBLE = re.compile(
+    "[\u061c\u115f\u1160\u180e\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\u3164\ufeff\uffa0"
+    "\U000e0000-\U000e007f]"
+)
+# C0 controls except tab and newline, DEL, and C1 controls (which include the 8-bit CSI, U+009B).
+_TERMINAL_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+# Line and paragraph separators break "one value per line" layouts.
+_SEPARATORS = re.compile("[\u2028\u2029\x85]")
+
+
+def marker(char: str) -> str:
+    return f"⟦U+{ord(char):04X}⟧"
+
+
+def visible(value: Any) -> str:
+    """Text with every invisible or direction-changing character replaced by a visible marker."""
+    text = "" if value is None else str(value)
+    return INVISIBLE.sub(lambda m: marker(m.group(0)), text)
+
+
+def terminal(value: Any) -> str:
+    """Text safe to write to a terminal: markers for invisible characters, no control characters at all."""
+    text = visible(value)
+    text = _SEPARATORS.sub(lambda m: marker(m.group(0)), text)
+    return _TERMINAL_CONTROL.sub(lambda m: marker(m.group(0)), text)
+
+
+def one_line(value: Any, limit: int = 300) -> str:
+    """A single display line: :func:`terminal` with newlines and tabs flattened, capped at ``limit``."""
+    text = terminal(value).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def hidden_characters(value: Any) -> list[str]:
+    """Code points in ``value`` that would be invisible or reorder text, as U+XXXX names, in order of appearance."""
+    text = "" if value is None else str(value)
+    seen: list[str] = []
+    for match in INVISIBLE.finditer(text):
+        name = f"U+{ord(match.group(0)):04X}"
+        if name not in seen:
+            seen.append(name)
+    for match in _TERMINAL_CONTROL.finditer(text):
+        name = f"U+{ord(match.group(0)):04X}"
+        if name not in seen:
+            seen.append(name)
+    return seen
+
+
+_SCRIPTS = ("LATIN", "CYRILLIC", "GREEK", "ARMENIAN", "CHEROKEE")
+
+
+def mixed_script(value: Any) -> list[str]:
+    """Scripts mixed inside one word of ``value`` (e.g. ['CYRILLIC', 'LATIN']); empty when every word is one script."""
+    text = "" if value is None else str(value)
+    found: set[str] = set()
+    for word in re.findall(r"\w+", text):
+        scripts = set()
+        for char in word:
+            if not char.isalpha():
+                continue
+            name = unicodedata.name(char, "")
+            script = next((s for s in _SCRIPTS if name.startswith(s)), None)
+            if script:
+                scripts.add(script)
+        if len(scripts) > 1:
+            found |= scripts
+    return sorted(found)
+
+
+class SafeStream(io.TextIOBase):
+    """Wrap a text stream so nothing written through it can carry terminal control sequences."""
+
+    def __init__(self, stream: TextIO):
+        self._stream = stream
+
+    def write(self, text: str) -> int:  # type: ignore[override]
+        self._stream.write(terminal(text))
+        return len(text)
+
+    def flush(self) -> None:
+        self._stream.flush()
+
+    def isatty(self) -> bool:
+        return self._stream.isatty()
+
+    @property
+    def encoding(self) -> str:  # type: ignore[override]
+        return getattr(self._stream, "encoding", "utf-8")
+
+    def fileno(self) -> int:
+        return self._stream.fileno()

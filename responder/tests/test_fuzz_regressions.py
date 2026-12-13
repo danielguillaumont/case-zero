@@ -1,0 +1,46 @@
+"""Inputs the fuzzer found that used to crash Case Zero, kept so they never crash it again."""
+
+import importlib.util
+import sqlite3
+from pathlib import Path
+
+from casezero.ingest import ingest
+from casezero.report import render
+from casezero.synth.web import _chromium
+from casezero.triage import analyze
+
+from test_click import USER, _rows
+
+FUZZ = Path(__file__).resolve().parents[1] / "tools" / "fuzz.py"
+
+
+def test_history_with_bytes_that_are_not_utf8_is_read_or_refused_cleanly(tmp_path):
+    folder = tmp_path / "Browser" / USER
+    folder.mkdir(parents=True)
+    _chromium(folder / "History", _rows(), 0)
+    db = sqlite3.connect(folder / "History")
+    db.execute("UPDATE urls SET title = CAST(x'b7ff41' AS TEXT)")
+    db.commit()
+    db.close()
+    result = ingest(tmp_path)
+    titles = [e.details.get("title") for e in result.events]
+    assert any(title and "�" in title for title in titles)
+
+
+def test_account_without_a_name_renders(tmp_path):
+    from casezero.synth import generate
+    from casezero.triage import load_overrides
+
+    generate("aitm", 3, tmp_path)
+    case = analyze(ingest(tmp_path / "evidence"), overrides=load_overrides(tmp_path / "ground_truth.json"))
+    affected = next(a for a in case["accounts"] if a["verdict"] == "confirmed")
+    affected["user"] = None
+    assert "(account not named in the logs)" in render(case)
+
+
+def test_fuzzer_runs_clean(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("case_zero_fuzz", FUZZ)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "SCENARIOS", ("aitm", "okta_push"))
+    assert module.main(["--iterations", "15", "--seed", "11", "--crashes", str(tmp_path / "crashes")]) == 0

@@ -950,7 +950,7 @@ ATTACKS = {
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
              randomize: bool = False, message_trace: bool = False, snapshot: bool = False,
-             web: bool = False, noise: bool = False) -> dict[str, Any]:
+             web: bool = False, noise: bool = False, evasive: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
@@ -980,6 +980,12 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
 
         known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
         ip_context = {**ip_context, **redraw(tenant, attack, known, random.Random(f"variant:{scenario}:{seed}"))}
+    if evasive and attack and not attack.get("no_account_compromise"):
+        from casezero.synth.variants import evade
+
+        attack["victim"] = victim
+        ip_context = {**ip_context, **evade(tenant, attack, ip_context, random.Random(f"evasive:{scenario}:{seed}"))}
+        attack.pop("victim")
     noisy = None
     if noise:
         from casezero.synth import noise as noisegen

@@ -201,6 +201,20 @@ In 2026 attackers stopped at the inbox less and less. With a stolen token they r
 
 Routine admin work from the admin's usual network, such as a new laptop, a payroll provider's connector or a user's new phone, stays low. Both new attack scenarios, `device_registration` and `mailflow_backdoor`, are caught on every held-out seed, on tidy and noisy tenants.
 
+## Built to be attacked
+
+The person who wrote these logs may have read this README. Case Zero assumes so:
+
+* **Can these logs be trusted?** Every report says whether the evidence is intact, questionable or tampered with, and why: auditing switched off, records with the same ID and different content, timestamps in the future, a mailbox that goes quiet while its owner keeps signing in, coverage gaps next to the attacker's activity. The verdict says "compromised, and the evidence was tampered with" when that is what it shows. `triage --strict` exits 3 when the evidence isn't intact, 1 when an account is compromised and 0 when nothing was found, so scripts and RMM checks can act on it.
+* **Hostile text, neutralised everywhere.** One sanitiser sits under the terminal, the report, the letters, the exports and the hunting queries. Escape sequences that repaint a terminal are stripped; right-to-left overrides and zero-width characters are shown as visible markers such as `⟦U+202E⟧`; cells that would run as spreadsheet formulas are quoted. Names written with hidden characters or mixed alphabets become findings of their own.
+* **The careful attacker.** `evaluate --evasive` replays every attack through residential proxies in the victim's own country, with the victim's own browser, tidy rule names and office hours. What is left is behaviour, and the evasive scoreboard is published next to the standard one.
+* **Fuzzed on every change.** A fuzzer pushes mutated evidence from every log family, and broken ZIP archives, through the whole pipeline. Each crash it finds becomes a regression test.
+* **A supply chain you can check.** Workflow actions are pinned by commit, CodeQL and OpenSSF Scorecard run in CI, and the `.pyz` rebuilds byte for byte from its tag.
+
+The [threat model](docs/threat-model.md) lists every input, what an attacker could try with it and what stops them.
+
+![v12: evidence trust, hostile text and the evasive scoreboard](docs/screenshots/v12-attack-proof.png)
+
 ## Tune it to the tenant
 
 A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:
@@ -468,7 +482,7 @@ The grading suite runs 20 seeds of every scenario and requires that:
 * the first attacker sign-in is identified exactly,
 * **no benign look-alike** produces a medium or high finding, and clean tenants come back `no evidence`.
 
-Those tests use fixed attacker values, so they can't catch a detection that memorised them. **`case-zero evaluate`** grades on held-out seeds instead. It redraws the attacker's IPs and networks, user agents, timing and inbox rule names on every seed. A third of the draws use residential proxies, and some relay a real browser user agent. It then reports, per scenario and per detection, how often the victim is caught, how precise the findings are and how many innocent accounts get flagged. CI runs it on 100 seeds per scenario and fails below 95% detection or precision, or on any false account. The current scoreboard is in the [v2 datasheet](datasets/bec-synth-v2/README.md#held-out-scoreboard).
+Those tests use fixed attacker values, so they can't catch a detection that memorised them. **`case-zero evaluate`** grades on held-out seeds instead. It redraws the attacker's IPs and networks, user agents, timing and inbox rule names on every seed. A third of the draws use residential proxies, and some relay a real browser user agent. It then reports, per scenario and per detection, how often the victim is caught, how precise the findings are and how many innocent accounts get flagged. CI runs it on 100 seeds per scenario and fails below 95% detection or precision, or on any false account. It also runs a noisy-tenant board and an evasive-attacker board (`--evasive`, at least 90% of victims caught), and fuzzes every reader and output. The current scoreboards is in the [v2 datasheet](datasets/bec-synth-v2/README.md#held-out-scoreboard).
 
 ### At tenant scale
 
@@ -484,7 +498,7 @@ Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.l
 
 That's one core on a cloud VM. Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
 
-690 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+More than 900 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 
@@ -503,11 +517,11 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, and v12 makes Case Zero attack-proof ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)).
 
 ## Security
 
-Case Zero treats every log line as hostile input. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Case Zero treats every log line as hostile input; the [threat model](docs/threat-model.md) says how. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 

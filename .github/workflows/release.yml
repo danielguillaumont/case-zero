@@ -22,10 +22,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -44,7 +44,8 @@ jobs:
         if: matrix.artifact == 'case-zero.pyz'
         working-directory: responder
         run: |
-          python scripts/build_pyz.py dist/case-zero.pyz
+          # Fixed to the commit time, so anyone can rebuild the zipapp from the tag and get the same SHA-256.
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" python scripts/build_pyz.py dist/case-zero.pyz
           python -m pip wheel . --no-deps -w dist
           python -m venv "$RUNNER_TEMP/wheel-env"
           "$RUNNER_TEMP/wheel-env/bin/pip" install dist/case_zero-*.whl
@@ -67,7 +68,7 @@ jobs:
           $run version | grep -q "release build of commit $GITHUB_SHA"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ matrix.artifact }}
           path: |
@@ -86,10 +87,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Download artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: dist
           merge-multiple: true
@@ -103,7 +104,7 @@ jobs:
           ls -l
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: |
             dist/case-zero.pyz

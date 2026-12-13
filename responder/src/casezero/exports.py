@@ -15,6 +15,7 @@ from collections import defaultdict
 from typing import Any
 
 from casezero.detections import FORWARDING, OAUTH_GRANTS
+from casezero.safe_text import terminal
 
 # A fixed namespace so STIX IDs are stable for the same indicator value.
 STIX_NAMESPACE = uuid.UUID("6f1c3b5e-2a7d-4c1e-9b0a-c45e2e0c0de0")
@@ -34,9 +35,10 @@ def _csv(rows: list[dict[str, Any]], fields: list[str]) -> str:
 
 
 def _cell(value: Any) -> Any:
-    # Spreadsheet formula injection: log content is attacker-controlled.
-    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
-        return "'" + value
+    # Spreadsheet formula injection: log content is attacker-controlled. Invisible and direction-changing
+    # characters are shown as markers so a spreadsheet can't display one name as another.
+    if isinstance(value, str):
+        return ("'" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else "") + terminal(value)
     return value if value is not None else ""
 
 

@@ -23,6 +23,7 @@ from casezero.detections import (
 )
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
+from casezero.trust import assess as assess_trust
 from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
@@ -37,6 +38,20 @@ VERDICT_TEXT = {
     "possible": "Possible compromise, needs review",
     "no_evidence": "No evidence of compromise in these logs",
 }
+
+
+def _verdict_text(verdict: str, trust: dict[str, Any]) -> str:
+    """The headline verdict, with the state of the evidence when it changes how far the verdict can be trusted."""
+    text = VERDICT_TEXT[verdict]
+    if trust["level"] == "tampered":
+        if verdict == "no_evidence":
+            return "No evidence of compromise found, but the evidence was tampered with: absence proves nothing"
+        return f"{text}, and the evidence was tampered with"
+    if trust["level"] == "questionable" and verdict == "no_evidence":
+        return f"{text}, but parts of the evidence are questionable"
+    return text
+
+
 POST_PHASES = {
     "execution", "persistence", "privilege_escalation", "defense_evasion", "credential_access", "lateral_movement",
     "collection", "command_and_control", "exfiltration", "impact",
@@ -204,6 +219,7 @@ def analyze(
     for entry in money["lookalikes"]:
         cited.update(entry["evidence"])
     coverage = measure(events, skipped)
+    trust = assess_trust(events, findings, window_notes(coverage, accounts))
     case = {
         "schema_version": SCHEMA_VERSION,
         "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION,
@@ -224,7 +240,7 @@ def analyze(
             ],
         },
         "verdict": overall,
-        "verdict_text": VERDICT_TEXT[overall],
+        "verdict_text": _verdict_text(overall, trust),
         "accounts": accounts,
         "findings": [f.to_json() for f in findings],
         "suppressed": suppressed,
@@ -236,6 +252,7 @@ def analyze(
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
+        "trust": trust,
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
             for d in [*DETECTIONS, PIVOT, *extra_detections]
@@ -374,7 +391,18 @@ def _account(
     chained = any(ip in initial_ips and not (baseline.familiar_source(user, ip, f.timestamp) or baseline.routine(user, ip))
                   for f in high_post for ip in f.ips)
 
-    if high_post and (high_initial or len(distinct_high) >= 2 or chained):
+    # Two different serious actions from one address the user has never used, such as adding themselves as an
+    # app's owner and then a credential to it. A careful attacker can hide the sign-in, not what they do with it.
+    unfamiliar = defaultdict(set)
+    for f in high_post:
+        for event_id in f.evidence:
+            event = by_id.get(event_id)
+            if (event is not None and event.ip and event.ip in f.ips
+                    and not (baseline.familiar_source(user, event.ip, event.timestamp) or baseline.routine(user, event.ip))):
+                unfamiliar[event.ip].add(event.operation)
+    repeated = any(len(operations) >= 2 for operations in unfamiliar.values())
+
+    if high_post and (high_initial or len(distinct_high) >= 2 or chained or repeated):
         verdict = "confirmed"
     elif high:
         verdict = "likely"

@@ -18,6 +18,8 @@ from __future__ import annotations
 import ipaddress
 from typing import Any
 
+from casezero.safe_text import INVISIBLE, terminal
+
 SERIOUS = ("high", "medium")
 MAX_VALUES = 50
 MAX_LEN = 256
@@ -30,7 +32,10 @@ def _clean(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
     text = value.strip()
-    if not text or len(text) > MAX_LEN or any(ord(c) < 32 or ord(c) == 127 for c in text):
+    # A value with control or invisible characters never goes into a query: a direction override inside a
+    # query makes it read differently from what runs.
+    if not text or len(text) > MAX_LEN or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in text) \
+            or INVISIBLE.search(text):
         return None
     return text
 
@@ -236,7 +241,7 @@ def markdown(case: dict[str, Any]) -> str:
     for q in found:
         language = {"Purview": "powershell", "Google Workspace": "sh", "Okta": "sh"}.get(q["platform"], "kusto")
         lines += [f"## {q['platform']}: {q['title']}", "", q["why"], "", f"```{language}", q["query"].rstrip(), "```", ""]
-    return "\n".join(lines)
+    return terminal("\n".join(lines))
 
 
 GOOGLE_REPORTS = "https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications"
