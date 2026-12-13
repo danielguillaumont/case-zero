@@ -61,6 +61,14 @@ Verdict: Compromised (confirmed)
 
 The report is one offline HTML file. A sticky bar jumps between sections, and its search box (press `/`) filters the attack timeline and the evidence by IP, rule name, subject or account. The timeline filters by account, phase, severity and log, filtered views live in the URL so they can be shared, and dark mode follows your OS.
 
+### No terminal? Use the app
+
+```powershell
+case-zero app
+```
+
+opens Case Zero in your browser. Pick the export folder or upload the ZIP, see what it covers, run the triage, read the report, then build and download the containment pack, the draft letters and the custody bundle, all from one screen. The app listens on 127.0.0.1 only, every link carries a token made fresh at each start, pages load nothing from the internet, and cases are kept in `case-zero-cases/`.
+
 ### Not a forensics specialist? Use the guide
 
 ```powershell
