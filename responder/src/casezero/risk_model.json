@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "weights": {
+    "bias": -3.6697,
+    "high": 2.2938,
+    "medium": 0.1419,
+    "after_access": -0.0067,
+    "unfamiliar_address": 0.2367,
+    "hosting_network": -0.0653,
+    "session_bits": 0.2312,
+    "other_high": 0.7805,
+    "scripted_client": 0.0273,
+    "high_unfamiliar": 0.4423,
+    "high_session": 0.6337,
+    "other_high_unfamiliar": 1.2962
+  },
+  "training": {
+    "seeds": "1-60",
+    "findings": 10516,
+    "attacker_share": 0.3381,
+    "data_sha256": "bfa8692116d035dd06f845310b29a70931db4176405db88574eabe13a846542f",
+    "calibration_error": 0.0439,
+    "method": "logistic regression, L2 0.01, 4000 gradient steps"
+  }
+}

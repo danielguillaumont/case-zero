@@ -21,7 +21,11 @@ from pathlib import Path
 from typing import Any
 
 from casezero.synth.tenant import CLEAN_SCENARIOS, SCENARIOS, V7_SCENARIOS, generate
-from casezero.triage import TriageInput, run
+from casezero.enrich import Enricher, load_overrides
+from casezero.ingest import ingest
+from casezero.learn import Learner
+from casezero.risk import expected_calibration_error
+from casezero.triage import analyze
 
 SERIOUS = {"medium", "high"}
 CAUGHT = {"confirmed", "likely"}
@@ -75,6 +79,8 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
     misses: list[dict[str, Any]] = []
     lookalike = {"expected": 0, "found": 0}
     phish = {"expected": 0, "found": 0}
+    calibration: list[tuple[float, bool]] = []
+    leads = {"leads": 0, "on_attacker": 0, "blind": 0, "blind_on_attacker": 0, "blind_victims": 0, "victims": 0}
     with tempfile.TemporaryDirectory(dir=workdir) as scratch:
         for scenario in scenarios:
             row = {"cases": 0, "caught": 0, "confirmed": 0, "victims": 0, "false_accounts": 0, "recall_sum": 0.0,
@@ -83,8 +89,26 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                 out = Path(scratch) / f"{scenario}-{seed}"
                 truth = generate(scenario, seed, out, randomize=randomize, message_trace=True, snapshot=True, web=True,
                                  noise=noise, evasive=evasive)
-                case = run(TriageInput(out / "evidence", ip_context=out / "ground_truth.json"))
+                ingested = ingest(out / "evidence")
+                overrides = load_overrides(out / "ground_truth.json")
+                case = analyze(ingested, overrides=overrides)
                 result = grade(truth, case)
+                malicious = {i for ids in truth["malicious_record_ids"].values() for i in ids}
+                for finding in case["findings"]:
+                    calibration.append((finding["confidence"]["value"],
+                                        bool(_record_ids(case, finding["evidence"]) & malicious)))
+                for lead in case["leads"]:
+                    leads["leads"] += 1
+                    leads["on_attacker"] += bool(_record_ids(case, lead["evidence"]) & malicious)
+                # The backstop test: what would the learned profiles find with no rule at all?
+                by_id = {event.event_id: event for event in ingested.events}
+                blind = Learner(ingested.events, Enricher(ingested.events, overrides=overrides)).leads(set(), set())
+                hits = [any(by_id[i].provenance.record_id in malicious for i in lead["evidence"]) for lead in blind]
+                leads["blind"] += len(hits)
+                leads["blind_on_attacker"] += sum(hits)
+                if truth["victim"] and scenario not in CLEAN_SCENARIOS:
+                    leads["victims"] += 1
+                    leads["blind_victims"] += any(hits)
                 row["cases"] += 1
                 row["victims"] += len(result["victims"])
                 row["caught"] += sum(v in CAUGHT for v in result["victims"].values())
@@ -133,6 +157,15 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
         "detections": table,
         "misses": misses,
         "lookalikes": lookalike,
+        "learning": {
+            "calibration_error": expected_calibration_error(calibration),
+            "findings_scored": len(calibration),
+            "leads": leads["leads"],
+            "lead_precision": leads["on_attacker"] / leads["leads"] if leads["leads"] else None,
+            "blind_leads": leads["blind"],
+            "blind_lead_precision": leads["blind_on_attacker"] / leads["blind"] if leads["blind"] else None,
+            "blind_victims_reached": leads["blind_victims"] / leads["victims"] if leads["victims"] else None,
+        },
         "clicks": phish,
         "summary": {
             "detection_rate": sum(s["detection_rate"] for s in attack) / victims if victims else None,
@@ -190,6 +223,16 @@ def markdown(result: dict[str, Any]) -> str:
     clicks = result.get("clicks") or {}
     if clicks.get("expected"):
         lines += ["", f"Phishing clicks traced from browser and proxy logs: {clicks['found']} of {clicks['expected']}."]
+    learning = result.get("learning") or {}
+    if learning.get("findings_scored"):
+        pct = lambda v: "n/a" if v is None else f"{v:.1%}"
+        lines += ["", f"Finding confidence: calibration error {pct(learning['calibration_error'])} over "
+                      f"{learning['findings_scored']} findings.",
+                  "", f"Leads (unusual sessions no rule cited): {learning['leads']}, {pct(learning['lead_precision'])} "
+                      f"on attacker activity.",
+                  "", f"With every rule switched off, the learned profiles alone raise {learning['blind_leads']} leads, "
+                      f"{pct(learning['blind_lead_precision'])} on attacker activity, reaching "
+                      f"{pct(learning['blind_victims_reached'])} of victims."]
     if result["misses"]:
         lines += ["", "Missed victims:"]
         lines += [f"- `{m['scenario']}` seed {m['seed']}: {m['user']} ({m['verdict']})" for m in result["misses"]]

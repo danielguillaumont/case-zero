@@ -115,6 +115,7 @@ def render(case: dict[str, Any]) -> str:
     parts.append(_money(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
+    parts.append(_leads(case))
     parts.append(_limitations(case))
     parts.append(_suppressed(case))
     parts.append(_indicators(case, affected))
@@ -271,12 +272,37 @@ def _trust(case: dict[str, Any]) -> str:
     ])
 
 
+def _leads(case: dict[str, Any]) -> str:
+    """Sessions no rule flagged that this tenant's own profiles find very unusual."""
+    leads = case.get("leads") or []
+    if not leads:
+        return ""
+    rows = []
+    for lead in leads:
+        why = [f'{r["feature"]} {r["value"]} ({r["bits"]} bits)' for r in lead["reasons"]]
+        why += [f'{c["from"]} then {c["to"]} ({c["bits"]} bits)' for c in lead["chain"][:2]]
+        actions = ", ".join(f"{count} {kind}" for kind, count in lead["actions"].items())
+        rows.append(
+            f'<tr><td>{e(lead["user"])}{" <span class=\"pill v-yellow\">flagged account</span>" if lead["account_flagged"] else ""}</td>'
+            f'<td>{_time(lead["start"])}</td><td><code>{e(lead["ip"] or "")}</code></td><td>{e(actions)}</td>'
+            f'<td class="n">{lead["bits"]}</td><td>{e("; ".join(why))}{_evidence_links(lead["evidence"], 4)}</td></tr>')
+    return "\n".join([
+        '<section id="leads"><h2>Leads: unusual, but no rule fired</h2>',
+        '<p class="muted">Sessions this tenant\'s own history finds very unusual: the network, country, client or time '
+        'for this user, and the order of actions for this tenant, scored in bits of surprise. A lead is not a finding '
+        'and changes no verdict: open the evidence and decide.</p>',
+        '<table><thead><tr><th>Account</th><th>Start</th><th>Address</th><th>What happened</th><th>Bits</th>'
+        '<th>Why it stands out</th></tr></thead><tbody>', *rows, '</tbody></table>',
+        '</section>',
+    ])
+
+
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
     links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -369,11 +395,15 @@ def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str 
             f'{_evidence_links(answer.get("evidence", []))}</div></div>'
         )
     story = []
+    confidence = {(f["detection"], f["timestamp"], f["user"]): f.get("confidence") for f in case["findings"]}
     for item in account["storyline"]:
+        c = confidence.get((item.get("detection"), item["timestamp"], account["user"]))
+        badge = (f' <span class="conf" title="{e("; ".join(c["because"]) or "no strong signal")}">'
+                 f'{round(c["value"] * 100)}% confident</span>') if c else ""
         story.append(
             f'<li class="sev-{e(item["severity"])}"><div class="when">{_time(item["timestamp"])}</div>'
             f'<div class="what"><span class="phase">{e(PHASE_LABEL.get(item["phase"], item["phase"]))}</span> '
-            f'<span class="sev">{e(item["severity"])}</span> <strong>{e(item["title"])}</strong>'
+            f'<span class="sev">{e(item["severity"])}</span> <strong>{e(item["title"])}</strong>{badge}'
             f'<p>{e(item["summary"])}</p>{_evidence_links(item["evidence"])}</div></li>'
         )
     fixes = []
@@ -802,6 +832,7 @@ section {{ background:var(--card); border:1px solid var(--line); border-radius:1
 .vtext {{ font-size:26px; font-weight:750; margin:2px 0 8px; }}
 .v-red {{ border-color:var(--red); }} .v-red .vtext, .pill.v-red {{ color:var(--red); }}
 .v-orange {{ border-color:var(--orange); }} .v-orange .vtext, .pill.v-orange {{ color:var(--orange); }}
+.conf {{ font-size:12px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }}
 .v-yellow {{ border-color:var(--yellow); }} .v-yellow .vtext, .pill.v-yellow {{ color:var(--yellow); }}
 .v-green {{ border-color:var(--green); }} .v-green .vtext, .pill.v-green {{ color:var(--green); }}
 .pill {{ font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }}

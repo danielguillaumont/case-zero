@@ -489,6 +489,9 @@ def _cmd_evaluate(args: argparse.Namespace) -> int:
         failures.append(f"precision {summary['precision']:.3f} < {args.min_precision}")
     if (summary["indicator_recall"] or 0) < args.min_indicator_recall:
         failures.append(f"attacker IP recall {summary['indicator_recall']:.3f} < {args.min_indicator_recall}")
+    calibration = (result.get("learning") or {}).get("calibration_error")
+    if args.max_calibration_error is not None and calibration is not None and calibration > args.max_calibration_error:
+        failures.append(f"calibration error {calibration:.3f} > {args.max_calibration_error}")
     if args.max_false_accounts is not None and summary["false_accounts"] > args.max_false_accounts:
         failures.append(f"{summary['false_accounts']} innocent accounts flagged > {args.max_false_accounts}")
     for failure in failures:
@@ -743,6 +746,8 @@ def build_parser() -> argparse.ArgumentParser:
     eval_cmd.add_argument("--min-precision", type=float, default=0.0, help="Fail below this finding precision (0-1).")
     eval_cmd.add_argument("--min-indicator-recall", type=float, default=0.0,
                           help="Fail below this share of true attacker IPs found (0-1).")
+    eval_cmd.add_argument("--max-calibration-error", type=float,
+                          help="Fail above this expected calibration error of finding confidence (0-1).")
     eval_cmd.add_argument("--max-false-accounts", type=int, help="Fail above this many innocent accounts flagged.")
     eval_cmd.set_defaults(func=_cmd_evaluate)
 

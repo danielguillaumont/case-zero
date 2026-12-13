@@ -24,7 +24,8 @@ from casezero.detections import (
 from casezero.enrich import Enricher, IpDatabase, load_overrides
 from casezero.coverage import measure, window_notes
 from casezero.trust import assess as assess_trust
-from casezero import exposure, mailflow
+from casezero import exposure, mailflow, risk
+from casezero.learn import Learner
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import SIGNIN_SOURCES, Event, Source
@@ -79,7 +80,7 @@ class TriageInput:
     feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
-SCHEMA_VERSION = "1.3"
+SCHEMA_VERSION = "1.4"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -198,6 +199,12 @@ def analyze(
     }
     _add_phished(blast, notify["people"], verdicts)
 
+    # Learned from this tenant's own logs: they order and explain, and never change a finding or a verdict.
+    learner = Learner(events, enricher)
+    confidence = risk.score(findings, baseline, enricher, learner, by_id)
+    serious_cited = {i for f in findings if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER["medium"] for i in f.evidence}
+    leads = learner.leads(serious_cited, {a["user"] for a in accounts if a["verdict"] != "no_evidence"})
+
     overall = accounts[0]["verdict"] if accounts else "no_evidence"
     summary = ingested.summary()
     cited = {event_id for f in findings for event_id in f.evidence}
@@ -207,6 +214,8 @@ def analyze(
             cited.update(answer.get("evidence", []))
     for linked in blast["accounts"]:
         cited.update(linked["evidence"])
+    for lead in leads:
+        cited.update(lead["evidence"])
     for message in traced:
         cited.add(message["event_id"])
         cited.update(message["trace_evidence"])
@@ -242,7 +251,8 @@ def analyze(
         "verdict": overall,
         "verdict_text": _verdict_text(overall, trust),
         "accounts": accounts,
-        "findings": [f.to_json() for f in findings],
+        "findings": [{**f.to_json(), "confidence": c} for f, c in zip(findings, confidence)],
+        "leads": leads,
         "suppressed": suppressed,
         "blast_radius": blast,
         "notify": notify,

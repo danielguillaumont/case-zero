@@ -31,7 +31,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.3"
+        "1.4"
       ]
     },
     "tool": {
@@ -761,6 +761,43 @@
           }
         }
       }
+    },
+    "leads": {
+      "type": "array",
+      "description": "Sessions no medium or high finding cites that the tenant's learned profiles find very unusual. Not findings.",
+      "items": {
+        "type": "object",
+        "required": [
+          "user",
+          "ip",
+          "start",
+          "end",
+          "bits",
+          "reasons",
+          "chain",
+          "evidence"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bits": {
+            "type": "number"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -817,6 +854,31 @@
         },
         "facts": {
           "type": "object"
+        },
+        "confidence": {
+          "type": "object",
+          "description": "Calibrated probability that the finding rests on attacker activity, with the inputs and reasons. Orders and explains; never changes the finding.",
+          "required": [
+            "value",
+            "because",
+            "inputs"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "because": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "inputs": {
+              "type": "object"
+            }
+          }
         }
       }
     }

@@ -92,7 +92,7 @@ jobs:
       - name: Held-out scoreboard (100 randomized seeds per scenario)
         shell: bash
         run: |
-          case-zero evaluate --seeds 1001-1100 --out "$RUNNER_TEMP/scoreboard.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0
+          case-zero evaluate --seeds 1001-1100 --out "$RUNNER_TEMP/scoreboard.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0 --max-calibration-error 0.05
       - name: Noisy-tenant scoreboard (VPN, travel, carrier churn, shared mailboxes, service accounts, resets)
         run: |
           case-zero evaluate --seeds 2001-2050 --noise --out "$RUNNER_TEMP/noisy.md" --min-detection 0.95 --min-precision 0.95 --min-indicator-recall 0.95 --max-false-accounts 0
@@ -168,7 +168,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install -e . pyinstaller
-          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" --add-data "src/casezero/click.py;casezero" src/casezero/__main__.py
+          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" --add-data "src/casezero/click.py;casezero" --add-data "src/casezero/risk_model.json;casezero" src/casezero/__main__.py
           dist/case-zero.exe --version
           dist/case-zero.exe demo --out "$RUNNER_TEMP/demo"
           test -s "$RUNNER_TEMP/demo/report/report.html"
