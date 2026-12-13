@@ -145,6 +145,28 @@ The same checks run before anything goes wrong. `case-zero posture` reads the se
 
 ![v18: the root cause, confirmed by the tenant's own settings](docs/screenshots/v18-root-cause.png)
 
+## Who must be told, and by when
+
+An incident starts legal clocks. `case-zero clocks` computes every deadline from the moment you became aware:
+
+* GDPR and UK GDPR;
+* the NIS2 early warning, notification and final report;
+* DORA's 4-hour initial notification, with its weekend rule;
+* the SEC's four business days, which skip federal holidays;
+* NYDFS's 72 hours;
+* HIPAA's 60 days.
+
+Each deadline comes with a fact sheet filled from the case. Every fact cites its records, and anything the evidence can't support is left blank in bold for a person to fill in.
+
+```powershell
+case-zero clocks .\report --aware 2026-12-13T09:00 --tz Europe/Paris --regimes gdpr,nis2,dora
+case-zero review .\report
+```
+
+`case-zero review` drafts the post-incident review. It holds an executive timeline from the phishing page to the cleanup check, with time to detect and time to respond, plus the root cause and the NIST CSF 2.0 Respond and Recover outcomes, each marked met, partial or open from the records. Every triage also writes `attack-layer.json` for the MITRE ATT&CK Navigator. Details are in [docs/reporting.md](docs/reporting.md).
+
+![v19: reporting clocks and the post-incident review](docs/screenshots/v19-clocks.png)
+
 ## Follow the money
 
 BEC is payment fraud, and money can often be recalled only in the first 24 to 72 hours. With a message trace in the evidence, the report opens a **Money at risk** section and writes `counterparties.csv`:
@@ -600,7 +622,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, v17 runs the whole triage in a browser tab, and v18 names the root cause and checks the tenant's settings against it. Next: reporting clocks and scale ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, v17 runs the whole triage in a browser tab, v18 names the root cause and checks the tenant's settings against it, and v19 adds the reporting clocks, the post-incident review and an ATT&CK layer. Next: scale and polish ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
 
 ## Security
 

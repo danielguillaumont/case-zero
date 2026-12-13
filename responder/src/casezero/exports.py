@@ -179,6 +179,9 @@ def write_all(case: dict[str, Any], out) -> list[str]:
     from casezero.hunt import markdown as hunting
 
     files["hunting.md"] = hunting(case)
+    from casezero.attack import layer_json
+
+    files["attack-layer.json"] = layer_json(case)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8", newline="")
     from casezero.handoff import write_all as handoff
