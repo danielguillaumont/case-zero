@@ -432,7 +432,7 @@ def _click(case: dict[str, Any]) -> str:
             f'<li>Visited <code>{e(defang(c["url"] or c["host"]))}</code> at {_time(c["visited"])}, '
             f'{e(str(c.get("minutes_before_signin")))} minutes before the sign-in from <code>{e(c.get("signin_ip") or "?")}</code>.</li>'
             f'<li>Why it looks like phishing: {e("; ".join(c.get("reasons") or []))}.</li>{mail}{also}'
-            f'<li>Evidence: {_evidence_links(c["evidence"], 6)}</li></ul>')
+            f'</ul>{_evidence_links(c["evidence"], 6)}')
     parts.append('</section>')
     return "\n".join(parts)
 
