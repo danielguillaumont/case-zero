@@ -73,8 +73,9 @@ V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
 V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
 V6_SCENARIOS = ("dormant_rule",)
 V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see casezero.synth.google
-SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS
-CLEAN_SCENARIOS = ("clean", "gws_clean")
+OKTA_SCENARIOS = ("okta_clean", "okta_push")  # Microsoft 365 federated to Okta, see casezero.synth.okta
+SCENARIOS = V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS
+CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean")
 
 
 def _iso(moment: datetime) -> str:
@@ -735,10 +736,44 @@ def _dormant_rule(tenant: Tenant, victim: str) -> dict[str, Any]:
     }
 
 
+def _okta_push(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """Okta is the identity provider: push bombing at Okta, then a federated session into the mailbox."""
+    ip = "192.0.2.120"
+    agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15"
+    t0 = START + timedelta(days=9, hours=tenant.rng.randint(4, 9), minutes=tenant.rng.randint(0, 59))
+    first = tenant.signin(t0, victim, ip, agent, app="OfficeHome", auth_requirement="multiFactorAuthentication",
+                          mfa_method="Federated MFA", label="malicious")
+    rule = tenant.ual_record(
+        t0 + timedelta(minutes=12), victim, "New-InboxRule", record_type=1, ip=ip, ClientInfoString="Client=OWA",
+        ObjectId=f"{victim}\\..", Parameters=[{"Name": "Name", "Value": ".."}, {"Name": "SubjectOrBodyContainsWords",
+                                                                               "Value": "invoice;payment;wire"},
+                                              {"Name": "MoveToFolder", "Value": "RSS Subscriptions"},
+                                              {"Name": "MarkAsRead", "Value": "True"}],
+        label="malicious")
+    forward = tenant.ual_record(
+        t0 + timedelta(minutes=18), victim, "Set-Mailbox", record_type=1, ip=ip, ClientInfoString="Client=OWA",
+        ObjectId=victim, Parameters=[{"Name": "Identity", "Value": victim},
+                                     {"Name": "ForwardingSmtpAddress", "Value": "smtp:ap-desk@remit-pay.example"},
+                                     {"Name": "DeliverToMailboxAndForward", "Value": "True"}],
+        label="malicious")
+    return {
+        "technique": "Okta push fatigue, then a federated Microsoft 365 session",
+        "first_malicious_signin": first,
+        "federated_signins": [first],
+        "attacker_ips": [ip],
+        "okta": {"denied_pushes": tenant.rng.randint(5, 12),
+                 "factor": tenant.rng.choice([None, "OKTA_VERIFY_PUSH", "SMS", "GOOGLE_OTP"])},
+        "persistence": [{"type": "inbox_rule", "record_id": rule, "detail": "hides payment mail"},
+                        {"type": "external_forwarding", "record_id": forward, "detail": "ap-desk@remit-pay.example"}],
+        "actions": [],
+        "start": _iso(t0),
+    }
+
+
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
     "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
-    "dormant_rule": _dormant_rule,
+    "dormant_rule": _dormant_rule, "okta_push": _okta_push, "okta_clean": lambda tenant, victim: None,
 }
 
 
@@ -766,7 +801,7 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     victims = [upn for upn in context["profiles"] if upn != context["traveller"]]
     victim = tenant.rng.choice(victims)
 
-    attack = ATTACKS[scenario](tenant, victim) if scenario != "clean" else None
+    attack = ATTACKS[scenario](tenant, victim) if scenario not in ("clean",) else None
     ip_context = IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT
     if randomize and attack:
         from casezero.synth.variants import randomize as redraw
@@ -815,6 +850,14 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         config.write(rules, mailboxes, evidence)
         truth["mailbox_snapshot"] = {"rules": len(rules), "mailboxes": len(mailboxes)}
         truth["counts"]["mailbox_state"] = len(rules) + len(mailboxes)
+    if scenario in OKTA_SCENARIOS:
+        from casezero.synth import okta
+
+        log = okta.build(tenant.signins, attack, ip_context, random.Random(f"okta:{scenario}:{seed}"))
+        okta.write(log, evidence)
+        truth["malicious_record_ids"] = {**truth["malicious_record_ids"], "okta": log.malicious}
+        truth["benign_control_record_ids"] = {**truth["benign_control_record_ids"], "okta": log.benign_controls}
+        truth["counts"]["okta"] = len(log.records)
     if endpoint:
         from casezero.synth.endpoint import write_timeline
 

@@ -8,6 +8,7 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 - **Google Workspace.** Case Zero reads Admin SDK Reports API activity (`login`, `user_accounts`, `token`, `admin`) as API JSON or GAM `report` CSV. Sign-in checks run on Google logins, and five new checks cover Google's own risk warnings, out-of-domain forwarding, Gmail-scoped app grants, app token use from unfamiliar infrastructure, and recovery or 2-step verification changes. Coverage, limitations, remediation and hunting queries follow the platform the evidence comes from. `collect --platform google` reads the same reports with an access token from `CASEZERO_GOOGLE_TOKEN`.
 - New synthetic scenarios `gws_clean`, `gws_aitm` and `gws_oauth`, graded on held-out seeds with the rest.
+- **Okta in front of Microsoft 365.** The Okta System Log (API JSON or the admin console CSV) joins the case as a sign-in source. Three checks: push fatigue followed by success, Okta's own risk and proxy flags, and a new factor or password change from an unfamiliar place. Okta-fronted accounts get "clear Okta sessions and reset factors" as their first remediation step, the MFA answer explains the federated path, and hunting adds System Log searches. `collect --platform okta --org <url>` reads the log with a token from `CASEZERO_OKTA_TOKEN`. New synthetic scenarios `okta_clean` and `okta_push`.
 
 ### Changed
 

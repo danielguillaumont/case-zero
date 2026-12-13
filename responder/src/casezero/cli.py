@@ -143,7 +143,14 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
 
 def _cmd_collect(args: argparse.Namespace) -> int:
     try:
-        if args.platform == "google":
+        if args.platform == "okta":
+            import os
+
+            from casezero.collect_okta import TOKEN_ENV as OKTA_TOKEN, collect_okta
+
+            manifest = collect_okta(Path(args.out), args.days, args.org or "", os.environ.get(OKTA_TOKEN, ""),
+                                    urllib_transport)
+        elif args.platform == "google":
             import os
 
             from casezero.collect_google import TOKEN_ENV, collect_google
@@ -390,9 +397,10 @@ def build_parser() -> argparse.ArgumentParser:
     triage_cmd.set_defaults(func=_cmd_triage)
 
     collect_cmd = commands.add_parser("collect", help="Pull the logs from Microsoft Graph (read-only, device code sign-in).")
-    collect_cmd.add_argument("--platform", choices=("microsoft365", "google"), default="microsoft365",
-                             help="microsoft365 (device code sign-in) or google (Reports API, token from "
-                                  "CASEZERO_GOOGLE_TOKEN).")
+    collect_cmd.add_argument("--platform", choices=("microsoft365", "google", "okta"), default="microsoft365",
+                             help="microsoft365 (device code sign-in), google (Reports API, token from "
+                                  "CASEZERO_GOOGLE_TOKEN) or okta (System Log, token from CASEZERO_OKTA_TOKEN).")
+    collect_cmd.add_argument("--org", help="Okta org URL for --platform okta, e.g. https://acme.okta.com.")
     collect_cmd.add_argument("--tenant", help="Microsoft 365 tenant ID or primary domain, e.g. contoso.onmicrosoft.com.")
     collect_cmd.add_argument("--days", type=int, default=30, help="How far back to collect (1-180, default 30).")
     collect_cmd.add_argument("--user", action="append", help="Limit to these UPNs (repeatable). Default: every user.")

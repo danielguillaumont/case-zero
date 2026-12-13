@@ -443,6 +443,11 @@ def _first_access(user_events, attacker_ips, high_initial, findings) -> dict[str
 
 def _mfa_bypass(findings) -> dict[str, Any]:
     ids = {f.detection: f for f in findings if f.severity in ("high", "medium")}
+    if "okta.push_fatigue" in ids:
+        f = ids["okta.push_fatigue"]
+        return {"answer": f"Okta push fatigue: the user approved an Okta Verify push after {f.facts['failed_prompts']} "
+                          "denied or failed prompts. Okta is the identity provider, so Entra only saw the finished "
+                          "federated sign-in.", "evidence": f.evidence}
     if "signin.mfa_fatigue" in ids:
         f = ids["signin.mfa_fatigue"]
         return {"answer": f"MFA fatigue: the user approved a push after {f.facts['failed_prompts']} failed prompts.",
@@ -589,6 +594,12 @@ def _remediation(user: str | None, findings: list[Finding], attacker_ips: list[s
          "command": f"Update-MgUser -UserId '{who}' -PasswordProfile @{{ForceChangePasswordNextSignIn=$true; Password='<new>'}}"},
     ]
     detections = {f.detection: f for f in findings if f.severity in ("high", "medium")}
+    if any(d.startswith("okta.") for d in detections):
+        steps.insert(0, {"step": "Clear the user's Okta sessions and reset their factors",
+                         "why": "The attacker's Okta session and any factor they enrolled sign them straight back in to "
+                                "Microsoft 365.",
+                         "command": f"# Okta Admin Console > Directory > People > {who} > More Actions > Clear User "
+                                    "Sessions, then Reset Multifactor (or DELETE /api/v1/users/<id>/sessions)"})
     for f in findings:
         if f.detection in ("mailbox.suspicious_inbox_rule", "mailbox.rule_in_place") and f.severity in ("high", "medium"):
             steps.append({"step": f"Remove inbox rule '{f.facts.get('rule_name')}'", "why": "It hides or diverts mail.",
@@ -637,7 +648,7 @@ def _limitations(ingested: IngestResult, events, skipped, findings, enricher) ->
     for source in summary["missing_sources"]:
         label = {"ual": "Unified Audit Log", "entra_signin": "Entra sign-in logs", "entra_audit": "Entra audit logs",
                  "google_login": "Google Workspace login audit",
-                 "google_audit": "Google Workspace account and token audit"}[source]
+                 "google_audit": "Google Workspace account and token audit", "okta": "Okta System Log"}[source]
         affected = [s["title"] for s in skipped if source in s["missing_sources"]]
         notes.append({"topic": f"No {label} provided",
                       "detail": "These checks could not run: " + "; ".join(affected) + "." if affected else f"No {label} in the evidence."})

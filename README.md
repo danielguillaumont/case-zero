@@ -118,6 +118,22 @@ case-zero collect --platform google --days 30 --triage
 
 The token stays in the environment variable and is never written to disk. Remediation steps point to the Admin console, and the hunting section gives Reports API calls for the attacker's addresses and apps. Google's login audit carries no device or user agent, so a login from a new residential country alone stays low: the report says travel can't be ruled out. Which messages were read isn't in these logs either, and the report says so.
 
+## Okta in front of Microsoft 365
+
+When Okta is the identity provider, the phishing, the push spam and the new factor happen at Okta, and Entra only sees the finished federated sign-in. Add the Okta System Log (the `/api/v1/logs` JSON, or the admin console CSV) to the same evidence folder and Case Zero joins the two by user and time, so the storyline starts at the real first access. Three Okta checks run beside the sign-in checks:
+
+* **Okta push fatigue followed by success:** five or more denied pushes in ten minutes, then an approval.
+* **Okta flagged the sign-in:** Okta's own high risk or suspected threat, or an anonymizing proxy.
+* **New Okta MFA factor or password change from an unfamiliar place.**
+
+```powershell
+$env:CASEZERO_OKTA_TOKEN = '<read-only admin API token>'
+case-zero collect --platform okta --org https://acme.okta.com --days 30 --out .\case
+case-zero collect --tenant contoso.onmicrosoft.com --days 30 --out .\case --triage
+```
+
+The first step for an Okta-fronted account becomes clearing its Okta sessions and resetting its factors, because they sign the attacker straight back in to Microsoft 365.
+
 ## Tune it to the tenant
 
 A company VPN, a planned trip or a sanctioned backup service can look like an attacker. Describe them once in an [allowlist](docs/examples/allow.example.toml) and pass it with `--allow allow.toml`:
