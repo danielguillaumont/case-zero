@@ -4,11 +4,14 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [20.1.0] - 2026-12-13
+
+A brand of its own, and the site goes live.
+
 ### Changed
 
 - **A brand of its own.** Case Zero now looks like an evidence file instead of a generic security dashboard: a logo built on forensic evidence marker zero, ink and bone paper with one marker yellow, Archivo and IBM Plex Mono served from the site, numbered sections, and a real finding from the demo tenant as the hero. The site is redesigned on it and the engine is unchanged. Logos, colors, type and voice are in [docs/brand](docs/brand/README.md), with a new social card.
 - **The incident report, sweep page and local app carry the brand too:** the marker logo, ink and bone in light and dark themes, condensed headlines, the verdict as a stamp, and monospace for records. They stay single self-contained files that load nothing, so they use the brand fonts where installed and close system fonts elsewhere.
-
 - **The site is live.** [case-zero-nine.vercel.app](https://case-zero-nine.vercel.app) now serves the Case Zero site and the in-browser lab, built from `main`, in place of the v2 SOC simulator. `frontend/` is the deploy root: it builds `site/`, checks the bundled version and serves the static files with headers that stop framing. The Frontend Build CI job runs the same build. v2 stays in the history and its release.
 
 ### Fixed
