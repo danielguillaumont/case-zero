@@ -80,7 +80,7 @@ table.evidence tr:target td { background:var(--hit); }
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 11:35:00 UTC to 2026-11-15 17:53:00 UTC &middot; 1,143 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 11:35:00 UTC to 2026-11-15 22:01:00 UTC &middot; 1,155 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
@@ -97,7 +97,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section class="coverage" id="coverage"><h2>What the evidence covers</h2>
 <p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
 <table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
-<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>153 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>600 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>5 records, 2026-11-03 to 2026-11-12</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>288 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>196 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>372 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>5 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>153 of 153 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+<tbody><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>600 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>153 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>5 records, 2026-11-03 to 2026-11-12</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>288 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>196 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>384 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>5 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>153 of 153 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
 
 </section>
 <section id="timeline"><h2>Attack timeline</h2>
@@ -115,7 +115,7 @@ table.evidence tr:target td { background:var(--hit); }
 <li id="step-2" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="initial_access" data-severity="high" data-source="entra_signin" data-text="jordan.patel@northwind-dental.example sign-in from unfamiliar hosting or vpn infrastructure 1 successful sign-in(s) from 192.0.2.44, example vps cloud (as64511), br, hosting/vpn, which this user has not used before. initial_access entra_signin 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 signin"><div class="when">2026-11-12 07:21:00 UTC<a class="anchor" href="#step-2" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>1 successful sign-in(s) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:ffd0d9af57648f2b">ffd0d9af</a></div></div></li>
 <li id="step-3" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="entra_audit" data-text="jordan.patel@northwind-dental.example new mfa method registered user registered security info (microsoft authenticator) from 192.0.2.44, example vps cloud (as64511), br, hosting/vpn, which is unusual for this user. persistence entra_audit 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 user registered security info"><div class="when">2026-11-12 07:28:00 UTC<a class="anchor" href="#step-3" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>New MFA method registered</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a></div></div></li>
 <li id="step-4" class="sev-high" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="ual" data-text="jordan.patel@northwind-dental.example mailbox forwarding to an external address all mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice. persistence ual 192.0.2.44 client=owa set-mailbox"><div class="when">2026-11-12 07:35:00 UTC<a class="anchor" href="#step-4" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mailbox forwarding to an external address</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></li>
-<li id="step-5" class="sev-low" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="low" data-source="mailbox_state" data-text="jordan.patel@northwind-dental.example mailbox forwarding still in place all mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. the change is in these logs. persistence mailbox_state mailboxforwardingstate"><div class="when">2026-11-15 17:53:00 UTC<a class="anchor" href="#step-5" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Mailbox forwarding still in place</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:3ea8eb6407f3f796">3ea8eb64</a></div></div></li>
+<li id="step-5" class="sev-low" data-account="jordan.patel@northwind-dental.example" data-phase="persistence" data-severity="low" data-source="mailbox_state" data-text="jordan.patel@northwind-dental.example mailbox forwarding still in place all mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. the change is in these logs. persistence mailbox_state mailboxforwardingstate"><div class="when">2026-11-15 22:01:00 UTC<a class="anchor" href="#step-5" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Mailbox forwarding still in place</strong> <a class="who" href="#acct-1">jordan.patel@northwind-dental.example</a><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:3ea8eb6407f3f796">3ea8eb64</a></div></div></li>
 </ol>
 <p class="none muted" hidden>No step matches these filters.</p>
 </section>
@@ -128,7 +128,7 @@ table.evidence tr:target td { background:var(--hit); }
 <div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">New MFA method registered: User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.; Mailbox forwarding to an external address: All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
 <div class="qa"><div class="q">What did they touch?</div><div class="a">No mail, file or send activity attributed to the attacker.</div></div>
 <div class="qa"><div class="q">What did they read?</div><div class="a">No MailItemsAccessed records attributed to the attacker.</div></div>
-<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-12T07:35:00Z, 82h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-12T07:35:00Z, 86h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></div>
 </div>
 <h3>What happened, in order</h3>
 <ol class="story">
@@ -136,7 +136,7 @@ table.evidence tr:target td { background:var(--hit); }
 <li class="sev-high"><div class="when">2026-11-12 07:21:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong><p>1 successful sign-in(s) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:ffd0d9af57648f2b">ffd0d9af</a></div></div></li>
 <li class="sev-high"><div class="when">2026-11-12 07:28:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>New MFA method registered</strong><p>User registered security info (Microsoft Authenticator) from 192.0.2.44, Example VPS Cloud (AS64511), BR, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_audit:323ec02ac8562abf">323ec02a</a></div></div></li>
 <li class="sev-high"><div class="when">2026-11-12 07:35:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Mailbox forwarding to an external address</strong><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy in the mailbox, so the user won&#x27;t notice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:a5da48795811d234">a5da4879</a></div></div></li>
-<li class="sev-low"><div class="when">2026-11-15 17:53:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Mailbox forwarding still in place</strong><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:3ea8eb6407f3f796">3ea8eb64</a></div></div></li>
+<li class="sev-low"><div class="when">2026-11-15 22:01:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Mailbox forwarding still in place</strong><p>All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:3ea8eb6407f3f796">3ea8eb64</a></div></div></li>
 </ol>
 
 <h3>Normal for this user vs the attacker</h3>
@@ -160,6 +160,7 @@ table.evidence tr:target td { background:var(--hit); }
 </ol>
 </section>
 
+
 <section id="blast"><h2>Blast radius</h2>
 <p>Case Zero took every indicator confirmed on jordan.patel@northwind-dental.example (<code>192[.]0[.]2[.]44</code>) and searched every other account in these logs for it.</p>
 <p>No other account in these logs touched the attacker's infrastructure or apps.</p>
@@ -171,6 +172,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
 <tr><td><code>192[.]0[.]2[.]44</code></td><td>Example VPS Cloud</td><td>AS64511</td><td>BR</td><td>yes</td></tr>
+<tr><td><code>203[.]0[.]113[.]50</code></td><td>Example Hotel Wi-Fi</td><td>AS64502</td><td>US</td><td>no</td></tr>
 </tbody></table>
 <ul><li>Forwarding address <code>records-archive[@]mailbox[.]example</code></li></ul></section>
 <section id="hunt"><h2>Hunt past the export</h2>
@@ -539,6 +541,68 @@ EmailEvents
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;9ca5c2bd-805e-48bb-bbe7-e75b9fea053b&quot;
 }</pre></details></td></tr>
+<tr id="ev-entra_signin:9d17337b24d9b986" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;6251e762-5bdc-4baa-adbe-d087ebc9eb06&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;27e8a033-ed53-4fa4-b00d-0f24a46074f1&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;3b88b532-cb62-47ce-b2b6-37802447fc52&quot;
+}"><td>2026-11-09 13:11:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:72<br><span class="muted">record fb404240-6a9f-461e-ab7d-d4db28977354<br>sha256 9d17337b24d9b986&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;6251e762-5bdc-4baa-adbe-d087ebc9eb06&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;27e8a033-ed53-4fa4-b00d-0f24a46074f1&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;3b88b532-cb62-47ce-b2b6-37802447fc52&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:a32abbee550378c1" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;0c34ee58-2f2e-42e9-8c7c-b37bc5b3ab49&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;27e8a033-ed53-4fa4-b00d-0f24a46074f1&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;75cddf97-2877-4f6c-b2f4-62a0524cd358&quot;
+}"><td>2026-11-10 13:23:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:89<br><span class="muted">record b4bc987c-8b09-49b4-8780-e6c41027d3d6<br>sha256 a32abbee550378c1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;0c34ee58-2f2e-42e9-8c7c-b37bc5b3ab49&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;27e8a033-ed53-4fa4-b00d-0f24a46074f1&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;75cddf97-2877-4f6c-b2f4-62a0524cd358&quot;
+}</pre></details></td></tr>
 <tr id="ev-entra_signin:b74cc0de5ed450f9" data-text="signin jordan.patel@northwind-dental.example 192.0.2.44 mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 safari/537.36 officehome entra_signin {
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
   &quot;asn&quot;: 64511,
@@ -645,7 +709,7 @@ EmailEvents
   ],
   &quot;kind&quot;: &quot;mailbox_forwarding&quot;,
   &quot;snapshot&quot;: true
-}"><td>2026-11-15 17:53:00 UTC</td><td>mailbox_state</td><td>MailboxForwardingState</td><td>jordan.patel@northwind-dental.example</td><td></td><td><code>MailboxConfiguration/Mailboxes.csv</code> line:4<br><span class="muted">record <br>sha256 3ea8eb6407f3f796&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-15 22:01:00 UTC</td><td>mailbox_state</td><td>MailboxForwardingState</td><td>jordan.patel@northwind-dental.example</td><td></td><td><code>MailboxConfiguration/Mailboxes.csv</code> line:4<br><span class="muted">record <br>sha256 3ea8eb6407f3f796&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;deliver_and_forward&quot;: true,
   &quot;forward_to&quot;: [
     &quot;records-archive@mailbox.example&quot;
@@ -677,12 +741,12 @@ EmailEvents
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
 </tbody></table>
-<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-15 17:53:00 UTC jordan.patel@northwind-dental.example: All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</li></ul>
+<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-09 13:11:00 UTC riley.martin@northwind-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, Example Hotel Wi-Fi (AS64502), US using the user&#x27;s usual device or client, consistent with travel.</li><li>2026-11-15 22:01:00 UTC jordan.patel@northwind-dental.example: All mail for jordan.patel@northwind-dental.example is forwarded to records-archive@mailbox.example while keeping a copy, so the user won&#x27;t notice. The change is in these logs.</li></ul>
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>c94a01e83f857bbfe6a3121d864bf9eb891c33c6386a38f9336ecb2de1c5113f</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>5</td><td>5</td><td><code>066300a5ac8eab13e5ae71b794f8f00e7e09e81ebab4d83183b65761fc46429b</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>e2e76d6e2501a77a19b26721ac21dce69bfeae592ad5868c54e01b8104828232</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>372</td><td>372</td><td><code>4970e746ce329dbde4121ed544c2488f0813d9a0a8d6a7a5f665b70363daaa35</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>153</td><td>153</td><td><code>fa1a564678f243e3d9a6b3023ea7d3918c106ad2eba0400ae2720461290267c3</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>600</td><td>600</td><td><code>7bf4fe409c732e1b77deecd0294bee519898ae12b8f9f070e153d11387cf93b9</code></td></tr></tbody></table>
-<p>Produced by case-zero 6.0.0, detection pack <code>e12d1c0dc436ed1a</code>. Case fingerprint <code>61098f9bf56630ed7561105602ead6b12ddea856fe88e99582b516db556c3578</code>. Running the same version on the same files produces the same fingerprint.</p>
-<details><summary>Checks that ran (22)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>5</td><td>5</td><td><code>c94a01e83f857bbfe6a3121d864bf9eb891c33c6386a38f9336ecb2de1c5113f</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>5</td><td>5</td><td><code>066300a5ac8eab13e5ae71b794f8f00e7e09e81ebab4d83183b65761fc46429b</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>e2e76d6e2501a77a19b26721ac21dce69bfeae592ad5868c54e01b8104828232</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>384</td><td>384</td><td><code>cbbe600f338d43c16cd2694eab03c95455eb15065103504411ff8f612ad98492</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>153</td><td>153</td><td><code>fa1a564678f243e3d9a6b3023ea7d3918c106ad2eba0400ae2720461290267c3</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>600</td><td>600</td><td><code>7bf4fe409c732e1b77deecd0294bee519898ae12b8f9f070e153d11387cf93b9</code></td></tr></tbody></table>
+<p>Produced by case-zero 7.0.0, detection pack <code>731388e6bd479a6a</code>. Case fingerprint <code>3d0fd5b785a6427b06e999a6567f6712de9af26858901a5a0c885c0e2389589b</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (30)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>

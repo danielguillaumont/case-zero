@@ -4,6 +4,10 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-13
+
+v7 takes Case Zero past Microsoft-only tenants and past the mailbox to the money. It triages Google Workspace from the Reports API. It reads the Okta System Log when Okta is the identity provider in front of Microsoft 365. It lists who to call about payments and finds lookalike domains in the mail flow, even when no mailbox was taken. And it writes a signed chain-of-custody record an insurer or lawyer can check. The plan is in [docs/roadmap/v7-plan.md](docs/roadmap/v7-plan.md).
+
 ### Added
 
 - **Google Workspace.** Case Zero reads Admin SDK Reports API activity (`login`, `user_accounts`, `token`, `admin`) as API JSON or GAM `report` CSV. Sign-in checks run on Google logins, and five new checks cover Google's own risk warnings, out-of-domain forwarding, Gmail-scoped app grants, app token use from unfamiliar infrastructure, and recovery or 2-step verification changes. Coverage, limitations, remediation and hunting queries follow the platform the evidence comes from. `collect --platform google` reads the same reports with an access token from `CASEZERO_GOOGLE_TOKEN`.

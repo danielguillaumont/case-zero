@@ -75,12 +75,12 @@ table.evidence tr:target td { background:var(--hit); }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } #hunt { display:none; } a.ev { background:none; } }
 </style></head><body>
-<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">quinn.larsen</a><a href="#notify">Warn</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">quinn.larsen</a><a href="#money">Money</a><a href="#notify">Warn</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main>
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
-<p class="muted">Logs from 2026-11-02 01:31:00 UTC to 2026-11-15 20:25:00 UTC &middot; 1,128 events &middot; 8 accounts</p>
+<p class="muted">Logs from 2026-11-02 01:31:00 UTC to 2026-11-15 18:31:00 UTC &middot; 1,144 events &middot; 8 accounts</p>
 </header>
 <section class="verdict v-red">
 <div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
@@ -97,7 +97,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section class="coverage" id="coverage"><h2>What the evidence covers</h2>
 <p class="muted">Some evidence is missing or thin. Read the items marked below before relying on a negative answer.</p>
 <table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
-<tbody><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>118 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>608 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>4 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>280 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>207 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>386 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>4 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>118 of 118 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
+<tbody><tr><td>Unified Audit Log</td><td><span class="pill v-green">OK</span></td><td>608 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra sign-in logs</td><td><span class="pill v-green">OK</span></td><td>118 records, 2026-11-02 to 2026-11-13</td></tr><tr><td>Entra audit logs</td><td><span class="pill v-green">OK</span></td><td>4 records, 2026-11-03 to 2026-11-11</td></tr><tr><td>Mailbox reads (MailItemsAccessed)</td><td><span class="pill v-green">OK</span></td><td>280 records, so the report can say which messages were read.</td></tr><tr><td>Sent mail (Send)</td><td><span class="pill v-green">OK</span></td><td>207 records.</td></tr><tr><td>Message trace</td><td><span class="pill v-green">OK</span></td><td>402 records, 2026-11-02 to 2026-11-15, so recipients of the attacker&#x27;s mail can be listed.</td></tr><tr><td>Mailbox configuration</td><td><span class="pill v-green">OK</span></td><td>4 inbox rule(s) and 8 mailbox record(s), so footholds older than the logs can be found.</td></tr><tr><td>Sign-in network (ASN)</td><td><span class="pill v-green">OK</span></td><td>118 of 118 sign-ins carry an ASN.</td></tr><tr><td>Sign-in protocol</td><td><span class="pill v-yellow">Check</span></td><td>No authenticationProtocol field (export from the Graph beta endpoint), so device code phishing can only be seen from the app used.</td></tr></tbody></table>
 
 </section>
 <section id="timeline"><h2>Attack timeline</h2>
@@ -117,7 +117,7 @@ table.evidence tr:target td { background:var(--hit); }
 <li id="step-4" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example inbox rule that hides or diverts mail new-inboxrule &#x27;.&#x27;: moves mail to &#x27;rss feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. created from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn, which is unusual for this user. persistence ual 192.0.2.10 client=owa new-inboxrule"><div class="when">2026-11-11 02:20:00 UTC<a class="anchor" href="#step-4" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbox rule that hides or diverts mail</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>New-InboxRule &#x27;.&#x27;: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. Created from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
 <li id="step-5" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="collection" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example bulk mailbox access from an unfamiliar source 18 mailbox read operations in 6 minutes from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn via client=owa. collection ual 192.0.2.10 client=owa mailitemsaccessed"><div class="when">2026-11-11 02:22:00 UTC<a class="anchor" href="#step-5" title="Link to this step">#</a></div><div class="what"><span class="phase">Collection</span> <span class="sev">high</span> <strong>Bulk mailbox access from an unfamiliar source</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>18 mailbox read operations in 6 minutes from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN via Client=OWA.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:0d0b46b7f8993b51">0d0b46b7</a> <a class="ev" href="#ev-ual:133d234a45846a60">133d234a</a> <a class="ev" href="#ev-ual:79ef8a699d4ce320">79ef8a69</a> <a class="ev" href="#ev-ual:bd6aa8ced46f1b7f">bd6aa8ce</a> <a class="ev" href="#ev-ual:2d4c040eed4ff20c">2d4c040e</a> <a class="ev" href="#ev-ual:5942cdb1e4bc4cca">5942cdb1</a> <span class="muted">+12 more</span></div></div></li>
 <li id="step-6" class="sev-high" data-account="quinn.larsen@northwind-dental.example" data-phase="impact" data-severity="high" data-source="ual" data-text="quinn.larsen@northwind-dental.example email sent from an unfamiliar source 3 message(s) sent from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn, including payment-related subjects: updated banking details for outstanding invoice. impact ual 192.0.2.10 client=owa send"><div class="when">2026-11-11 02:53:00 UTC<a class="anchor" href="#step-6" title="Link to this step">#</a></div><div class="what"><span class="phase">Impact</span> <span class="sev">high</span> <strong>Email sent from an unfamiliar source</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>3 message(s) sent from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, including payment-related subjects: Updated banking details for outstanding invoice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:ea22d80a19b0bef7">ea22d80a</a> <a class="ev" href="#ev-ual:e08f338236d6e33e">e08f3382</a> <a class="ev" href="#ev-ual:700aab79c8e20c15">700aab79</a></div></div></li>
-<li id="step-7" class="sev-low" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="low" data-source="mailbox_state ual" data-text="quinn.larsen@northwind-dental.example hiding or forwarding inbox rule still in place rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;rss feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. it was created or changed in these logs (new-inboxrule). persistence mailbox_state ual 192.0.2.10 client=owa inboxrulestate new-inboxrule"><div class="when">2026-11-15 20:25:00 UTC<a class="anchor" href="#step-7" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Hiding or forwarding inbox rule still in place</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:d8dd2696d0c2ef74">d8dd2696</a> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
+<li id="step-7" class="sev-low" data-account="quinn.larsen@northwind-dental.example" data-phase="persistence" data-severity="low" data-source="mailbox_state ual" data-text="quinn.larsen@northwind-dental.example hiding or forwarding inbox rule still in place rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;rss feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. it was created or changed in these logs (new-inboxrule). persistence mailbox_state ual 192.0.2.10 client=owa inboxrulestate new-inboxrule"><div class="when">2026-11-15 18:31:00 UTC<a class="anchor" href="#step-7" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Hiding or forwarding inbox rule still in place</strong> <a class="who" href="#acct-1">quinn.larsen@northwind-dental.example</a><p>Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:d8dd2696d0c2ef74">d8dd2696</a> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
 </ol>
 <p class="none muted" hidden>No step matches these filters.</p>
 </section>
@@ -130,7 +130,7 @@ table.evidence tr:target td { background:var(--hit); }
 <div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">Inbox rule that hides or diverts mail: New-InboxRule &#x27;.&#x27;: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. Created from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this user.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></div>
 <div class="qa"><div class="q">What did they touch?</div><div class="a">18 mailbox read operation(s), 3 email(s) sent (payment-related: Updated banking details for outstanding invoice).<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:0d0b46b7f8993b51">0d0b46b7</a> <a class="ev" href="#ev-ual:133d234a45846a60">133d234a</a> <a class="ev" href="#ev-ual:79ef8a699d4ce320">79ef8a69</a> <a class="ev" href="#ev-ual:bd6aa8ced46f1b7f">bd6aa8ce</a> <a class="ev" href="#ev-ual:2d4c040eed4ff20c">2d4c040e</a> <a class="ev" href="#ev-ual:5942cdb1e4bc4cca">5942cdb1</a> <span class="muted">+15 more</span></div></div></div>
 <div class="qa"><div class="q">What did they read?</div><div class="a">18 message(s) opened individually, from \Inbox (18).<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:0d0b46b7f8993b51">0d0b46b7</a> <a class="ev" href="#ev-ual:133d234a45846a60">133d234a</a> <a class="ev" href="#ev-ual:79ef8a699d4ce320">79ef8a69</a> <a class="ev" href="#ev-ual:bd6aa8ced46f1b7f">bd6aa8ce</a> <a class="ev" href="#ev-ual:2d4c040eed4ff20c">2d4c040e</a> <a class="ev" href="#ev-ual:5942cdb1e4bc4cca">5942cdb1</a> <span class="muted">+12 more</span></div></div></div>
-<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 112h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:ec44d0eaaae82e4d">ec44d0ea</a></div></div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Assume yes. Last attacker activity was 2026-11-11T03:48:00Z, 110h before the end of these logs, and no password reset, session revocation or rule removal appears after it.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-entra_signin:ec44d0eaaae82e4d">ec44d0ea</a></div></div></div>
 </div>
 <h3>What happened, in order</h3>
 <ol class="story">
@@ -140,7 +140,7 @@ table.evidence tr:target td { background:var(--hit); }
 <li class="sev-high"><div class="when">2026-11-11 02:20:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Inbox rule that hides or diverts mail</strong><p>New-InboxRule &#x27;.&#x27;: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. Created from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this user.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
 <li class="sev-high"><div class="when">2026-11-11 02:22:00 UTC</div><div class="what"><span class="phase">Collection</span> <span class="sev">high</span> <strong>Bulk mailbox access from an unfamiliar source</strong><p>18 mailbox read operations in 6 minutes from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN via Client=OWA.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:0d0b46b7f8993b51">0d0b46b7</a> <a class="ev" href="#ev-ual:133d234a45846a60">133d234a</a> <a class="ev" href="#ev-ual:79ef8a699d4ce320">79ef8a69</a> <a class="ev" href="#ev-ual:bd6aa8ced46f1b7f">bd6aa8ce</a> <a class="ev" href="#ev-ual:2d4c040eed4ff20c">2d4c040e</a> <a class="ev" href="#ev-ual:5942cdb1e4bc4cca">5942cdb1</a> <span class="muted">+12 more</span></div></div></li>
 <li class="sev-high"><div class="when">2026-11-11 02:53:00 UTC</div><div class="what"><span class="phase">Impact</span> <span class="sev">high</span> <strong>Email sent from an unfamiliar source</strong><p>3 message(s) sent from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, including payment-related subjects: Updated banking details for outstanding invoice.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-ual:ea22d80a19b0bef7">ea22d80a</a> <a class="ev" href="#ev-ual:e08f338236d6e33e">e08f3382</a> <a class="ev" href="#ev-ual:700aab79c8e20c15">700aab79</a></div></div></li>
-<li class="sev-low"><div class="when">2026-11-15 20:25:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Hiding or forwarding inbox rule still in place</strong><p>Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:d8dd2696d0c2ef74">d8dd2696</a> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
+<li class="sev-low"><div class="when">2026-11-15 18:31:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">low</span> <strong>Hiding or forwarding inbox rule still in place</strong><p>Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-mailbox_state:d8dd2696d0c2ef74">d8dd2696</a> <a class="ev" href="#ev-ual:1a7f31102914f96f">1a7f3110</a></div></div></li>
 </ol>
 <h3>What they read (18)</h3>
 
@@ -168,6 +168,12 @@ table.evidence tr:target td { background:var(--hit); }
 <li><label><input type="checkbox"> <strong>Search the other mailboxes for the same IPs and rules</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code>case-zero triage &lt;evidence&gt; covers every user in the export; widen the export if it was scoped to one user.</code><button class="copy" type="button">Copy</button></div></li>
 </ol>
 </section>
+<section class="notify" id="money"><h2>Money at risk</h2>
+<p>3 counterparties to call about payments. <strong>If money was sent in the last 72 hours, call the paying bank&#x27;s fraud line now and ask for a recall, then file at ic3.gov (US) or with your national fraud reporting service. Speed matters more than completeness.</strong></p>
+<h3>Who to call</h3>
+<table class="grid"><thead><tr><th>Party</th><th>Why</th><th>First contact</th><th>Subject</th><th>What to do</th></tr></thead><tbody><tr><td>finance[@]family-dental[.]example</td><td>received payment-themed mail from compromised quinn.larsen@northwind-dental.example</td><td>2026-11-11 02:53:00 UTC</td><td>Updated banking details for outstanding invoice</td><td>Call them on a number you already have, not one from the email. Tell them not to act on any payment or bank-detail change from this mailbox, and ask whether they already paid.</td></tr><tr><td>accounts[@]smile-group[.]example</td><td>received payment-themed mail from compromised quinn.larsen@northwind-dental.example</td><td>2026-11-11 02:56:00 UTC</td><td>Updated banking details for outstanding invoice</td><td>Call them on a number you already have, not one from the email. Tell them not to act on any payment or bank-detail change from this mailbox, and ask whether they already paid.</td></tr><tr><td>ap[@]kids-dentistry[.]example</td><td>received payment-themed mail from compromised quinn.larsen@northwind-dental.example</td><td>2026-11-11 02:56:00 UTC</td><td>Updated banking details for outstanding invoice</td><td>Call them on a number you already have, not one from the email. Tell them not to act on any payment or bank-detail change from this mailbox, and ask whether they already paid.</td></tr></tbody></table>
+<p class="muted">Also in counterparties.csv.</p>
+</section>
 <section class="notify" id="notify"><h2>People to warn</h2>
 <p>3 recipient(s) of the attacker's mail, 3 outside the organization. Warn them by phone or a channel the attacker can't reach, and ask external recipients to hold any payment change.</p>
 <table class="grid"><thead><tr><th>Recipient</th><th>Who</th><th>Messages</th><th>First</th><th>Subject</th><th>Delivery</th></tr></thead>
@@ -184,6 +190,7 @@ table.evidence tr:target td { background:var(--hit); }
 <section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
 <table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
 <tr><td><code>192[.]0[.]2[.]10</code></td><td>Example Bulletproof Hosting</td><td>AS64510</td><td>NL</td><td>yes</td></tr>
+<tr><td><code>203[.]0[.]113[.]50</code></td><td>Example Hotel Wi-Fi</td><td>AS64502</td><td>US</td><td>no</td></tr>
 </tbody></table>
 <ul><li>User agent <code>axios/1.7.7</code></li><li>Inbox rule named <code>.</code></li></ul></section>
 <section id="hunt"><h2>Hunt past the export</h2>
@@ -297,6 +304,37 @@ EmailEvents
     }
   ]
 }</pre></details></td></tr>
+<tr id="ev-entra_signin:49e66749377c1ffd" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;dcd7d7e2-7694-481f-a23e-ffd3a5d06158&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;06c1fe15-e5c3-46d0-b7f8-12d06868e52f&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;3571ebea-f9c3-4d9d-9ead-fcd971f9d6b4&quot;
+}"><td>2026-11-10 13:42:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:71<br><span class="muted">record edccb4c4-b9e4-418c-9294-0514d32a47f9<br>sha256 49e66749377c1ffd&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;dcd7d7e2-7694-481f-a23e-ffd3a5d06158&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;06c1fe15-e5c3-46d0-b7f8-12d06868e52f&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;3571ebea-f9c3-4d9d-9ead-fcd971f9d6b4&quot;
+}</pre></details></td></tr>
 <tr id="ev-entra_signin:7f7bf47651422fa6" data-text="signin quinn.larsen@northwind-dental.example 192.0.2.10 axios/1.7.7 office 365 exchange online entra_signin {
   &quot;app_id&quot;: &quot;00000002-0000-0ff1-ce00-000000000000&quot;,
   &quot;asn&quot;: 64510,
@@ -325,6 +363,37 @@ EmailEvents
   &quot;risk_during_signin&quot;: &quot;none&quot;,
   &quot;risk_state&quot;: &quot;none&quot;,
   &quot;session_id&quot;: &quot;3618af7a-84fa-496b-93ea-389bf7c8bfac&quot;
+}</pre></details></td></tr>
+<tr id="ev-entra_signin:b0391779bfb4cde1" data-text="signin riley.martin@northwind-dental.example 203.0.113.50 microsoft office/16.0 (windows nt 10.0; microsoft outlook 16.0.18129; pro) microsoft office entra_signin {
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singlefactorauthentication&quot;,
+  &quot;client_app&quot;: &quot;mobile apps and desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notapplied&quot;,
+  &quot;correlation_id&quot;: &quot;8c96eefa-6227-47cd-84c9-78e4228452bb&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;06c1fe15-e5c3-46d0-b7f8-12d06868e52f&quot;,
+  &quot;device_os&quot;: &quot;windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;1c70fe66-84b0-4546-80a9-d0f2cf7fad99&quot;
+}"><td>2026-11-09 14:05:00 UTC</td><td>entra_signin</td><td>SignIn</td><td>riley.martin@northwind-dental.example</td><td>203.0.113.50</td><td><code>SignInLogs/SignInLogs.json</code> index:63<br><span class="muted">record 0e128df2-c11a-4340-ac6f-a6636a53aad1<br>sha256 b0391779bfb4cde1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;d3590ed6-52b3-4102-aeff-aad2292ab01c&quot;,
+  &quot;asn&quot;: 64502,
+  &quot;auth_requirement&quot;: &quot;singleFactorAuthentication&quot;,
+  &quot;client_app&quot;: &quot;Mobile Apps and Desktop clients&quot;,
+  &quot;conditional_access&quot;: &quot;notApplied&quot;,
+  &quot;correlation_id&quot;: &quot;8c96eefa-6227-47cd-84c9-78e4228452bb&quot;,
+  &quot;device_compliant&quot;: true,
+  &quot;device_id&quot;: &quot;06c1fe15-e5c3-46d0-b7f8-12d06868e52f&quot;,
+  &quot;device_os&quot;: &quot;Windows10&quot;,
+  &quot;error_code&quot;: 0,
+  &quot;interactive&quot;: true,
+  &quot;risk_during_signin&quot;: &quot;none&quot;,
+  &quot;risk_state&quot;: &quot;none&quot;,
+  &quot;session_id&quot;: &quot;1c70fe66-84b0-4546-80a9-d0f2cf7fad99&quot;
 }</pre></details></td></tr>
 <tr id="ev-entra_signin:bc97eac90856f2fd" data-text="signin quinn.larsen@northwind-dental.example 192.0.2.10 axios/1.7.7 officehome entra_signin {
   &quot;app_id&quot;: &quot;4765445b-32c6-49b0-83e6-1d93765276ca&quot;,
@@ -421,7 +490,7 @@ EmailEvents
   &quot;rule_name&quot;: &quot;.&quot;,
   &quot;snapshot&quot;: true,
   &quot;words&quot;: &quot;invoice;payment;wire;bank&quot;
-}"><td>2026-11-15 20:25:00 UTC</td><td>mailbox_state</td><td>InboxRuleState</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MailboxConfiguration/InboxRules.csv</code> line:5<br><span class="muted">record 8396357111641838997<br>sha256 d8dd2696d0c2ef74&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-15 18:31:00 UTC</td><td>mailbox_state</td><td>InboxRuleState</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MailboxConfiguration/InboxRules.csv</code> line:5<br><span class="muted">record 8396357111641838997<br>sha256 d8dd2696d0c2ef74&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;enabled&quot;: true,
   &quot;kind&quot;: &quot;inbox_rule&quot;,
   &quot;mark_as_read&quot;: true,
@@ -442,7 +511,7 @@ EmailEvents
   &quot;size&quot;: 47742,
   &quot;subject&quot;: &quot;updated banking details for outstanding invoice&quot;,
   &quot;trace_id&quot;: &quot;f9ba28ab4bf3a4a27d3701e8919c4bab&quot;
-}"><td>2026-11-11 02:59:35 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:276<br><span class="muted">record f9ba28ab4bf3a4a27d3701e8919c4bab<br>sha256 62545281a9839eac&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-11 02:59:35 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:284<br><span class="muted">record f9ba28ab4bf3a4a27d3701e8919c4bab<br>sha256 62545281a9839eac&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;from_ip&quot;: &quot;192.0.2.10&quot;,
   &quot;message_id&quot;: &quot;&lt;d2028280f43ae216@northwind-dental.example&gt;&quot;,
   &quot;recipients&quot;: [
@@ -467,7 +536,7 @@ EmailEvents
   &quot;size&quot;: 11127,
   &quot;subject&quot;: &quot;updated banking details for outstanding invoice&quot;,
   &quot;trace_id&quot;: &quot;610fea0d406fb25c657c32f6d6f863f5&quot;
-}"><td>2026-11-11 02:56:27 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:274<br><span class="muted">record 610fea0d406fb25c657c32f6d6f863f5<br>sha256 725b1e99cc499dc1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-11 02:56:27 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:282<br><span class="muted">record 610fea0d406fb25c657c32f6d6f863f5<br>sha256 725b1e99cc499dc1&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;from_ip&quot;: &quot;192.0.2.10&quot;,
   &quot;message_id&quot;: &quot;&lt;bf68f4db2eccdc33@northwind-dental.example&gt;&quot;,
   &quot;recipients&quot;: [
@@ -492,7 +561,7 @@ EmailEvents
   &quot;size&quot;: 47742,
   &quot;subject&quot;: &quot;updated banking details for outstanding invoice&quot;,
   &quot;trace_id&quot;: &quot;f9ba28ab4bf3a4a27d3701e8919c4bab&quot;
-}"><td>2026-11-11 02:59:35 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:277<br><span class="muted">record f9ba28ab4bf3a4a27d3701e8919c4bab<br>sha256 7cc085f33805163a&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-11 02:59:35 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:285<br><span class="muted">record f9ba28ab4bf3a4a27d3701e8919c4bab<br>sha256 7cc085f33805163a&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;from_ip&quot;: &quot;192.0.2.10&quot;,
   &quot;message_id&quot;: &quot;&lt;d2028280f43ae216@northwind-dental.example&gt;&quot;,
   &quot;recipients&quot;: [
@@ -517,7 +586,7 @@ EmailEvents
   &quot;size&quot;: 5475,
   &quot;subject&quot;: &quot;updated banking details for outstanding invoice&quot;,
   &quot;trace_id&quot;: &quot;7ce4147735b125827f8eb0530120635d&quot;
-}"><td>2026-11-11 02:53:12 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:273<br><span class="muted">record 7ce4147735b125827f8eb0530120635d<br>sha256 e5cf750ff658d090&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-11 02:53:12 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:281<br><span class="muted">record 7ce4147735b125827f8eb0530120635d<br>sha256 e5cf750ff658d090&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;from_ip&quot;: &quot;192.0.2.10&quot;,
   &quot;message_id&quot;: &quot;&lt;ab189e618f780726@northwind-dental.example&gt;&quot;,
   &quot;recipients&quot;: [
@@ -542,7 +611,7 @@ EmailEvents
   &quot;size&quot;: 11127,
   &quot;subject&quot;: &quot;updated banking details for outstanding invoice&quot;,
   &quot;trace_id&quot;: &quot;610fea0d406fb25c657c32f6d6f863f5&quot;
-}"><td>2026-11-11 02:56:27 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:275<br><span class="muted">record 610fea0d406fb25c657c32f6d6f863f5<br>sha256 fcfce88737677096&hellip;</span></td><td><details><summary>fields</summary><pre>{
+}"><td>2026-11-11 02:56:27 UTC</td><td>message_trace</td><td>MessageTrace</td><td>quinn.larsen@northwind-dental.example</td><td></td><td><code>MessageTrace/MessageTrace.csv</code> line:283<br><span class="muted">record 610fea0d406fb25c657c32f6d6f863f5<br>sha256 fcfce88737677096&hellip;</span></td><td><details><summary>fields</summary><pre>{
   &quot;from_ip&quot;: &quot;192.0.2.10&quot;,
   &quot;message_id&quot;: &quot;&lt;bf68f4db2eccdc33@northwind-dental.example&gt;&quot;,
   &quot;recipients&quot;: [
@@ -1312,12 +1381,12 @@ EmailEvents
   &quot;workload&quot;: &quot;Exchange&quot;
 }</pre></details></td></tr>
 </tbody></table>
-<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-15 20:25:00 UTC quinn.larsen@northwind-dental.example: Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</li></ul>
+<h3>Low severity observations</h3><ul><li>2026-11-03 14:05:00 UTC quinn.larsen@northwind-dental.example: User registered security info (Microsoft Authenticator).</li><li>2026-11-09 14:05:00 UTC riley.martin@northwind-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, Example Hotel Wi-Fi (AS64502), US using the user&#x27;s usual device or client, consistent with travel.</li><li>2026-11-15 18:31:00 UTC quinn.larsen@northwind-dental.example: Rule &#x27;.&#x27; is still active at collection time: moves mail to &#x27;RSS Feeds&#x27;; targets payment keywords (invoice;payment;wire;bank); meaningless rule name &#x27;.&#x27;; marks mail as read. It was created or changed in these logs (New-InboxRule).</li></ul>
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
-<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>2469be892bd0bac27373f291d949442a2499ea22bc68aad1965a48d7ff0af653</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>4</td><td>4</td><td><code>4ba33d51d7476f77b3e299babcdb742145b838f3f3475a424517b150d39658ed</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>386</td><td>386</td><td><code>be7d7d6b6c34638d12dc9a7e23a94753cc9e4c571ce64536217bbd27a4dc6a26</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>118</td><td>118</td><td><code>565ff6fbc0cfd6929ab90e333293bf2290df0cc4b0c91ef8632a6587ecd3c118</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>608</td><td>608</td><td><code>8c71698f64929415b0c7f827575a14fcf171d9ff2e1a041c2553ffb5831031c6</code></td></tr></tbody></table>
-<p>Produced by case-zero 6.0.0, detection pack <code>e12d1c0dc436ed1a</code>. Case fingerprint <code>dbf2cc0ec500a33057a92496860a4382e0a2299fc00f9d96f6a0776014d2f176</code>. Running the same version on the same files produces the same fingerprint.</p>
-<details><summary>Checks that ran (22)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>2469be892bd0bac27373f291d949442a2499ea22bc68aad1965a48d7ff0af653</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>4</td><td>4</td><td><code>4ba33d51d7476f77b3e299babcdb742145b838f3f3475a424517b150d39658ed</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>402</td><td>402</td><td><code>6a7d48583a7ed0e5181d9ca3a7e0cc4bc890125a7e909a5804323632308c59f0</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>118</td><td>118</td><td><code>565ff6fbc0cfd6929ab90e333293bf2290df0cc4b0c91ef8632a6587ecd3c118</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>608</td><td>608</td><td><code>8c71698f64929415b0c7f827575a14fcf171d9ff2e1a041c2553ffb5831031c6</code></td></tr></tbody></table>
+<p>Produced by case-zero 7.0.0, detection pack <code>731388e6bd479a6a</code>. Case fingerprint <code>cf31c922d8351d4d93de96ee1fa48e160e15599d8ace3a3a8a1d1eef7505d6fa</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (30)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
 <script>

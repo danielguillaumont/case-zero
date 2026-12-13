@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Case Zero incident report: harbourview-dental.example</title>
+<style>
+:root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
+  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
+  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
+  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
+  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; } }
+:root[data-theme=dark] { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
+  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
+  --code:#0b0e14; color-scheme:dark; }
+html { scroll-padding-top:64px; }
+nav.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
+  background:var(--card); border-bottom:1px solid var(--line); }
+nav.bar .brand { white-space:nowrap; } nav.bar .links { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
+nav.bar .links a { color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+nav.bar .links a:hover, nav.bar .links a.on { color:var(--ink); background:var(--bg); }
+nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }
+nav.bar button, .filters button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }
+.filters { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }
+.filters select { max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
+.filters .count { margin-left:auto; }
+.story .anchor { margin-left:6px; color:var(--line); text-decoration:none; } .story li:hover .anchor { color:var(--accent); }
+.story a.who { font-size:12px; color:var(--muted); margin-left:6px; }
+.story li:target { background:var(--hit); border-radius:6px; }
+[hidden], .gone { display:none !important; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
+h1 { font-size:28px; margin:4px 0; } h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }
+.top { padding:8px 0 4px; } .brand { font-weight:800; letter-spacing:.08em; font-size:13px; } .brand span { font-weight:500; color:var(--muted); letter-spacing:0; }
+.muted { color:var(--muted); font-size:13px; }
+.verdict, .since { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.vtext { font-size:26px; font-weight:750; margin:2px 0 8px; }
+.v-red { border-color:var(--red); } .v-red .vtext, .pill.v-red { color:var(--red); }
+.v-orange { border-color:var(--orange); } .v-orange .vtext, .pill.v-orange { color:var(--orange); }
+.v-yellow { border-color:var(--yellow); } .v-yellow .vtext, .pill.v-yellow { color:var(--yellow); }
+.v-green { border-color:var(--green); } .v-green .vtext, .pill.v-green { color:var(--green); }
+.pill { font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
+.qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
+.q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
+.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }
+.story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
+.story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
+.story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
+.story li.sev-high::before { background:var(--red); } .story li.sev-medium::before { background:var(--orange); }
+.story .when { font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); } .story p { margin:4px 0 0; }
+.phase { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.sev { font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }
+.sev-high .sev { color:var(--red); } .sev-medium .sev { color:var(--orange); }
+table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
+table.exec-facts th { width:34%; font-weight:600; }
+table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
+tr.attacker td { background:var(--bad); } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
+tr.unusual td:nth-child(2) { color:var(--orange); }
+.fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
+.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
+code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
+.limits li { margin-bottom:6px; }
+details.hunt { border-top:1px solid var(--line); padding:10px 0; } details.hunt summary { cursor:pointer; font-weight:600; }
+table.evidence tr:target td { background:var(--hit); }
+@media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
+@media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
+  nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
+  body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
+  .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
+  details { display:none; } #hunt { display:none; } a.ev { background:none; } }
+</style></head><body>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">avery.chen</a><a href="#blast">Blast radius</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<main>
+<header class="top">
+<div class="brand">CASE//ZERO <span>incident report</span></div>
+<h1>harbourview-dental.example</h1>
+<p class="muted">Logs from 2026-11-02 13:04:00 UTC to 2026-11-15 18:13:00 UTC &middot; 160 events &middot; 8 accounts</p>
+</header>
+<section class="verdict v-red">
+<div class="vlabel">Overall verdict</div><div class="vtext">Compromised (confirmed)</div>
+<p>1 account(s) affected: avery.chen@harbourview-dental.example. Earliest attacker activity: 2026-11-07 09:37:00 UTC. The sections below answer the first-hour questions for each account, show the attacker's steps in order, and list what to do now. Every statement links to the log records it rests on.</p>
+</section>
+
+<section class="exec" id="summary"><h2>Executive summary</h2>
+<table class="grid exec-facts"><tbody><tr><th>When</th><td>2026-11-07 09:37:00 UTC to 2026-11-08 13:49:00 UTC</td></tr><tr><th>Accounts compromised</th><td>avery.chen@harbourview-dental.example</td></tr><tr><th>What the attacker did</th><td>0 mailbox read(s), 0 email(s) sent, 0 file operation(s)</td></tr><tr><th>Footholds left behind</th><td>2 (inbox rules, forwarding, app consents, MFA methods and similar)</td></tr><tr><th>Attacker may still have access</th><td>No sign of it after the last cleanup step in the logs</td></tr></tbody></table>
+<h3>Open actions</h3>
+<ol><li>Reset the sign-in cookies and the password</li><li>Turn off the forwarding and remove the filters that use it</li><li>Restore the recovery email, phone and 2-step verification</li><li>Look for the attacker IPs across the domain</li><li>Check the account&#x27;s mail sent during the incident</li></ol>
+
+<p class="muted">2 question(s) these logs cannot answer are listed under "What these logs cannot tell us". Run <code>case-zero verify</code> on fresh logs after cleanup to prove each action took effect.</p>
+</section>
+<section class="coverage" id="coverage"><h2>What the evidence covers</h2>
+<p class="muted">Every log source and key field is present.</p>
+<table class="grid"><thead><tr><th>Evidence</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody><tr><td>Google Workspace login audit</td><td><span class="pill v-green">OK</span></td><td>147 records, 2026-11-02 to 2026-11-15</td></tr><tr><td>Google Workspace account and token audit</td><td><span class="pill v-green">OK</span></td><td>13 records, 2026-11-03 to 2026-11-15</td></tr><tr><td>OAuth grants (token audit)</td><td><span class="pill v-green">OK</span></td><td>Present, so third-party apps given mail access can be found.</td></tr></tbody></table>
+
+</section>
+<section id="timeline"><h2>Attack timeline</h2>
+<p class="muted">Every step across all affected accounts, in order. Filter it, or search from the bar above; each step links to its records.</p>
+<div class="filters">
+<label>Account <select data-filter="account"><option value="">All</option><option value="avery.chen@harbourview-dental.example">avery.chen@harbourview-dental.example</option></select></label>
+<label>Phase <select data-filter="phase"><option value="">All</option><option value="initial_access">Initial access</option><option value="persistence">Persistence</option></select></label>
+<label>Severity <select data-filter="severity"><option value="">All</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="info">info</option></select></label>
+<label>Log <select data-filter="source"><option value="">All</option><option value="google_audit">google_audit</option><option value="google_login">google_login</option></select></label>
+<span class="count" aria-live="polite"><span id="shown">4</span> of 4 steps</span>
+<button id="clear" type="button">Clear</button>
+</div>
+<ol class="story timeline">
+<li id="step-1" class="sev-high" data-account="avery.chen@harbourview-dental.example" data-phase="initial_access" data-severity="high" data-source="google_login" data-text="avery.chen@harbourview-dental.example sign-in from unfamiliar hosting or vpn infrastructure 2 successful sign-in(s) from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn, which this user has not used before. initial_access google_login 192.0.2.10 signin"><div class="when">2026-11-07 09:37:00 UTC<a class="anchor" href="#step-1" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong> <a class="who" href="#acct-1">avery.chen@harbourview-dental.example</a><p>2 successful sign-in(s) from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:d805dafdeaef631f">d805dafd</a> <a class="ev" href="#ev-google_login:564813c6d1833d77">564813c6</a></div></div></li>
+<li id="step-2" class="sev-high" data-account="avery.chen@harbourview-dental.example" data-phase="persistence" data-severity="high" data-source="google_audit" data-text="avery.chen@harbourview-dental.example gmail forwarding to an outside address automatic forwarding to ap-remittance@ledger-mail.example was turned on from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn, which is unusual for this account. persistence google_audit 192.0.2.10 email_forwarding_out_of_domain"><div class="when">2026-11-07 09:58:00 UTC<a class="anchor" href="#step-2" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Gmail forwarding to an outside address</strong> <a class="who" href="#acct-1">avery.chen@harbourview-dental.example</a><p>Automatic forwarding to ap-remittance@ledger-mail.example was turned on from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:fb5e223335046536">fb5e2233</a></div></div></li>
+<li id="step-3" class="sev-high" data-account="avery.chen@harbourview-dental.example" data-phase="persistence" data-severity="high" data-source="google_audit" data-text="avery.chen@harbourview-dental.example recovery details or 2-step verification changed the account changed the recovery phone from 192.0.2.10, example bulletproof hosting (as64510), nl, hosting/vpn, which is unusual for this account. persistence google_audit 192.0.2.10 recovery_phone_edit"><div class="when">2026-11-07 10:09:00 UTC<a class="anchor" href="#step-3" title="Link to this step">#</a></div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Recovery details or 2-step verification changed</strong> <a class="who" href="#acct-1">avery.chen@harbourview-dental.example</a><p>The account changed the recovery phone from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:021c8549326baafd">021c8549</a></div></div></li>
+<li id="step-4" class="sev-high" data-account="avery.chen@harbourview-dental.example" data-phase="initial_access" data-severity="high" data-source="google_login" data-text="avery.chen@harbourview-dental.example google flagged the account google signed the user out because a session cookie was used suspiciously, the mark of a stolen (aitm) cookie. initial_access google_login googleaccountwarning"><div class="when">2026-11-07 20:37:00 UTC<a class="anchor" href="#step-4" title="Link to this step">#</a></div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Google flagged the account</strong> <a class="who" href="#acct-1">avery.chen@harbourview-dental.example</a><p>Google signed the user out because a session cookie was used suspiciously, the mark of a stolen (AiTM) cookie.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:4d68f1e252a3104f">4d68f1e2</a></div></div></li>
+</ol>
+<p class="none muted" hidden>No step matches these filters.</p>
+</section>
+<section class="account" id="acct-1"><h2>avery.chen@harbourview-dental.example <span class="pill v-red">Compromised (confirmed)</span></h2>
+<h3>First-hour answers</h3>
+<div class="qas">
+<div class="qa"><div class="q">Was the account compromised?</div><div class="a">Compromised (confirmed)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:021c8549326baafd">021c8549</a> <a class="ev" href="#ev-google_audit:fb5e223335046536">fb5e2233</a> <a class="ev" href="#ev-google_login:4d68f1e252a3104f">4d68f1e2</a> <a class="ev" href="#ev-google_login:564813c6d1833d77">564813c6</a> <a class="ev" href="#ev-google_login:d805dafdeaef631f">d805dafd</a></div></div></div>
+<div class="qa"><div class="q">When and how did the attacker first get in?</div><div class="a">2026-11-07T09:37:00Z from 192.0.2.10 (Google Workspace)<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:d805dafdeaef631f">d805dafd</a></div></div></div>
+<div class="qa"><div class="q">How did they get past MFA?</div><div class="a">Cannot tell from these logs how MFA was satisfied. Check the sign-in&#x27;s authentication details in Entra.</div></div>
+<div class="qa"><div class="q">What did they set up to keep access?</div><div class="a">Gmail forwarding to an outside address: Automatic forwarding to ap-remittance@ledger-mail.example was turned on from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.; Recovery details or 2-step verification changed: The account changed the recovery phone from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:fb5e223335046536">fb5e2233</a> <a class="ev" href="#ev-google_audit:021c8549326baafd">021c8549</a></div></div></div>
+<div class="qa"><div class="q">What did they touch?</div><div class="a">No mail, file or send activity attributed to the attacker.</div></div>
+<div class="qa"><div class="q">What did they read?</div><div class="a">No MailItemsAccessed records attributed to the attacker.</div></div>
+<div class="qa"><div class="q">Are they still in?</div><div class="a">Unknown. Last attacker activity was 2026-11-08T13:49:00Z, more than a week before the logs end, and no remediation appears. Treat access as live until sessions are revoked.<div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:564813c6d1833d77">564813c6</a></div></div></div>
+</div>
+<h3>What happened, in order</h3>
+<ol class="story">
+<li class="sev-high"><div class="when">2026-11-07 09:37:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Sign-in from unfamiliar hosting or VPN infrastructure</strong><p>2 successful sign-in(s) from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which this user has not used before.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:d805dafdeaef631f">d805dafd</a> <a class="ev" href="#ev-google_login:564813c6d1833d77">564813c6</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-07 09:58:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Gmail forwarding to an outside address</strong><p>Automatic forwarding to ap-remittance@ledger-mail.example was turned on from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:fb5e223335046536">fb5e2233</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-07 10:09:00 UTC</div><div class="what"><span class="phase">Persistence</span> <span class="sev">high</span> <strong>Recovery details or 2-step verification changed</strong><p>The account changed the recovery phone from 192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN, which is unusual for this account.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_audit:021c8549326baafd">021c8549</a></div></div></li>
+<li class="sev-high"><div class="when">2026-11-07 20:37:00 UTC</div><div class="what"><span class="phase">Initial access</span> <span class="sev">high</span> <strong>Google flagged the account</strong><p>Google signed the user out because a session cookie was used suspiciously, the mark of a stolen (AiTM) cookie.</p><div class="evrow"><span class="muted">Evidence</span> <a class="ev" href="#ev-google_login:4d68f1e252a3104f">4d68f1e2</a></div></div></li>
+</ol>
+
+<h3>Normal for this user vs the attacker</h3>
+<table class="grid"><thead><tr><th>IP address</th><th>Status</th><th>Days seen</th><th>Events</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>
+<tr class="normal"><td>198.51.100.20, Example Metro Fibre (AS64500), CA</td><td>normal</td><td>8</td><td>9</td><td>2026-11-02 13:29:00 UTC</td><td>2026-11-13 14:20:00 UTC</td></tr>
+<tr class="normal"><td>198.51.100.114, Example Home Broadband (AS64501), CA</td><td>normal</td><td>7</td><td>9</td><td>2026-11-02 17:29:00 UTC</td><td>2026-11-12 14:29:00 UTC</td></tr>
+<tr class="attacker"><td>192.0.2.10, Example Bulletproof Hosting (AS64510), NL, hosting/VPN</td><td>attacker</td><td>2</td><td>4</td><td>2026-11-07 09:37:00 UTC</td><td>2026-11-08 13:49:00 UTC</td></tr>
+</tbody></table>
+<table class="grid narrow"><thead><tr><th>Sign-in client</th><th>Status</th><th>Days seen</th><th>Sign-ins</th></tr></thead><tbody>
+</tbody></table>
+<h3>Do this now</h3>
+<ol class="fixes">
+<li><label><input type="checkbox"> <strong>Reset the sign-in cookies and the password</strong></label><div class="muted">A stolen session cookie survives a password change.</div><div class="cmd"><code># Admin console &gt; Directory &gt; Users &gt; avery.chen@harbourview-dental.example &gt; Security &gt; Sign-in cookies &gt; Reset, then Reset password</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Turn off the forwarding and remove the filters that use it</strong></label><div class="muted">Mail is copied to ap-remittance@ledger-mail.example.</div><div class="cmd"><code># Gmail settings for avery.chen@harbourview-dental.example &gt; Forwarding and POP/IMAP &gt; Disable forwarding; Filters and blocked addresses &gt; delete filters that forward, delete or archive</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Restore the recovery email, phone and 2-step verification</strong></label><div class="muted">Changed recovery details let the attacker reset the password again.</div><div class="cmd"><code># Admin console &gt; Directory &gt; Users &gt; avery.chen@harbourview-dental.example &gt; Security: check recovery details and 2-step verification, then require re-enrollment</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Look for the attacker IPs across the domain</strong></label><div class="muted">BEC actors often take more than one account.</div><div class="cmd"><code># Admin console &gt; Reporting &gt; Audit and investigation &gt; User log events, filter IP address: 192.0.2.10</code><button class="copy" type="button">Copy</button></div></li>
+<li><label><input type="checkbox"> <strong>Check the account&#x27;s mail sent during the incident</strong></label><div class="muted">Payment-change emails are the actual fraud.</div><div class="cmd"><code># Admin console &gt; Reporting &gt; Email log search, sender avery.chen@harbourview-dental.example, the incident&#x27;s dates</code><button class="copy" type="button">Copy</button></div></li>
+</ol>
+</section>
+
+
+<section id="blast"><h2>Blast radius</h2>
+<p>Case Zero took every indicator confirmed on avery.chen@harbourview-dental.example (<code>192[.]0[.]2[.]10</code>) and searched every other account in these logs for it.</p>
+<p>No other account in these logs touched the attacker's infrastructure or apps.</p>
+
+
+</section>
+<section id="limits"><h2>What these logs cannot tell us</h2><ul class="limits"><li><strong>What was read in Gmail.</strong> The Google Workspace login, account and token audit doesn&#x27;t record which messages were opened. Gmail log events in BigQuery or the security investigation tool can.</li><li><strong>Retention.</strong> Google keeps Reports API activity for about six months. Anything older than the export window is invisible here, and forwarding set before it won&#x27;t show up.</li></ul></section>
+
+<section id="indicators"><h2>Indicators</h2><p class="muted">Defanged so they can be pasted safely.</p>
+<table class="grid"><thead><tr><th>IP</th><th>Network</th><th>ASN</th><th>Country</th><th>Hosting/VPN</th></tr></thead><tbody>
+<tr><td><code>192[.]0[.]2[.]10</code></td><td>Example Bulletproof Hosting</td><td>AS64510</td><td>NL</td><td>yes</td></tr>
+<tr><td><code>203[.]0[.]113[.]50</code></td><td>Example Hotel Wi-Fi</td><td>AS64502</td><td>US</td><td>no</td></tr>
+</tbody></table>
+<ul><li>OAuth app <code>Calendly Mail Assistant</code> (app ID <code>100000000001-calendly.apps.googleusercontent.com</code>)</li><li>Forwarding address <code>ap-remittance[@]ledger-mail[.]example</code></li></ul></section>
+<section id="hunt"><h2>Hunt past the export</h2>
+<p class="muted">Ready-to-run queries built from this case's indicators, for Defender XDR advanced hunting, Sentinel and the Purview audit log. They reach before and after this export and into other tenants. The same queries are in hunting.md.</p>
+<details class="hunt"><summary><span class="phase">Google Workspace</span> Logins and account changes from 192.0.2.10</summary><p class="muted">Every user the address touched, as far back as Google keeps activity.</p><div class="cmd"><code>curl -s -H &quot;Authorization: Bearer $CASEZERO_GOOGLE_TOKEN&quot; \
+  &quot;https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/login?actorIpAddress=192.0.2.10&quot;
+curl -s -H &quot;Authorization: Bearer $CASEZERO_GOOGLE_TOKEN&quot; \
+  &quot;https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/user_accounts?actorIpAddress=192.0.2.10&quot;</code><button class="copy" type="button">Copy</button></div></details>
+<details class="hunt"><summary><span class="phase">Google Workspace</span> Out-of-domain forwarding turned on anywhere in the domain</summary><p class="muted">Attackers set the same forwarding on every account they take.</p><div class="cmd"><code>curl -s -H &quot;Authorization: Bearer $CASEZERO_GOOGLE_TOKEN&quot; \
+  &quot;https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/user_accounts?eventName=email_forwarding_out_of_domain&quot;</code><button class="copy" type="button">Copy</button></div></details>
+</section>
+<section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
+<p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
+<table class="grid evidence"><thead><tr><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Source record</th><th></th></tr></thead><tbody>
+<tr id="ev-google_audit:021c8549326baafd" data-text="recovery_phone_edit avery.chen@harbourview-dental.example 192.0.2.10  google workspace google_audit {
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;recovery_phone_edit&quot;,
+  &quot;event_type&quot;: &quot;recovery_info_change&quot;,
+  &quot;google_app&quot;: &quot;user_accounts&quot;,
+  &quot;parameters&quot;: {}
+}"><td>2026-11-07 10:09:00 UTC</td><td>google_audit</td><td>recovery_phone_edit</td><td>avery.chen@harbourview-dental.example</td><td>192.0.2.10</td><td><code>GoogleWorkspace/user_accounts.json</code> index:1<br><span class="muted">record 4143755889385709868<br>sha256 021c8549326baafd&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;recovery_phone_edit&quot;,
+  &quot;event_type&quot;: &quot;recovery_info_change&quot;,
+  &quot;google_app&quot;: &quot;user_accounts&quot;,
+  &quot;parameters&quot;: {}
+}</pre></details></td></tr>
+<tr id="ev-google_audit:0be7599695912072" data-text="token.authorize casey.nguyen@harbourview-dental.example 198.51.100.20  calendly mail assistant google_audit {
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;client_type&quot;: &quot;web&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;calendly mail assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;web&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}"><td>2026-11-11 19:06:00 UTC</td><td>google_audit</td><td>token.authorize</td><td>casey.nguyen@harbourview-dental.example</td><td>198.51.100.20</td><td><code>GoogleWorkspace/token.json</code> index:7<br><span class="muted">record 293756416042131432<br>sha256 0be7599695912072&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;client_type&quot;: &quot;WEB&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;Calendly Mail Assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;WEB&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}</pre></details></td></tr>
+<tr id="ev-google_audit:7162a4adf6439225" data-text="token.authorize quinn.larsen@harbourview-dental.example 198.51.100.20  calendly mail assistant google_audit {
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;client_type&quot;: &quot;web&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;calendly mail assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;web&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}"><td>2026-11-09 17:48:00 UTC</td><td>google_audit</td><td>token.authorize</td><td>quinn.larsen@harbourview-dental.example</td><td>198.51.100.20</td><td><code>GoogleWorkspace/token.json</code> index:4<br><span class="muted">record 3641136046964201845<br>sha256 7162a4adf6439225&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;client_type&quot;: &quot;WEB&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;Calendly Mail Assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;WEB&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}</pre></details></td></tr>
+<tr id="ev-google_audit:86285d2e993ac909" data-text="token.authorize jordan.patel@harbourview-dental.example 198.51.100.20  calendly mail assistant google_audit {
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;client_type&quot;: &quot;web&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;calendly mail assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;web&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}"><td>2026-11-05 18:44:00 UTC</td><td>google_audit</td><td>token.authorize</td><td>jordan.patel@harbourview-dental.example</td><td>198.51.100.20</td><td><code>GoogleWorkspace/token.json</code> index:1<br><span class="muted">record 1546359058321534840<br>sha256 86285d2e993ac909&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;client_type&quot;: &quot;WEB&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;Calendly Mail Assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;WEB&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}</pre></details></td></tr>
+<tr id="ev-google_audit:a2b8165587670cc1" data-text="token.authorize sam.okafor@harbourview-dental.example 198.51.100.20  calendly mail assistant google_audit {
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;client_type&quot;: &quot;web&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;calendly mail assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;web&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}"><td>2026-11-06 15:36:00 UTC</td><td>google_audit</td><td>token.authorize</td><td>sam.okafor@harbourview-dental.example</td><td>198.51.100.20</td><td><code>GoogleWorkspace/token.json</code> index:2<br><span class="muted">record 3364186031642542240<br>sha256 a2b8165587670cc1&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;client_type&quot;: &quot;WEB&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;Calendly Mail Assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;WEB&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}</pre></details></td></tr>
+<tr id="ev-google_audit:a4751a708cf6b301" data-text="token.authorize riley.martin@harbourview-dental.example 198.51.100.20  calendly mail assistant google_audit {
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;client_type&quot;: &quot;web&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;calendly mail assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;web&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}"><td>2026-11-11 14:24:00 UTC</td><td>google_audit</td><td>token.authorize</td><td>riley.martin@harbourview-dental.example</td><td>198.51.100.20</td><td><code>GoogleWorkspace/token.json</code> index:5<br><span class="muted">record 2503438694665846995<br>sha256 a4751a708cf6b301&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;app_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+  &quot;asn&quot;: 64500,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;client_type&quot;: &quot;WEB&quot;,
+  &quot;event_name&quot;: &quot;authorize&quot;,
+  &quot;event_type&quot;: &quot;auth&quot;,
+  &quot;google_app&quot;: &quot;token&quot;,
+  &quot;parameters&quot;: {
+    &quot;app_name&quot;: &quot;Calendly Mail Assistant&quot;,
+    &quot;client_id&quot;: &quot;100000000001-calendly.apps.googleusercontent.com&quot;,
+    &quot;client_type&quot;: &quot;WEB&quot;,
+    &quot;scope&quot;: [
+      &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+      &quot;https://www.googleapis.com/auth/calendar&quot;
+    ]
+  },
+  &quot;scopes&quot;: [
+    &quot;https://www.googleapis.com/auth/gmail.readonly&quot;,
+    &quot;https://www.googleapis.com/auth/calendar&quot;
+  ]
+}</pre></details></td></tr>
+<tr id="ev-google_audit:fb5e223335046536" data-text="email_forwarding_out_of_domain avery.chen@harbourview-dental.example 192.0.2.10  google workspace google_audit {
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;email_forwarding_out_of_domain&quot;,
+  &quot;event_type&quot;: &quot;email_forwarding_change&quot;,
+  &quot;forward_to&quot;: &quot;ap-remittance@ledger-mail.example&quot;,
+  &quot;google_app&quot;: &quot;user_accounts&quot;,
+  &quot;parameters&quot;: {
+    &quot;email_forwarding_destination_address&quot;: &quot;ap-remittance@ledger-mail.example&quot;
+  }
+}"><td>2026-11-07 09:58:00 UTC</td><td>google_audit</td><td>email_forwarding_out_of_domain</td><td>avery.chen@harbourview-dental.example</td><td>192.0.2.10</td><td><code>GoogleWorkspace/user_accounts.json</code> index:0<br><span class="muted">record 479538255721181493<br>sha256 fb5e223335046536&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;email_forwarding_out_of_domain&quot;,
+  &quot;event_type&quot;: &quot;email_forwarding_change&quot;,
+  &quot;forward_to&quot;: &quot;ap-remittance@ledger-mail.example&quot;,
+  &quot;google_app&quot;: &quot;user_accounts&quot;,
+  &quot;parameters&quot;: {
+    &quot;email_forwarding_destination_address&quot;: &quot;ap-remittance@ledger-mail.example&quot;
+  }
+}</pre></details></td></tr>
+<tr id="ev-google_login:3da347080118e32e" data-text="signin riley.martin@harbourview-dental.example 203.0.113.50  google workspace google_login {
+  &quot;asn&quot;: 64502,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, google_authenticator&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;google_authenticator&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}"><td>2026-11-10 13:00:00 UTC</td><td>google_login</td><td>SignIn</td><td>riley.martin@harbourview-dental.example</td><td>203.0.113.50</td><td><code>GoogleWorkspace/login.json</code> index:82<br><span class="muted">record 881850400151725077<br>sha256 3da347080118e32e&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64502,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, google_authenticator&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;google_authenticator&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}</pre></details></td></tr>
+<tr id="ev-google_login:4d68f1e252a3104f" data-text="googleaccountwarning avery.chen@harbourview-dental.example   google workspace google_login {
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;user_signed_out_due_to_suspicious_session_cookie&quot;,
+  &quot;event_type&quot;: &quot;account_warning&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;parameters&quot;: {
+    &quot;affected_email_address&quot;: &quot;avery.chen@harbourview-dental.example&quot;
+  }
+}"><td>2026-11-07 20:37:00 UTC</td><td>google_login</td><td>GoogleAccountWarning</td><td>avery.chen@harbourview-dental.example</td><td></td><td><code>GoogleWorkspace/login.json</code> index:62<br><span class="muted">record 4189886418891993240<br>sha256 4d68f1e252a3104f&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;user_signed_out_due_to_suspicious_session_cookie&quot;,
+  &quot;event_type&quot;: &quot;account_warning&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;parameters&quot;: {
+    &quot;affected_email_address&quot;: &quot;avery.chen@harbourview-dental.example&quot;
+  }
+}</pre></details></td></tr>
+<tr id="ev-google_login:564813c6d1833d77" data-text="signin avery.chen@harbourview-dental.example 192.0.2.10  google workspace google_login {
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, internal_two_factor&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;internal_two_factor&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}"><td>2026-11-08 13:49:00 UTC</td><td>google_login</td><td>SignIn</td><td>avery.chen@harbourview-dental.example</td><td>192.0.2.10</td><td><code>GoogleWorkspace/login.json</code> index:66<br><span class="muted">record 3056849330530835800<br>sha256 564813c6d1833d77&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, internal_two_factor&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;internal_two_factor&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}</pre></details></td></tr>
+<tr id="ev-google_login:636bde86a9f49d51" data-text="signin riley.martin@harbourview-dental.example 203.0.113.50  google workspace google_login {
+  &quot;asn&quot;: 64502,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, google_authenticator&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;google_authenticator&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}"><td>2026-11-09 13:42:00 UTC</td><td>google_login</td><td>SignIn</td><td>riley.martin@harbourview-dental.example</td><td>203.0.113.50</td><td><code>GoogleWorkspace/login.json</code> index:72<br><span class="muted">record 2125397516143287286<br>sha256 636bde86a9f49d51&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64502,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, google_authenticator&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;google_authenticator&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}</pre></details></td></tr>
+<tr id="ev-google_login:d805dafdeaef631f" data-text="signin avery.chen@harbourview-dental.example 192.0.2.10  google workspace google_login {
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;user&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, internal_two_factor&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;internal_two_factor&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}"><td>2026-11-07 09:37:00 UTC</td><td>google_login</td><td>SignIn</td><td>avery.chen@harbourview-dental.example</td><td>192.0.2.10</td><td><code>GoogleWorkspace/login.json</code> index:60<br><span class="muted">record 89147704682585010<br>sha256 d805dafdeaef631f&hellip;</span></td><td><details><summary>fields</summary><pre>{
+  &quot;asn&quot;: 64510,
+  &quot;caller_type&quot;: &quot;USER&quot;,
+  &quot;event_name&quot;: &quot;login_success&quot;,
+  &quot;event_type&quot;: &quot;login&quot;,
+  &quot;google_app&quot;: &quot;login&quot;,
+  &quot;is_suspicious&quot;: false,
+  &quot;login_type&quot;: &quot;google_password&quot;,
+  &quot;mfa_method&quot;: &quot;password, internal_two_factor&quot;,
+  &quot;parameters&quot;: {
+    &quot;is_suspicious&quot;: false,
+    &quot;login_challenge_method&quot;: [
+      &quot;password&quot;,
+      &quot;internal_two_factor&quot;
+    ],
+    &quot;login_type&quot;: &quot;google_password&quot;
+  }
+}</pre></details></td></tr>
+</tbody></table>
+<h3>Low severity observations</h3><ul><li>2026-11-05 18:44:00 UTC jordan.patel@harbourview-dental.example: &#x27;Calendly Mail Assistant&#x27; was given https://www.googleapis.com/auth/gmail.readonly.</li><li>2026-11-06 15:36:00 UTC sam.okafor@harbourview-dental.example: &#x27;Calendly Mail Assistant&#x27; was given https://www.googleapis.com/auth/gmail.readonly.</li><li>2026-11-09 13:42:00 UTC riley.martin@harbourview-dental.example: 2 successful sign-in(s) from US via 203.0.113.50, Example Hotel Wi-Fi (AS64502), US. The log names no device or client, so this may be travel.</li><li>2026-11-09 17:48:00 UTC quinn.larsen@harbourview-dental.example: &#x27;Calendly Mail Assistant&#x27; was given https://www.googleapis.com/auth/gmail.readonly.</li><li>2026-11-11 14:24:00 UTC riley.martin@harbourview-dental.example: &#x27;Calendly Mail Assistant&#x27; was given https://www.googleapis.com/auth/gmail.readonly.</li><li>2026-11-11 19:06:00 UTC casey.nguyen@harbourview-dental.example: &#x27;Calendly Mail Assistant&#x27; was given https://www.googleapis.com/auth/gmail.readonly.</li></ul>
+</section>
+<section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
+<table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>GoogleWorkspace/login.json</code></td><td>147</td><td>147</td><td><code>499a9122bde04b1e9bca22c2f95823dcd8aececc4eafc383353b2d7e5f8697f4</code></td></tr><tr><td><code>GoogleWorkspace/token.json</code></td><td>11</td><td>11</td><td><code>d3fea46c99ed283bb48c915b30e527032c05cd844d759fd4bf3c61dc64642b6a</code></td></tr><tr><td><code>GoogleWorkspace/user_accounts.json</code></td><td>2</td><td>2</td><td><code>1d84635b08e3c9e37885cb7ef541150fe194fa68f239d2a596f47f0cba92a81b</code></td></tr></tbody></table>
+<p>Produced by case-zero 7.0.0, detection pack <code>731388e6bd479a6a</code>. Case fingerprint <code>c44ad0f9b0543cc8a2b6f4cb9281347b0328562fd9427be6303e833586093253</code>. Running the same version on the same files produces the same fingerprint.</p>
+<details><summary>Checks that ran (30)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
+</section>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('casezero-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var themeButton = document.getElementById('theme');
+  if (themeButton) themeButton.addEventListener('click', function () {
+    var dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
+  var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
+  var selects = Array.prototype.slice.call(document.querySelectorAll('select[data-filter]'));
+  var search = document.getElementById('q');
+  var shown = document.getElementById('shown');
+  var none = document.querySelector('#timeline .none');
+
+  function apply() {
+    var words = (search && search.value || '').toLowerCase().split(/\s+/).filter(Boolean);
+    var matches = function (el) { var text = el.dataset.text || ''; return words.every(function (w) { return text.indexOf(w) >= 0; }); };
+    var count = 0;
+    steps.forEach(function (step) {
+      var ok = matches(step) && selects.every(function (sel) {
+        if (!sel.value) return true;
+        var have = (step.dataset[sel.dataset.filter] || '').split(' ');
+        return sel.dataset.filter === 'account' ? step.dataset.account === sel.value : have.indexOf(sel.value) >= 0;
+      });
+      step.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    rows.forEach(function (row) { row.classList.toggle('gone', !matches(row)); });
+    if (shown) shown.textContent = count;
+    if (none) none.hidden = count > 0 || !steps.length;
+    var params = new URLSearchParams();
+    if (search && search.value) params.set('q', search.value);
+    selects.forEach(function (sel) { if (sel.value) params.set(sel.dataset.filter, sel.value); });
+    var query = params.toString();
+    if (history.replaceState) history.replaceState(null, '', (query ? '?' + query : location.pathname) + location.hash);
+  }
+
+  function clear() {
+    if (search) search.value = '';
+    selects.forEach(function (sel) { sel.value = ''; });
+    apply();
+  }
+
+  function reveal() {
+    var target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!target) return;
+    if (target.classList.contains('gone')) clear();
+    var details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({ block: 'center' });
+  }
+
+  var initial = new URLSearchParams(location.search);
+  if (search && initial.get('q')) search.value = initial.get('q');
+  selects.forEach(function (sel) { var v = initial.get(sel.dataset.filter); if (v) sel.value = v; });
+  if (search) search.addEventListener('input', apply);
+  selects.forEach(function (sel) { sel.addEventListener('change', apply); });
+  var clearButton = document.getElementById('clear');
+  if (clearButton) clearButton.addEventListener('click', clear);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && document.activeElement !== search && search) { event.preventDefault(); search.focus(); }
+    if (event.key === 'Escape' && document.activeElement === search) { clear(); search.blur(); }
+  });
+  window.addEventListener('hashchange', reveal);
+  apply();
+  reveal();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav.bar .links a'));
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-70px 0px -70% 0px' });
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
+  }
+})();
+document.querySelectorAll('button.copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var text = button.previousElementSibling.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+    });
+  });
+});
+</script>
+</body></html>

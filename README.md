@@ -2,7 +2,7 @@
 
 **Was this mailbox compromised? Get the answer, the evidence and the report in five minutes, offline.**
 
-Case Zero is a first responder for Microsoft 365 business email compromise (BEC). Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. Every answer links to the exact log records it rests on, and the result is a single report file you can hand to the business owner, the insurer or an IR firm.
+Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It also lists who to call about payments before the money is gone. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm.
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
@@ -13,7 +13,7 @@ Case Zero is a first responder for Microsoft 365 business email compromise (BEC)
 
 ![Case Zero incident report](docs/screenshots/v5-report.png)
 
-Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) · [forwarding rule older than the logs](docs/sample-reports/dormant_rule.html) (download and open in a browser).
+Sample reports: [adversary-in-the-middle](docs/sample-reports/aitm.html) · [MFA fatigue](docs/sample-reports/mfa_fatigue.html) · [OAuth consent phishing](docs/sample-reports/oauth_consent.html) · [device code phishing](docs/sample-reports/device_code.html) · [password spray](docs/sample-reports/spray.html) · [app credential persistence](docs/sample-reports/app_persistence.html) · [AiTM spreading to a second account](docs/sample-reports/aitm_spread.html) · [forwarding rule older than the logs](docs/sample-reports/dormant_rule.html) · [Google Workspace AiTM](docs/sample-reports/gws_aitm.html) · [Okta push fatigue](docs/sample-reports/okta_push.html) · [vendor impersonation](docs/sample-reports/vendor_fraud.html) (download and open in a browser).
 
 ---
 
@@ -105,6 +105,8 @@ BEC is payment fraud, and money can often be recalled only in the first 24 to 72
 
 * **Who to call.** Every outside party that got payment-themed mail from a compromised mailbox, and every partner a lookalike domain impersonated, with first and last contact, the subjects and what to tell them. If money moved, the report says to call the paying bank's fraud line first.
 * **Lookalike domains.** Senders and recipients whose domain imitates yours or a regular correspondent's: a swapped or missing letter, `rn` for `m` or `1` for `l`, an international domain with Cyrillic look-alikes, a different ending, or the real name with `-billing` bolted on. A lookalike that writes for days never becomes a "regular correspondent" itself, because the older domain wins.
+
+![Money at risk: a lookalike of a supplier's domain and who to call](docs/screenshots/v7-money.png)
 
 This catches vendor impersonation even when no mailbox in the tenant was taken: the verdict stays *no evidence of compromise*, and the money section shows the impostor, the staff in the thread and the real supplier to call. Message trace exports carry no `Reply-To` header, so a reply silently steered by that header isn't visible here.
 
@@ -346,7 +348,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v6 added footholds older than the logs, multi-tenant sweeps, run-to-run diffs, hunting queries and the guided mode ([v6 plan](docs/roadmap/v6-plan.md)). Next is v7, laid out in the [v7 plan](docs/roadmap/v7-plan.md): Google Workspace, Okta in front of Microsoft 365, lookalike domains and the money trail, and a signed chain-of-custody bundle.
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 is next.
 
 ## Security
 
