@@ -25,6 +25,7 @@ class Source(StrEnum):
     GOOGLE_LOGIN = "google_login"  # Google Workspace login audit (Reports API application "login")
     GOOGLE_AUDIT = "google_audit"  # Google Workspace user_accounts, token and admin audit
     OKTA = "okta"  # Okta System Log, when Okta is the identity provider
+    WEB = "web"  # browser history, web proxy and DNS logs from the user's side
 
 
 # Every source that records sign-ins. Sign-in checks and the baseline treat them alike.

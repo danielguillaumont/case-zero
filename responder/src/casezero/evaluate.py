@@ -49,7 +49,11 @@ def grade(truth: dict[str, Any], case: dict[str, Any]) -> dict[str, Any]:
     true_ips = set(attack.get("attacker_ips", [])) | {ip for v in attack.get("additional_victims", []) for ip in v["attacker_ips"]}
     found_ips = set(case.get("blast_radius", {}).get("indicators", {}).get("ips", []))
     fake = (attack.get("lookalike") or {}).get("domain")
+    lure = (truth.get("web") or {}).get("lure") or {}
+    clicks = {(c["user"], lure["host"]) for c in lure.get("clicks", [])}
     return {
+        "clicks_expected": len(clicks),
+        "clicks_found": len(clicks & {(c["user"], c["host"]) for c in case.get("clicks") or []}),
         "lookalike_expected": bool(fake),
         "lookalike_found": bool(fake) and fake in {l["domain"] for l in case.get("money", {}).get("lookalikes", [])},
         "attacker_ips": len(true_ips),
@@ -67,13 +71,14 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
     detections: dict[str, dict[str, int]] = defaultdict(lambda: {"fired": 0, "true_positive": 0, "cases": 0})
     misses: list[dict[str, Any]] = []
     lookalike = {"expected": 0, "found": 0}
+    phish = {"expected": 0, "found": 0}
     with tempfile.TemporaryDirectory(dir=workdir) as scratch:
         for scenario in scenarios:
             row = {"cases": 0, "caught": 0, "confirmed": 0, "victims": 0, "false_accounts": 0, "recall_sum": 0.0,
                    "ips": 0, "ips_found": 0}
             for seed in seeds:
                 out = Path(scratch) / f"{scenario}-{seed}"
-                truth = generate(scenario, seed, out, randomize=randomize, message_trace=True, snapshot=True)
+                truth = generate(scenario, seed, out, randomize=randomize, message_trace=True, snapshot=True, web=True)
                 case = run(TriageInput(out / "evidence", ip_context=out / "ground_truth.json"))
                 result = grade(truth, case)
                 row["cases"] += 1
@@ -86,6 +91,8 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
                 row["ips_found"] += result["attacker_ips_found"]
                 lookalike["expected"] += result["lookalike_expected"]
                 lookalike["found"] += result["lookalike_found"]
+                phish["expected"] += result["clicks_expected"]
+                phish["found"] += result["clicks_found"]
                 for user, verdict in result["victims"].items():
                     if verdict not in CAUGHT:
                         misses.append({"scenario": scenario, "seed": seed, "user": user, "verdict": verdict,
@@ -120,6 +127,7 @@ def evaluate(seeds: list[int], scenarios: tuple[str, ...] = SCENARIOS, randomize
         "detections": table,
         "misses": misses,
         "lookalikes": lookalike,
+        "clicks": phish,
         "summary": {
             "detection_rate": sum(s["detection_rate"] for s in attack) / victims if victims else None,
             "false_accounts": sum(s["false_accounts"] for s in by_scenario.values()),
@@ -169,6 +177,9 @@ def markdown(result: dict[str, Any]) -> str:
     found = result.get("lookalikes") or {}
     if found.get("expected"):
         lines += ["", f"Lookalike domains found in the money trail: {found['found']} of {found['expected']}."]
+    clicks = result.get("clicks") or {}
+    if clicks.get("expected"):
+        lines += ["", f"Phishing clicks traced from browser and proxy logs: {clicks['found']} of {clicks['expected']}."]
     if result["misses"]:
         lines += ["", "Missed victims:"]
         lines += [f"- `{m['scenario']}` seed {m['seed']}: {m['user']} ({m['verdict']})" for m in result["misses"]]

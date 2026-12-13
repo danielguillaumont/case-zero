@@ -107,6 +107,7 @@ def render(case: dict[str, Any]) -> str:
         parts.append('<section><h2>Accounts reviewed</h2><p>No account shows medium or high severity activity. '
                      'Low severity observations, if any, are listed in the appendix.</p></section>')
 
+    parts.append(_click(case))
     parts.append(_money(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
@@ -237,7 +238,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -410,6 +411,30 @@ RELATION_TEXT = {
     "targeted": "Targeted: failed attempts only",
     "phished": "Received mail from a compromised account",
 }
+
+
+def _click(case: dict[str, Any]) -> str:
+    clicks = case.get("clicks") or []
+    if not clicks:
+        return ""
+    parts = ['<section class="notify" id="click"><h2>The click</h2>',
+             '<p>Where it started: the phishing page each victim visited before the attacker signed in as them, and the '
+             'email that carried it. Block the address, and warn everyone else who got the same email.</p>']
+    for c in clicks:
+        email = c.get("email")
+        mail = (f'<li>Email from <code>{e(defang(email["sender"]))}</code>, subject <em>{e(email["subject"])}</em>, '
+                f'received {_time(email["received"])}.</li>' if email else
+                '<li>No email to this user just before the visit in the message trace.</li>')
+        also = (f'<li><strong>Also received the lure:</strong> {e(", ".join(c["also_received"]))}.</li>'
+                if c.get("also_received") else "")
+        parts.append(
+            f'<h3>{e(c["user"])}</h3><ul>'
+            f'<li>Visited <code>{e(defang(c["url"] or c["host"]))}</code> at {_time(c["visited"])}, '
+            f'{e(str(c.get("minutes_before_signin")))} minutes before the sign-in from <code>{e(c.get("signin_ip") or "?")}</code>.</li>'
+            f'<li>Why it looks like phishing: {e("; ".join(c.get("reasons") or []))}.</li>{mail}{also}'
+            f'<li>Evidence: {_evidence_links(c["evidence"], 6)}</li></ul>')
+    parts.append('</section>')
+    return "\n".join(parts)
 
 
 def _money(case: dict[str, Any]) -> str:

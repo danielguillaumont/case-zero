@@ -25,6 +25,7 @@ LABEL = {
     Source.ENTRA_SIGNIN: "Entra sign-in logs",
     Source.ENTRA_AUDIT: "Entra audit logs",
     Source.ENDPOINT: "Endpoint timeline",
+    Source.WEB: "Browser history and web logs",
     Source.MESSAGE_TRACE: "Message trace",
     Source.MAILBOX_STATE: "Mailbox configuration",
     Source.GOOGLE_LOGIN: "Google Workspace login audit",

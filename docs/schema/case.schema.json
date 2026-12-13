@@ -24,13 +24,14 @@
     "baselines",
     "ip_context",
     "case_sha256",
-    "money"
+    "money",
+    "clicks"
   ],
   "properties": {
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.2"
+        "1.3"
       ]
     },
     "tool": {
@@ -718,6 +719,46 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "clicks": {
+      "type": "array",
+      "description": "The phishing click behind each compromise, from browser history or web logs, with the email that carried it (schema 1.3).",
+      "items": {
+        "type": "object",
+        "required": [
+          "user",
+          "visited",
+          "url",
+          "host",
+          "signals",
+          "reasons",
+          "minutes_before_signin",
+          "signin_ip",
+          "email",
+          "also_received",
+          "evidence"
+        ],
+        "properties": {
+          "email": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "sender",
+              "subject",
+              "received",
+              "known_sender"
+            ]
+          },
+          "also_received": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     }

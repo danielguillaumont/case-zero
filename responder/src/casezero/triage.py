@@ -27,6 +27,7 @@ from casezero import exposure, mailflow
 from casezero.evidence import open_evidence
 from casezero.ingest import IngestResult, ingest
 from casezero.model import SIGNIN_SOURCES, Event, Source
+from casezero.click import lures
 from casezero.money import lookalikes, money_at_risk
 
 VERDICTS = ("confirmed", "likely", "possible", "no_evidence")
@@ -60,7 +61,7 @@ class TriageInput:
     allowlist: Path | None = None
 
 
-SCHEMA_VERSION = "1.2"
+SCHEMA_VERSION = "1.3"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -156,6 +157,9 @@ def analyze(
         cited.add(message["event_id"])
         cited.update(message["trace_evidence"])
     money = money_at_risk(traced, lookalikes(events, domains), domains)
+    clicks = lures(findings, events, {d.lower() for d in domains})
+    for entry in clicks:
+        cited.update(entry["evidence"])
     for row in money["counterparties"]:
         cited.update(row["evidence"])
     for entry in money["lookalikes"]:
@@ -187,6 +191,7 @@ def analyze(
         "blast_radius": blast,
         "notify": notify,
         "money": money,
+        "clicks": clicks,
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
@@ -342,7 +347,9 @@ def _account(
     attributed = [e for e in user_events if e.ip and e.ip in attacker_ips]
     cited = {event_id for f in serious for event_id in f.evidence}
     attributed_ids = {e.event_id for e in attributed} | cited
-    activity = sorted((by_id[i] for i in attributed_ids if i in by_id), key=lambda e: e.timestamp)
+    # The user's own browsing (the click) is evidence of how it started, not attacker activity.
+    activity = sorted((by_id[i] for i in attributed_ids if i in by_id and by_id[i].source is not Source.WEB),
+                      key=lambda e: e.timestamp)
 
     if user and user.startswith("host:"):
         return _host_account(user, verdict, findings, serious, high, by_id, log_end)
@@ -425,6 +432,19 @@ def _host_account(host, verdict, findings, serious, high, by_id, log_end) -> dic
 
 
 def _first_access(user_events, attacker_ips, high_initial, findings) -> dict[str, Any]:
+    answer = _first_access_core(user_events, attacker_ips, [f for f in high_initial if f.detection != "web.phishing_click"],
+                                findings)
+    click = next((f for f in high_initial if f.detection == "web.phishing_click"), None)
+    if click:
+        answer = {**answer,
+                  "answer": f"It started with a visit to {click.facts.get('host')} at {_iso(click.timestamp)}, "
+                            f"{click.facts.get('minutes_before_signin')} minutes before the attacker signed in. First attacker "
+                            "access: " + answer["answer"],
+                  "evidence": click.evidence[:3] + answer.get("evidence", [])}
+    return answer
+
+
+def _first_access_core(user_events, attacker_ips, high_initial, findings) -> dict[str, Any]:
     signins = [e for e in user_events if e.source in SIGNIN_SOURCES and e.operation == "SignIn" and e.success and e.ip in attacker_ips]
     if signins:
         first = signins[0]

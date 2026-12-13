@@ -802,7 +802,8 @@ ATTACKS = {
 
 
 def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endpoint: str | None = None,
-             randomize: bool = False, message_trace: bool = False, snapshot: bool = False) -> dict[str, Any]:
+             randomize: bool = False, message_trace: bool = False, snapshot: bool = False,
+             web: bool = False) -> dict[str, Any]:
     """Write ``out/evidence/...`` and ``out/ground_truth.json``; return the truth.
 
     ``randomize`` redraws the attacker's infrastructure, tooling, timing and
@@ -858,11 +859,24 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     if randomize and attack and attack.get("lookalike"):
         attack["lookalike"]["domain"] = random.Random(f"variant:{scenario}:{seed}").choice(LOOKALIKES)
         attack["variant"] = {"ip_map": {}, "lookalike": attack["lookalike"]["domain"]}
+    browsing = None
+    if web:
+        from casezero.synth import web as webgen
+
+        users = sorted(f"{handle}@{DOMAIN}" for handle, _ in USERS)
+        browsing = webgen.build(tenant.signins, truth, users, context["traveller"], DOMAIN,
+                                random.Random(f"web:{scenario}:{seed}"))
+        written = webgen.write(browsing, users, truth["victim"], evidence, random.Random(f"web-form:{scenario}:{seed}"))
+        truth["web"] = {"form": written["form"], "collected": written["collected"], "lure": written["lure"]}
+        truth["malicious_record_ids"] = {**truth["malicious_record_ids"], "web": written["malicious"]}
+        truth["benign_control_record_ids"] = {**truth["benign_control_record_ids"], "web": written["benign_controls"]}
     if message_trace or scenario in FRAUD_SCENARIOS:
         from casezero.synth import trace
 
         users = sorted(f"{handle}@{DOMAIN}" for handle, _ in USERS)
         rows, attacker_mail = trace.build(tenant.ual, truth, users, DOMAIN, random.Random(f"trace:{scenario}:{seed}"))
+        if browsing and browsing["trace_rows"]:
+            rows = rows + browsing["trace_rows"]
         trace.write(rows, evidence)
         truth["message_trace"] = {"rows": len(rows), "attacker_mail": attacker_mail}
         truth["counts"]["message_trace"] = len(rows)

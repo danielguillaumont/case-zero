@@ -110,6 +110,21 @@ BEC is payment fraud, and money can often be recalled only in the first 24 to 72
 
 This catches vendor impersonation even when no mailbox in the tenant was taken: the verdict stays *no evidence of compromise*, and the money section shows the impostor, the staff in the thread and the real supplier to call. Message trace exports carry no `Reply-To` header, so a reply silently steered by that header isn't visible here.
 
+## Where it started: the click
+
+Add the victim's browser history, or your web proxy or DNS logs, and Case Zero finds the phishing page they visited before the attacker signed in, then the email that carried it.
+
+```text
+evidence/
+  Browser/jo@contoso.com/History        # Chrome, Edge or Brave profile (copied, never opened in place)
+  Browser/jo@contoso.com/places.sqlite  # or Firefox
+  WebProxy/proxy.csv                    # any CSV/JSON with time, user and URL or domain columns
+```
+
+A visit counts as the lure when it is a sign-in page on a host that isn't Microsoft's, Google's, Okta's or the tenant's own, it shows another sign of phishing (free hosting such as `pages.dev` or `workers.dev`, a lookalike of the tenant or a sign-in provider, a bare IP, a link shortener in front, or the user's address in the URL), and an unfamiliar sign-in to the same account follows within six hours. The report's **The click** section names the page, the email from the message trace that delivered it, and everyone else who received that email, so you can warn them before they click too. The URL, its host and the sender land in `indicators.csv` and the STIX bundle.
+
+On held-out synthetic incidents the click is traced for every adversary-in-the-middle victim, with no false clicks on clean tenants, including a legitimate sign-in page on free hosting that nothing follows.
+
 ## Google Workspace too
 
 The same office on Gmail gets the same answer. Case Zero reads the Admin SDK Reports API activity for `login`, `user_accounts`, `token` and `admin`, either as the API's JSON or as GAM `report` CSV, and runs the sign-in checks (unfamiliar infrastructure, new country, password spray) plus five Google checks:
