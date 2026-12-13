@@ -4,6 +4,31 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [10.0.0] - 2026-12-13
+
+v10 opens Case Zero up and earns trust: teams add their own checks without forking, the accuracy numbers now hold on messy tenants, every download can be traced to the commit that built it, and the report and letters work for more readers. The plan is in [docs/roadmap/v10-plan.md](docs/roadmap/v10-plan.md).
+
+### Added
+
+- **Your own checks, as data.** Custom checks are TOML files: match records by log, operation and field conditions, count them in a time window per account, IP or tenant, and write the summary with field placeholders. `triage --checks` runs them beside the built-in pack, findings are marked as custom and cite their records, and the report names the check files and their hash. Each check carries `expect` examples, and `case-zero checks test` fails when one doesn't hold. Loading a check never runs code, and regular expressions that can stall on hostile log text are refused. Three starter checks are in `responder/examples/checks`.
+- **Noisy tenants.** `evaluate --noise` adds the benign mess of a real tenant: phones hopping between carrier addresses, a user on a privacy VPN, an executive abroad for a week, a shared mailbox and its delegate, a scripted scan-to-email account, and a helpdesk password reset followed by MFA re-registration. CI runs a noisy scoreboard next to the standard one, with the same thresholds.
+- **Install it, trust it.** Each release adds a Python wheel, a Homebrew formula, winget manifests, a CycloneDX bill of materials and GitHub build provenance attestations for every binary. `case-zero version` prints the commit a release was built from and how to verify it. CI installs the wheel into a clean environment and runs the demo.
+- **Letters in four languages.** `letters --lang fr|es|de` writes the partner and staff letters in French, Spanish or German, from hand-written templates, with dates in the reader's format.
+- **An accessible report.** A skip link, a focusable main landmark, visible focus, reduced motion, header scopes on every table, and colours that meet WCAG AA contrast in light and dark, enforced by tests.
+
+### Fixed
+
+False alarms the noisy tenants exposed:
+
+- A sign-in from a hosting or VPN network made entirely from the user's own registered device is now low severity rather than high, with the reason in the finding. A stolen session replayed from attacker infrastructure doesn't carry the victim's device ID.
+- A mailbox permission granted from the granting account's usual network is low severity; from an unfamiliar network it stays medium.
+- A phishing click counts as followed by a sign-in only when that sign-in comes from a network the user doesn't use and not from their registered device, so a phone moving to a new carrier address no longer confirms a benign visit.
+- Okta System Log records now carry the registered device ID when present.
+
+### Accuracy
+
+On 100 held-out seeds per scenario: every victim caught, 99.8% finding precision, 99.9% of attacker IPs found, no innocent account flagged. On the same seeds with noise: every victim caught, 99.8% precision, no innocent account flagged.
+
 ## [9.0.0] - 2026-12-13
 
 v9 makes Case Zero usable without a terminal and makes every case speed up the next. It stays offline, read-only and local. The plan is in [docs/roadmap/v9-plan.md](docs/roadmap/v9-plan.md).
