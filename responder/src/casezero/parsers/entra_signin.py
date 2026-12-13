@@ -5,6 +5,11 @@ Accepted shapes:
 * Microsoft Graph ``signIn`` objects (v1.0 or beta), as written by
   Microsoft-Extractor-Suite, Get-MgAuditLogSignIn or the portal JSON download.
 * The Entra portal CSV download (``Date (UTC)``, ``Request ID``, ...).
+
+Interactive, non-interactive and service principal sign-ins all read here.
+Token replay and stolen refresh tokens mostly show up as non-interactive
+sign-ins, so a collection without them misses the attacker's later access.
+A service principal sign-in has no user: the application is named instead.
 """
 
 from __future__ import annotations
@@ -27,6 +32,20 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
     if "createdDateTime" in record:
         return _parse_graph(record, provenance)
     return _parse_portal_csv(record, provenance)
+
+
+def _signin_type(record: dict[str, Any]) -> str | None:
+    types = record.get("signInEventTypes")
+    if isinstance(types, list):
+        named = [t for t in types if isinstance(t, str)]
+        if named:
+            return clean_str(named[0], 32)
+    if record.get("servicePrincipalId") and not record.get("userPrincipalName"):
+        return "servicePrincipal"
+    interactive = record.get("isInteractive")
+    if isinstance(interactive, bool):
+        return "interactiveUser" if interactive else "nonInteractiveUser"
+    return None
 
 
 def _parse_graph(record: dict[str, Any], provenance: Provenance) -> Event | str:
@@ -67,12 +86,16 @@ def _parse_graph(record: dict[str, Any], provenance: Provenance) -> Event | str:
         "session_id": clean_str(first(record, "sessionId", "uniqueTokenIdentifier"), 128),
         "auth_protocol": clean_str(record.get("authenticationProtocol"), 64),
         "transfer_method": clean_str(record.get("originalTransferMethod"), 64),
+        "signin_type": _signin_type(record) if "signInEventTypes" in record or "servicePrincipalId" in record else None,
+        "service_principal": clean_str(record.get("servicePrincipalName"), 256),
+        "service_principal_id": clean_str(record.get("servicePrincipalId"), 64),
     }
+    service_principal = details["signin_type"] == "servicePrincipal"
     return Event(
         timestamp=timestamp,
         source=SOURCE,
         operation="SignIn",
-        user=clean_user(first(record, "userPrincipalName", "userId")),
+        user=None if service_principal else clean_user(first(record, "userPrincipalName", "userId")),
         ip=clean_ip(record.get("ipAddress")),
         user_agent=clean_str(record.get("userAgent")),
         application=clean_str(record.get("appDisplayName"), 256),

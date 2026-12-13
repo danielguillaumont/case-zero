@@ -69,6 +69,8 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `vendor_fraud` | 100 | n/a | n/a | 0 | n/a | n/a |
 | `device_registration` | 100 | 100.0% | 100.0% | 0 | 99.8% | 100.0% |
 | `mailflow_backdoor` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `consentfix` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
+| `helpdesk_vishing` | 100 | 100.0% | 100.0% | 0 | 100.0% | 100.0% |
 
 | Detection | Findings (medium+) | On attacker records | Precision | Cases it fired in |
 |---|---:|---:|---:|---:|
@@ -82,26 +84,29 @@ Seeds 1001-1100 (100 per scenario), attacker infrastructure, tooling, timing and
 | `identity.app_credential_added` | 200 | 200 | 100.0% | 100 |
 | `identity.backdoor_admin` | 100 | 100 | 100.0% | 100 |
 | `identity.device_registered` | 200 | 200 | 100.0% | 100 |
-| `identity.mfa_method_added` | 200 | 200 | 100.0% | 200 |
+| `identity.helpdesk_reset_takeover` | 100 | 100 | 100.0% | 100 |
+| `identity.mfa_method_added` | 300 | 300 | 100.0% | 300 |
 | `identity.mfa_swap` | 100 | 100 | 100.0% | 100 |
 | `identity.oauth_consent` | 100 | 100 | 100.0% | 100 |
 | `identity.privilege_change` | 100 | 100 | 100.0% | 100 |
-| `mail.bulk_access_unfamiliar` | 500 | 500 | 100.0% | 500 |
-| `mail.send_from_unfamiliar` | 400 | 400 | 100.0% | 300 |
+| `mail.bulk_access_unfamiliar` | 700 | 700 | 100.0% | 700 |
+| `mail.send_from_unfamiliar` | 500 | 500 | 100.0% | 400 |
 | `mailbox.external_forwarding` | 200 | 200 | 100.0% | 200 |
 | `mailbox.rule_in_place` | 100 | 100 | 100.0% | 100 |
-| `mailbox.suspicious_inbox_rule` | 400 | 400 | 100.0% | 300 |
+| `mailbox.suspicious_inbox_rule` | 500 | 500 | 100.0% | 400 |
 | `mailflow.inbound_connector` | 100 | 100 | 100.0% | 100 |
 | `mailflow.transport_rule` | 100 | 100 | 100.0% | 100 |
 | `okta.factor_added` | 72 | 72 | 100.0% | 72 |
 | `okta.push_fatigue` | 100 | 100 | 100.0% | 100 |
 | `signin.device_code_phish` | 200 | 200 | 100.0% | 200 |
 | `signin.device_registration_service` | 100 | 100 | 100.0% | 100 |
+| `signin.first_party_tool_abuse` | 100 | 100 | 100.0% | 100 |
 | `signin.mfa_fatigue` | 100 | 100 | 100.0% | 100 |
-| `signin.new_country` | 333 | 333 | 100.0% | 305 |
-| `signin.scripted_client` | 528 | 528 | 100.0% | 459 |
+| `signin.new_country` | 455 | 455 | 100.0% | 427 |
+| `signin.scripted_client` | 688 | 688 | 100.0% | 619 |
 | `signin.spray_success` | 100 | 100 | 100.0% | 100 |
-| `signin.unfamiliar_infrastructure` | 766 | 766 | 100.0% | 719 |
+| `signin.unfamiliar_infrastructure` | 834 | 834 | 100.0% | 787 |
+| `teams.external_helpdesk_chat` | 300 | 300 | 100.0% | 100 |
 | `web.phishing_click` | 302 | 300 | 99.3% | 202 |
 
 Overall: victims caught 100.0%, finding precision 99.9%, attacker IPs found 99.9%, 0 innocent account(s) flagged.

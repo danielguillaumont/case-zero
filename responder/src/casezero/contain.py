@@ -155,6 +155,19 @@ def plan_account(case: dict[str, Any], account: dict[str, Any]) -> dict[str, Any
         add("sharing", "Delete the 'Anyone' links created during the incident", "Anyone with the link can still download.",
             "manual", by["files.anonymous_sharing"][0]["evidence"],
             where="SharePoint admin center > Active sites > the user's OneDrive > Sharing")
+    for f in by.get("signin.first_party_tool_abuse", [])[:1]:
+        add("first_party_tool", f"Limit {text(f['facts'].get('app'))} to the people who need it",
+            "Microsoft's developer tools skip the consent prompt, which is what the pasted-link lure abuses.", "manual",
+            f["evidence"], where="Entra admin center > Enterprise applications > the app > Properties > Assignment required")
+    if "identity.helpdesk_reset_takeover" in by:
+        add("helpdesk", "Tighten how the help desk verifies callers", "A caller posing as this user got the reset.",
+            "manual", by["identity.helpdesk_reset_takeover"][0]["evidence"],
+            where="Help desk procedure: call back on the number on file, or a manager's approval, before any reset")
+    if "teams.external_helpdesk_chat" in by:
+        add("teams_external", "Allow Teams chats only from organizations you work with",
+            "The fake help desk reached staff from its own tenant.", "manual",
+            by["teams.external_helpdesk_chat"][0]["evidence"],
+            where="Teams admin center > Users > External access > allow only specific domains")
     if "signin.device_code_phish" in by:
         add("device_code", "Block the device code flow", "Stops the same lure working on the next person.", "manual",
             by["signin.device_code_phish"][0]["evidence"],

@@ -273,6 +273,204 @@ def _device_code(ctx: Context):
         )
 
 
+# Microsoft's own developer tools. They are trusted in every tenant, so signing in to one shows no consent prompt,
+# which is what ConsentFix-style phishing relies on (Push Security, December 2025): the victim signs in to the
+# Azure CLI on a real Microsoft page, then pastes the resulting localhost link, authorization code included, into
+# the attacker's page. Few staff outside IT ever use these apps.
+FIRST_PARTY_TOOLS = {
+    "04b07795-8ddb-461a-bbee-02f9e1bf7b46": "Microsoft Azure CLI",
+    "1950a258-227b-4e31-a9cf-717495945fc2": "Microsoft Azure PowerShell",
+    "14d82eec-204b-4c2f-b7e8-296a70dab67e": "Microsoft Graph Command Line Tools",
+    "de8bc8b5-d9f9-48b1-a8ad-b748da725064": "Graph Explorer",
+    "872cd9fa-d31f-45e0-9eab-6e460a02d1f1": "Visual Studio",
+    "aebc6443-996d-45c2-90f0-388ff96faa56": "Visual Studio Code",
+}
+_TOOL_NAMES = {name.lower(): app_id for app_id, name in FIRST_PARTY_TOOLS.items()}
+TOOL_ROUTINE_DAYS = 3  # used on this many days from the user's own networks: it's their tool
+
+
+def _tool_id(event: Event) -> str | None:
+    app_id = (event.details.get("app_id") or "").lower()
+    if app_id in FIRST_PARTY_TOOLS:
+        return app_id
+    return _TOOL_NAMES.get((event.application or "").lower())
+
+
+@detection(
+    "signin.first_party_tool_abuse", "Microsoft developer tool signed in, then its token used from elsewhere",
+    "initial_access", (Source.ENTRA_SIGNIN,),
+    "A user who does not use the Azure CLI, Azure PowerShell or a similar Microsoft developer tool signs in to it, "
+    "and within a day the same app is used for that user from a network the user has never used. That is "
+    "ConsentFix-style phishing: Microsoft's own apps need no consent, so the victim's pasted link hands the attacker "
+    "a working token. High when the token moves; low for a first sign-in to such a tool that stays on the user's "
+    "own network.",
+)
+def _first_party_tool(ctx: Context):
+    tool_events = [e for e in ctx.events if e.success is not False and e.user and _tool_id(e)
+                   and (e.source is Source.ENTRA_SIGNIN or e.source is Source.UNIFIED_AUDIT_LOG)]
+    for (user, app_id), events in _group(tool_events, lambda e: (e.user, _tool_id(e))).items():
+        own_days = {e.timestamp.date() for e in events
+                    if e.source is Source.ENTRA_SIGNIN and ctx.baseline.familiar_source(user, e.ip, e.timestamp)}
+        if len(own_days) >= TOOL_ROUTINE_DAYS:
+            continue  # an IT admin or developer for whom this is daily work
+        signins = [e for e in events if e.source is Source.ENTRA_SIGNIN]
+        if not signins:
+            continue
+        start = next((e for e in signins if e.details.get("interactive") is not False), signins[0])
+        moved = [e for e in events if e.timestamp >= start.timestamp and e.timestamp - start.timestamp <= timedelta(hours=24)
+                 and e.ip and e.ip != start.ip and not ctx.baseline.familiar_source(user, e.ip, e.timestamp)
+                 and not ctx.baseline.routine(user, e.ip)]
+        name = FIRST_PARTY_TOOLS[app_id]
+        own = ctx.baseline.familiar_source(user, start.ip, start.timestamp)
+        if not moved:
+            yield Finding(
+                "signin.first_party_tool_abuse", "Microsoft developer tool signed in, then its token used from elsewhere",
+                "low", "initial_access", user, start.timestamp,
+                f"First sign-in to {name} in these logs, from {_ip_label(ctx, start.ip)}. Its token was not seen in use "
+                "from anywhere else. Ask the user whether they meant to; few people outside IT use this app.",
+                [start.event_id], [], {"app": name, "app_id": app_id, "moved": False},
+            )
+            continue
+        ips = sorted({e.ip for e in moved if e.ip})
+        sessions = {e.details.get("session_id") for e in moved if e.details.get("session_id")}
+        linked = bool(start.details.get("session_id")) and start.details.get("session_id") in sessions
+        minutes = _minutes(start.timestamp, moved[0].timestamp)
+        yield Finding(
+            "signin.first_party_tool_abuse", "Microsoft developer tool signed in, then its token used from elsewhere",
+            "high", "initial_access", user, start.timestamp,
+            f"The user signed in to {name}, an app they don't otherwise use, "
+            + ("from their usual network" if own else f"from {_ip_label(ctx, start.ip)}")
+            + f", and {minutes} minute(s) later the same app acted for them from "
+            + ", ".join(_ip_label(ctx, ip) for ip in ips[:3])
+            + (" in the same session" if linked else "") + f" ({len(moved)} record(s)). "
+            "Microsoft's own apps skip the consent prompt, so a pasted sign-in link is enough to hand over the token "
+            "(ConsentFix). Revoke the user's sessions; a password reset alone leaves the refresh token working.",
+            [start.event_id] + [e.event_id for e in moved[:40]], ips,
+            {"app": name, "app_id": app_id, "moved": True, "authorized_from": start.ip, "session_linked": linked,
+             "records_elsewhere": len(moved)},
+        )
+
+
+_ADMIN_RESET = re.compile(r"^reset user password$|reset password \(by admin\)|admin deleted security info|"
+                          r"admin deleted all security info|delete user authentication method|"
+                          r"admin (reset|required) (re-?register|mfa)|reset user strongauthentication", re.I)
+
+
+def _targets_of(event: Event) -> list[str]:
+    return [t["upn"] for t in event.details.get("targets") or [] if isinstance(t, dict) and t.get("upn")]
+
+
+@detection(
+    "identity.helpdesk_reset_takeover", "Help desk reset, then the account used from a new place", "initial_access",
+    (Source.ENTRA_AUDIT, Source.ENTRA_SIGNIN),
+    "An administrator resets a user's password or removes their MFA, and within a day that account signs in, or "
+    "registers a new MFA method, from a network the user has never used. That is help desk social engineering "
+    "(the pattern behind Scattered Spider and the 2025 retail breaches): the caller impersonates the employee, and "
+    "the reset hands them the account.",
+)
+def _helpdesk_reset(ctx: Context):
+    resets = [e for e in ctx.by_source(Source.ENTRA_AUDIT) if _ADMIN_RESET.search(e.operation) and e.success is not False]
+    signins = _group(_successful_signins(ctx), lambda e: e.user)
+    registrations = _group([e for e in ctx.by_source(Source.ENTRA_AUDIT) if _SECURITY_INFO_ADDED.search(e.operation)],
+                           lambda e: e.user)
+    by_target: dict[str, list[Event]] = defaultdict(list)
+    for event in resets:
+        for target in _targets_of(event):
+            if target != event.user:
+                by_target[target].append(event)
+    for target, mine in by_target.items():
+        mine.sort(key=lambda e: e.timestamp)
+        first_reset, last_reset = mine[0], mine[-1]
+        admin_ips = {e.ip for e in mine if e.ip}
+
+        def after(event: Event) -> bool:
+            return (timedelta(0) <= event.timestamp - last_reset.timestamp <= timedelta(hours=24)
+                    and bool(event.ip) and event.ip not in admin_ips
+                    and not ctx.baseline.familiar_source(target, event.ip, first_reset.timestamp)
+                    and not ctx.baseline.routine(target, event.ip))
+
+        used = [e for e in signins.get(target, []) + registrations.get(target, []) if after(e)]
+        if not used:
+            continue
+        used.sort(key=lambda e: e.timestamp)
+        ips = sorted({e.ip for e in used if e.ip})
+        registered = [e for e in used if e.source is Source.ENTRA_AUDIT]
+        operations = ", ".join(dict.fromkeys(e.operation for e in mine))
+        yield Finding(
+            "identity.helpdesk_reset_takeover", "Help desk reset, then the account used from a new place", "high",
+            "initial_access", target, first_reset.timestamp,
+            f"{first_reset.user or 'An administrator'} ran '{operations}' on this account at {first_reset.timestamp:%H:%M}Z; "
+            f"{_minutes(last_reset.timestamp, used[0].timestamp)} minute(s) later it was used from "
+            + ", ".join(_ip_label(ctx, ip) for ip in ips[:3]) + ", which the user has never used"
+            + (", and a new MFA method was registered from there." if registered else ".")
+            + " Check with the help desk who asked for the reset and how the caller was verified.",
+            [e.event_id for e in mine] + [e.event_id for e in used[:20]], ips,
+            {"admin": first_reset.user, "operations": operations, "mfa_registered": bool(registered)},
+        )
+
+
+# Names a fake help desk gives itself in an external Teams chat: Storm-1811, 3AM and other ransomware crews open
+# a one-to-one chat from their own tenant, often after flooding the victim with spam, and offer to "fix" it.
+_HELPDESK_NAME = re.compile(
+    r"help\s*-?\s*desk|service\s*-?\s*desk|it\s*-?\s*(support|admin|team|department|security)|tech(nical)?\s*support|"
+    r"support\s*team|security\s*(team|desk|operations)|microsoft\s*(security|support|365|teams|account)|"
+    r"office\s*365\s*(support|admin)|account\s*(security|team)|spam\s*(team|filter)", re.I)
+
+
+def _members(event: Event) -> list[dict[str, Any]]:
+    members = event.details.get("members")
+    return [m for m in members if isinstance(m, dict)] if isinstance(members, list) else []
+
+
+@detection(
+    "teams.external_helpdesk_chat", "Teams chat from another organization posing as the help desk", "initial_access",
+    (Source.UNIFIED_AUDIT_LOG,),
+    "A Microsoft Teams chat that includes someone from another tenant whose name or address claims to be IT support, "
+    "the help desk or Microsoft. Real help desks don't call from outside the organization. Medium on its own: it is "
+    "the lure, and the person may not have answered.",
+)
+def _teams_helpdesk(ctx: Context):
+    chats = [e for e in ctx.by_source(Source.UNIFIED_AUDIT_LOG)
+             if (e.details.get("workload") or "").lower() == "microsoftteams"
+             and e.operation in ("ChatCreated", "MessageSent", "MemberAdded", "MessageCreatedHasLink")]
+    hits: dict[str, list[tuple[Event, str]]] = defaultdict(list)
+    for event in chats:
+        info = event.details.get("participantInfo")
+        foreign = isinstance(info, dict) and info.get("HasForeignTenantUsers") is True
+        members = _members(event)
+        outsiders = [m for m in members if ctx.is_external(str(m.get("UPN") or ""))]
+        if event.user and ctx.is_external(event.user) and not any(m.get("UPN") == event.user for m in outsiders):
+            outsiders.append({"UPN": event.user, "DisplayName": ""})
+        if not (foreign or outsiders):
+            continue
+        claimed = next((f"{m.get('DisplayName') or ''} <{m.get('UPN') or ''}>".strip() for m in outsiders
+                        if _HELPDESK_NAME.search(f"{m.get('DisplayName') or ''} {str(m.get('UPN') or '').split('@')[0]}")),
+                       None)
+        chat_name = str(event.details.get("chatName") or "")
+        if claimed is None and _HELPDESK_NAME.search(chat_name) and (foreign or outsiders):
+            claimed = f"chat named '{one_line(chat_name)[:80]}'"
+        if claimed is None:
+            continue
+        insiders = {str(m.get("UPN")).lower() for m in members if m.get("UPN") and not ctx.is_external(str(m["UPN"]))}
+        if event.user and not ctx.is_external(event.user):
+            insiders.add(event.user)
+        for user in insiders:
+            hits[user].append((event, claimed))
+    for user, found in hits.items():
+        found.sort(key=lambda pair: pair[0].timestamp)
+        first, claimed = found[0]
+        one_on_one = any(str(e.details.get("communicationType") or "").lower() == "oneonone" for e, _ in found)
+        yield Finding(
+            "teams.external_helpdesk_chat", "Teams chat from another organization posing as the help desk", "medium",
+            "initial_access", user, first.timestamp,
+            f"{len(found)} Teams record(s) from {one_line(claimed)[:120]}, an account in another organization"
+            + (", in a one-to-one chat" if one_on_one else "") + ". Ask the user what they were asked to do: approve a "
+            "sign-in, install remote support software, or read out a code.",
+            [e.event_id for e, _ in found[:20]], sorted({e.ip for e, _ in found if e.ip}),
+            {"claimed": claimed, "one_on_one": one_on_one},
+        )
+
+
 @detection(
     "signin.spray_success", "Password spray followed by a successful sign-in", "initial_access", (Source.ENTRA_SIGNIN,),
     "One IP fails to sign in to five or more different accounts within an hour, then signs in successfully to "

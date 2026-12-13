@@ -74,6 +74,11 @@ V11_IP_CONTEXT: dict[str, dict[str, Any]] = {
     "192.0.2.202": {"asn": 64517, "org": "Example Rented Servers", "country": "DE", "hosting": True},
     "192.0.2.210": {"asn": 64518, "org": "Example Cloud Hosting", "country": "US", "hosting": True},
 }
+# v16 infrastructure, kept apart for the same reason.
+V16_IP_CONTEXT: dict[str, dict[str, Any]] = {
+    "192.0.2.220": {"asn": 64519, "org": "Example Serverless Functions", "country": "US", "hosting": True},
+    "203.0.113.120": {"asn": 64520, "org": "Example Residential Proxy Pool", "country": "US", "hosting": False},
+}
 
 V1_SCENARIOS = ("clean", "aitm", "mfa_fatigue", "oauth_consent")
 V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
@@ -82,8 +87,9 @@ V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see c
 OKTA_SCENARIOS = ("okta_clean", "okta_push")  # Microsoft 365 federated to Okta, see casezero.synth.okta
 FRAUD_SCENARIOS = ("vendor_fraud",)  # outside fraud with no account compromised
 V11_SCENARIOS = ("device_registration", "mailflow_backdoor")  # the attacker moves beyond the mailbox
+V16_SCENARIOS = ("consentfix", "helpdesk_vishing")  # the 2026 playbook: first-party app abuse, help desk vishing
 SCENARIOS = (V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS + FRAUD_SCENARIOS
-             + V11_SCENARIOS)
+             + V11_SCENARIOS + V16_SCENARIOS)
 CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean") + FRAUD_SCENARIOS  # no account should be flagged
 
 
@@ -129,10 +135,11 @@ class Tenant:
         session_id: str | None = None,
         auth_protocol: str | None = None,
         resource: tuple[str, str] | None = None,
+        event_type: str | None = None,
         label: str | None = None,
     ) -> str:
         record_id = self.new_id()
-        context = ALL_IP_CONTEXT.get(ip) or V11_IP_CONTEXT.get(ip) or _noise_context(ip)
+        context = ALL_IP_CONTEXT.get(ip) or V11_IP_CONTEXT.get(ip) or V16_IP_CONTEXT.get(ip) or _noise_context(ip)
         reasons = {
             0: None,
             50126: "Error validating credentials due to invalid username or password.",
@@ -175,6 +182,8 @@ class Tenant:
                 self.signins[-1]["originalTransferMethod"] = "deviceCodeFlow"
         if resource:  # only v11 scenarios set it
             self.signins[-1]["resourceDisplayName"], self.signins[-1]["resourceId"] = resource
+        if event_type:  # only v16 scenarios set it
+            self.signins[-1]["signInEventTypes"] = [event_type]
         self._label("entra_signin", record_id, label)
         return record_id
 
@@ -937,11 +946,183 @@ def _mailflow_backdoor(tenant: Tenant, victim: str) -> dict[str, Any]:
     }
 
 
+GRAPH_RESOURCE = ("Microsoft Graph", "00000003-0000-0000-c000-000000000000")
+AZURE_MANAGEMENT = ("Windows Azure Service Management API", "797f4846-ba00-4fd7-ba43-dac1f8f63013")
+SAFARI_MAC = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+              "Version/18.1 Safari/605.1.15")
+
+
+def _consentfix(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """ConsentFix: the victim signs in to the Azure CLI on Microsoft's own page and pastes the link into a phish."""
+    ip = "192.0.2.220"
+    tool_ua = "azsdk-python-identity/1.19.0 Python/3.12.7 (Linux-6.8.0-x86_64-with-glibc2.39)"
+    t0 = START + timedelta(days=5, hours=15, minutes=40)  # 10:40 Toronto, at the office: a "verify you're human" page
+    session = tenant.new_id()
+    # The victim's own sign-in, from their own desk and browser, MFA included. Nothing about it looks wrong.
+    first = tenant.signin(
+        t0, victim, OFFICE_IP, WINDOWS_CHROME, app="Microsoft Azure CLI", auth_requirement="multiFactorAuthentication",
+        mfa_method="Mobile app notification", session_id=session, resource=AZURE_MANAGEMENT, event_type="interactiveUser",
+        label="malicious",
+    )
+    # The attacker redeems the pasted authorization code and keeps refreshing the token from their own server.
+    for minutes in (3, 48, 170, 410, 900):
+        tenant.signin(
+            t0 + timedelta(minutes=minutes), victim, ip, tool_ua, app="Microsoft Azure CLI", interactive=False,
+            auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied", session_id=session,
+            resource=GRAPH_RESOURCE, event_type="nonInteractiveUser", label="malicious",
+        )
+    cli = "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+    reads = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=5, seconds=25 * n), victim, "MailItemsAccessed", record_type=50, ip=ip,
+            ClientInfoString="Client=REST;Client=RESTSystem;", MailboxOwnerUPN=victim, LogonType=0, AppId=cli,
+            OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+            Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+            label="malicious",
+        )
+        for n in range(22)
+    ]
+    sends = [
+        tenant.ual_record(
+            t0 + timedelta(minutes=175 + 4 * n), victim, "Send", ip=ip, ClientInfoString="Client=REST;Client=RESTSystem;",
+            MailboxOwnerUPN=victim, LogonType=0, AppId=cli,
+            Item={"Subject": "RE: Q4 supplier payment - updated remittance account"}, label="malicious",
+        )
+        for n in range(2)
+    ]
+    return {
+        "technique": "ConsentFix: Azure CLI sign-in link pasted into a phishing page",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "the user completed MFA for a Microsoft first-party app; the attacker redeemed the authorization "
+                      "code from the pasted link, and first-party apps show no consent prompt",
+        "persistence": [{"type": "refresh_token", "record_id": first,
+                         "detail": "Azure CLI refresh token keeps working after a password reset until sessions are revoked"}],
+        "actions": [{"type": "mail_collection", "record_ids": reads}, {"type": "fraud_email", "record_ids": sends}],
+        "start": _iso(t0),
+    }
+
+
+def _consentfix_controls(tenant: Tenant, developer: str) -> None:
+    """The look-alike: an engineer who really uses the Azure CLI every working day, from the office."""
+    for day in range(DAYS):
+        date = START + timedelta(days=day)
+        if date.weekday() >= 5:
+            continue
+        when = date + timedelta(hours=15, minutes=tenant.rng.randint(0, 50))
+        session = tenant.new_id()
+        tenant.signin(when, developer, OFFICE_IP, WINDOWS_CHROME, app="Microsoft Azure CLI",
+                      auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied", session_id=session,
+                      resource=AZURE_MANAGEMENT, event_type="interactiveUser", label="benign_control")
+        tenant.signin(when + timedelta(hours=2), developer, OFFICE_IP, "AZURECLI/2.67.0 (PIP)", app="Microsoft Azure CLI",
+                      interactive=False, auth_requirement="multiFactorAuthentication", mfa_method="Previously satisfied",
+                      session_id=session, resource=AZURE_MANAGEMENT, event_type="nonInteractiveUser",
+                      label="benign_control")
+
+
+HELPDESK_TENANT = "nw-itsupport.example"
+VENDOR_TENANT = "harbor-dental-supply.example"
+
+
+def _teams_chat(tenant: Tenant, when: datetime, sender: tuple[str, str], recipient: tuple[str, str], *,
+                foreign_domain: str | None, label: str | None) -> str:
+    """A one-to-one Teams chat as the Unified Audit Log records it, then the opening message."""
+    thread = f"19:{tenant.new_id().replace('-', '')}@unq.gbl.spaces"
+    participants = {
+        "HasForeignTenantUsers": foreign_domain is not None, "HasGuestUsers": False, "HasOtherGuestUsers": False,
+        "HasUnauthenticatedUsers": False,
+        "ParticipatingDomains": sorted({DOMAIN} | ({foreign_domain} if foreign_domain else set())),
+    }
+    members = [{"DisplayName": sender[1], "Role": 1, "UPN": sender[0]},
+               {"DisplayName": recipient[1], "Role": 1, "UPN": recipient[0]}]
+    common = {"workload": "MicrosoftTeams", "record_type": 25, "label": label, "ChatThreadId": thread,
+              "CommunicationType": "OneOnOne", "Members": members, "ParticipantInfo": participants}
+    created = tenant.ual_record(when, sender[0], "ChatCreated", **common)
+    tenant.ual_record(when + timedelta(seconds=40), sender[0], "MessageSent", **common)
+    return created
+
+
+def _helpdesk_vishing(tenant: Tenant, victim: str) -> dict[str, Any]:
+    """A fake help desk opens Teams chats from its own tenant, then calls the real help desk pretending to be the victim."""
+    ip = "203.0.113.120"
+    names = dict((f"{handle}@{DOMAIN}", name) for handle, name in USERS)
+    others = [upn for upn in sorted(names) if upn != victim]
+    admin = others[0]  # the tenant's help desk technician, at the office, doing their job
+    targets = [victim] + [upn for upn in others[1:] if upn != f"{USERS[3][0]}@{DOMAIN}"][:2]
+    fake = (f"it.helpdesk@{HELPDESK_TENANT}", "IT Help Desk")
+    t0 = START + timedelta(days=8, hours=14, minutes=5)  # 09:05 Toronto, after a night of spam sign-ups
+    chats = [_teams_chat(tenant, t0 + timedelta(minutes=3 * n), fake, (upn, names[upn]), foreign_domain=HELPDESK_TENANT,
+                         label="malicious") for n, upn in enumerate(targets)]
+    tenant.ual_record(t0 + timedelta(minutes=6), victim, "MessageSent", workload="MicrosoftTeams", record_type=25,
+                      ip=OFFICE_IP, CommunicationType="OneOnOne",
+                      Members=[{"DisplayName": fake[1], "Role": 1, "UPN": fake[0]},
+                               {"DisplayName": names[victim], "Role": 1, "UPN": victim}],
+                      ParticipantInfo={"HasForeignTenantUsers": True, "HasGuestUsers": False, "HasOtherGuestUsers": False,
+                                       "HasUnauthenticatedUsers": False,
+                                       "ParticipatingDomains": sorted({DOMAIN, HELPDESK_TENANT})},
+                      label="malicious")
+    # Then the call to the real help desk, as the victim: "new phone, locked out, can you reset me?"
+    t1 = t0 + timedelta(minutes=41)
+    target = [{"id": tenant.new_id(), "type": "User", "userPrincipalName": victim}]
+    reset = tenant.audit_record(t1, "Reset user password", "UserManagement", actor=admin, ip=OFFICE_IP, targets=target,
+                                label="malicious")
+    cleared = tenant.audit_record(t1 + timedelta(minutes=2), "Admin deleted security info", "UserManagement", actor=admin,
+                                  ip=OFFICE_IP, service="Authentication Methods", targets=target,
+                                  additional={"Method": "Microsoft Authenticator"}, label="malicious")
+    t2 = t1 + timedelta(minutes=19)
+    first = tenant.signin(t2, victim, ip, SAFARI_MAC, app="OfficeHome", session_id=tenant.new_id(),
+                          event_type="interactiveUser", label="malicious")
+    registered = tenant.audit_record(
+        t2 + timedelta(minutes=3), "User registered security info", "UserManagement", actor=victim, ip=ip,
+        service="Authentication Methods", targets=target, additional={"Method": "Microsoft Authenticator - Pixel 8"},
+        label="malicious",
+    )
+    rule = tenant.ual_record(
+        t2 + timedelta(minutes=11), victim, "New-InboxRule", record_type=1, ip=ip, ClientInfoString="Client=OWA",
+        ObjectId=f"{victim}\\Supplier updates",
+        Parameters=[{"Name": "Name", "Value": "Supplier updates"},
+                    {"Name": "SubjectOrBodyContainsWords", "Value": "invoice;payment;remittance;bank details"},
+                    {"Name": "MoveToFolder", "Value": "Conversation History"}, {"Name": "MarkAsRead", "Value": "True"}],
+        label="malicious",
+    )
+    reads = [
+        tenant.ual_record(
+            t2 + timedelta(minutes=14, seconds=30 * n), victim, "MailItemsAccessed", record_type=50, ip=ip,
+            ClientInfoString="Client=OWA", MailboxOwnerUPN=victim, LogonType=0,
+            OperationProperties=[{"Name": "MailAccessType", "Value": "Bind"}],
+            Folders=[{"Path": "\\Inbox", "FolderItems": [{"InternetMessageId": f"<{tenant.new_id()}@{DOMAIN}>"}]}],
+            label="malicious",
+        )
+        for n in range(14)
+    ]
+    # Look-alikes: a supplier's real Teams chat from another tenant, and the internal help desk's own chat.
+    vendor_contact = next(upn for upn in others[1:] if upn not in targets)
+    _teams_chat(tenant, START + timedelta(days=3, hours=16), (f"orders@{VENDOR_TENANT}", "Harbor Dental Supply - Orders"),
+                (vendor_contact, names[vendor_contact]), foreign_domain=VENDOR_TENANT, label="benign_control")
+    _teams_chat(tenant, START + timedelta(days=4, hours=15), (admin, "IT Help Desk"), (vendor_contact, names[vendor_contact]),
+                foreign_domain=None, label="benign_control")
+    return {
+        "technique": "Help desk social engineering after a fake IT support Teams chat",
+        "first_malicious_signin": first,
+        "attacker_ips": [ip],
+        "mfa_bypass": "the tenant's own help desk reset the password and removed the user's MFA for the caller",
+        "persistence": [
+            {"type": "mfa_method", "record_id": registered, "detail": "attacker's Pixel 8 registered as the user's MFA",
+             "related": [reset, cleared]},
+            {"type": "inbox_rule", "record_id": rule, "detail": "invoice and payment mail moved to Conversation History"},
+        ],
+        "actions": [{"type": "mail_collection", "record_ids": reads}],
+        "lure": {"channel": "Microsoft Teams", "from": fake[0], "chats": chats, "targets": targets},
+        "start": _iso(t0),
+    }
+
+
 ATTACKS = {
     "aitm": _aitm, "mfa_fatigue": _mfa_fatigue, "oauth_consent": _oauth_consent,
     "device_code": _device_code, "spray": _spray, "app_persistence": _app_persistence, "aitm_spread": _aitm_spread,
     "dormant_rule": _dormant_rule, "okta_push": _okta_push, "okta_clean": lambda tenant, victim: None,
     "vendor_fraud": _vendor_fraud, "device_registration": _device_registration, "mailflow_backdoor": _mailflow_backdoor,
+    "consentfix": _consentfix, "helpdesk_vishing": _helpdesk_vishing,
 }
 
 
@@ -975,10 +1156,14 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     ip_context = IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT
     if scenario in V11_SCENARIOS:
         ip_context = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
+    if scenario in V16_SCENARIOS:
+        ip_context = {**ALL_IP_CONTEXT, **V16_IP_CONTEXT}
+    if scenario == "consentfix":
+        _consentfix_controls(tenant, next(upn for upn in sorted(context["profiles"]) if upn != victim))
     if randomize and attack:
         from casezero.synth.variants import randomize as redraw
 
-        known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
+        known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT, **V16_IP_CONTEXT}
         ip_context = {**ip_context, **redraw(tenant, attack, known, random.Random(f"variant:{scenario}:{seed}"))}
     if evasive and attack and not attack.get("no_account_compromise"):
         from casezero.synth.variants import evade

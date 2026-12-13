@@ -1,8 +1,8 @@
 """Collect the three log sources straight from Microsoft Graph, read-only.
 
 ``case-zero collect`` signs in with the device code flow (the technician
-approves on any browser, MFA included), pulls Entra sign-ins, Entra audit
-logs and the Unified Audit Log for a time window, and writes them in the
+approves on any browser, MFA included), pulls Entra sign-ins (interactive,
+non-interactive and service principal), Entra audit logs and the Unified Audit Log for a time window, and writes them in the
 same layout ``case-zero triage`` reads. Nothing is ever written to the tenant.
 
 Notes that matter during an incident:
@@ -162,9 +162,21 @@ def _user_filter(field_name: str, users: list[str]) -> str:
     return f" and ({clauses})"
 
 
-def collect_signins(graph: Graph, start: datetime, end: datetime, users: list[str]) -> list[dict[str, Any]]:
-    # beta carries userAgent and autonomousSystemNumber, which v1.0 omits.
-    query = f"createdDateTime ge {_iso(start)} and createdDateTime le {_iso(end)}" + _user_filter("userPrincipalName", users)
+SIGNIN_KINDS = {
+    # Graph returns interactive sign-ins unless asked for another kind.
+    "interactive": ("SignInLogs.json", ""),
+    # Refresh and access token use: where a stolen token keeps working after the phish.
+    "noninteractive": ("NonInteractiveSignInLogs.json", " and signInEventTypes/any(t: t eq 'nonInteractiveUser')"),
+    # Applications signing in as themselves: where an app credential added by an attacker is used.
+    "serviceprincipal": ("ServicePrincipalSignInLogs.json", " and signInEventTypes/any(t: t eq 'servicePrincipal')"),
+}
+
+
+def collect_signins(graph: Graph, start: datetime, end: datetime, users: list[str],
+                    kind: str = "interactive") -> list[dict[str, Any]]:
+    # beta carries userAgent, autonomousSystemNumber and the non-interactive and service principal kinds.
+    who = "" if kind == "serviceprincipal" else _user_filter("userPrincipalName", users)
+    query = f"createdDateTime ge {_iso(start)} and createdDateTime le {_iso(end)}" + SIGNIN_KINDS[kind][1] + who
     url = f"{GRAPH}/beta/auditLogs/signIns?" + urllib.parse.urlencode({"$filter": query, "$top": "999"})
     return list(graph.pages(url))
 
@@ -294,9 +306,21 @@ def collect(plan: CollectPlan, graph: Graph, progress: Callable[[str], None] = p
         manifest["sources"][folder] = {"file": f"evidence/{folder}/{name}", "records": len(records), **meta}
         progress(f"  {folder}: {len(records):,} records")
 
+    def save_more(folder: str, name: str, records: list[dict[str, Any]], kind: str) -> None:
+        path = evidence / folder / name
+        path.write_text(json.dumps(records, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        manifest["sources"][folder].setdefault("more", {})[kind] = {"file": f"evidence/{folder}/{name}", "records": len(records)}
+        manifest["sources"][folder]["records"] += len(records)
+        progress(f"  {folder} ({kind}): {len(records):,} records")
+
     if "signins" in plan.sources:
-        progress("Collecting Entra sign-in logs...")
-        save("SignInLogs", "SignInLogs.json", collect_signins(graph, start, end, users), endpoint="beta/auditLogs/signIns")
+        for kind, (name, _) in SIGNIN_KINDS.items():
+            progress(f"Collecting Entra sign-in logs ({kind})...")
+            records = collect_signins(graph, start, end, users, kind)
+            if kind == "interactive":
+                save("SignInLogs", name, records, endpoint="beta/auditLogs/signIns")
+            else:
+                save_more("SignInLogs", name, records, kind)
     if "audit" in plan.sources:
         progress("Collecting Entra audit logs...")
         save("AuditLogs", "AuditLogs.json", collect_directory_audits(graph, start, end, users), endpoint="v1.0/auditLogs/directoryAudits")
