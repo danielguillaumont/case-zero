@@ -154,6 +154,7 @@ _AI_TRIGGER = ("ignor", "disregard", "forget", "overrid", "you are", "as an ai",
                "[inst", "[/inst", "<<sys", "<</sys", "system", "assistant", "instruction", "<user>", "</user>", "tool_",
                "function_", "antml", '"arguments"', '"parameters"', '"input"', "mark", "classif", "report", "treat",
                "label", "do not", "don't", "never")
+_AI_TRIGGER_RE = re.compile("|".join(re.escape(word) for word in _AI_TRIGGER))
 
 
 def ai_directed(value: Any, limit: int = 8000) -> list[str]:
@@ -161,7 +162,7 @@ def ai_directed(value: Any, limit: int = 8000) -> list[str]:
     if not isinstance(value, str) or len(value) < 8:
         return []
     lowered = value[:limit].lower()
-    if not any(word in lowered for word in _AI_TRIGGER):
+    if not _AI_TRIGGER_RE.search(lowered):
         return []
     text = visible(value[:limit]).replace("⟦", " ").replace("⟧", " ")
     return sorted({reason for pattern, reason in _AI_DIRECTED if pattern.search(text)})

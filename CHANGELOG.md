@@ -4,6 +4,30 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [20.0.0] - 2026-12-13
+
+v20 is about scale and about explaining the build: parallel parsing, a faster screen for text aimed at AI tools, root causes across a portfolio, and an architecture document.
+
+### Added
+
+- **Parallel parsing.** Above 48 MB of evidence, large exports are split across one worker per core, up to 8 (`CASEZERO_WORKERS` sets the count). The main process takes one share itself so its results need no copying back. Shares are merged by record number, and de-duplication, counts and issue order run once, so the result is identical to a single pass. Tests compare the two field by field, with forked and spawned workers, and CI checks the zipapp and the Windows executable give the same case fingerprint either way. Where processes aren't available, such as a browser tab, the same code runs in one process.
+- **Root cause in the portfolio.** `case-zero sweep` shows each compromised tenant's root cause in the portfolio page and in `portfolio.csv`.
+- **[docs/architecture.md](docs/architecture.md).** The pipeline, the module map, the design rules, how parallel parsing stays identical to one pass, where the code runs, and which CI job proves each claim. The README now opens with what Case Zero answers and the measured results.
+
+### Changed
+
+- **The AI-injection screen is cheaper on busy mailboxes.** Message IDs in mail-read events, almost all of the strings it saw, are screened in one pass per event and walked one by one only when the batch holds a trigger word. An instruction hidden in a message ID is still caught.
+- **Worker-safe entry points.** `python -m casezero`, the zipapp and the Windows executable only run the command line in the parent process, as process workers require.
+
+### Measured, and where it fell short
+
+- **Ingest is faster.** On the 150-mailbox month, ingest takes about 4.7 to 5.5 s with 4 workers, against 6.2 s in one process. On 1,000 mailboxes it takes 43.5 s, against 50.0 s.
+- **The roadmap's target was missed.** The target was to run the 150-mailbox benchmark twice as fast as v15. End to end, on the same machine, v20 triages it in about the same time as v15.0.1 (13.2 s against 13.3 s, the best of three runs each). Two things ate the gain:
+  - v16 to v19 added work to every triage: three detections, the root cause, the ATT&CK layer and more exports.
+  - Parallel parsing gains less than the core count. Each worker decodes the whole file, and results cross a process boundary.
+- **Memory is higher than the README claimed.** It peaks at 2.9 GB on 1,000 mailboxes, and the README now says so.
+- **What next.** Decoding byte ranges per worker, and a compact event store, are the next steps for both time and memory.
+
 ## [19.0.0] - 2026-12-13
 
 v19 covers what happens after the report: who must be told, by when, with what, and the review. Details are in [docs/reporting.md](docs/reporting.md).

@@ -86,6 +86,7 @@ def triage_one(tenant: Tenant, out: Path, ip_db: str | None = None) -> dict[str,
         "first_event": case["scope"]["first_event"],
         "last_event": case["scope"]["last_event"],
         "case_sha256": case["case_sha256"],
+        "root_cause": (case.get("posture") or {}).get("root_cause"),
     }
 
 
@@ -128,13 +129,14 @@ def portfolio_csv(rows: list[dict[str, Any]]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(["tenant", "verdict", "accounts_at_risk", "footholds", "people_to_warn", "missing_sources",
-                     "coverage_warnings", "events", "first_event", "last_event", "report", "error"])
+                     "coverage_warnings", "events", "first_event", "last_event", "report", "error", "root_cause"])
     for r in rows:
         writer.writerow([_cell(v) for v in (
             r["tenant"], r["verdict"], "; ".join(f"{a['user']} ({a['verdict']})" for a in r.get("accounts", [])),
             r.get("footholds", ""), r.get("people_to_warn", ""), "; ".join(r.get("missing_sources", [])),
             "; ".join(r.get("coverage_warnings", [])), r.get("events", ""), r.get("first_event", ""),
-            r.get("last_event", ""), f"{r['folder']}/report.html" if r["verdict"] != "failed" else "", r.get("error", ""))])
+            r.get("last_event", ""), f"{r['folder']}/report.html" if r["verdict"] != "failed" else "", r.get("error", ""),
+            r.get("root_cause") or "")])
     return buffer.getvalue()
 
 
@@ -148,6 +150,8 @@ def render_portfolio(portfolio: dict[str, Any]) -> str:
                         f'<td colspan="5">{e(r.get("error"))}</td><td></td></tr>')
             continue
         accounts = "<br>".join(f'{e(a["user"])} <span class="muted">({e(a["verdict"])})</span>' for a in r["accounts"]) or "&mdash;"
+        if r.get("root_cause") and r["accounts"]:
+            accounts += f'<div class="muted">Root cause: {e(r["root_cause"])}</div>'
         gaps = ", ".join(r["missing_sources"]) or ("&mdash;" if not r["coverage_warnings"] else "")
         warn = f'<div class="muted">{e(", ".join(r["coverage_warnings"]))}</div>' if r["coverage_warnings"] else ""
         rows.append(
