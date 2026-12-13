@@ -4,6 +4,12 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [8.0.1] - 2026-12-13
+
+### Fixed
+
+- The Windows `case-zero.exe` build failed to start in v8.0.0 because the detection pack fingerprint now also reads `click.py`, which the build didn't bundle. The release build includes it, and CI now builds and starts the single-file app on Windows for every change.
+
 ## [8.0.0] - 2026-12-13
 
 v8 turns the answer into action. Case Zero still never changes a tenant or sends a message, but every step a person takes after the verdict is now prepared and checkable: reviewed containment scripts that do nothing until you say so, the phishing click that started it all and the other people who got the same email, a scheduled watch over many tenants that speaks up only when something gets worse, and drafted letters for partners, staff and the insurer. The plan is in [docs/roadmap/v8-plan.md](docs/roadmap/v8-plan.md).

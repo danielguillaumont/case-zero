@@ -84,6 +84,29 @@ jobs:
           case-zero bench --seats 150 --min-rate 4000 --max-memory-mb 600
           cat "$RUNNER_TEMP/scoreboard.md" >> "$GITHUB_STEP_SUMMARY"
 
+  windows-exe:
+    name: Windows Executable
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build and start the single-file executable
+        working-directory: responder
+        shell: bash
+        run: |
+          python -m pip install -e . pyinstaller
+          pyinstaller --onefile --name case-zero --paths src --add-data "src/casezero/detections.py;casezero" --add-data "src/casezero/click.py;casezero" src/casezero/__main__.py
+          dist/case-zero.exe --version
+          dist/case-zero.exe demo --out "$RUNNER_TEMP/demo"
+          test -s "$RUNNER_TEMP/demo/report/report.html"
+
   backend-tests:
     name: Backend Tests
     runs-on: ubuntu-latest
