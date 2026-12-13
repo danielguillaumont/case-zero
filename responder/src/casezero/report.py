@@ -88,7 +88,7 @@ def render(case: dict[str, Any]) -> str:
         "",  # navigation, filled in once the sections exist
         '<main>',
         '<header class="top">',
-        '<div class="brand">CASE//ZERO <span>incident report</span></div>',
+        brand("incident report"),
         f'<h1>{e(domain)}</h1>',
         f'<p class="muted">Logs from {_time(scope["first_event"])} to {_time(scope["last_event"])} &middot; '
         f'{scope["events"]:,} events &middot; {scope["users"]} accounts</p>',
@@ -345,7 +345,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
               ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
-        '<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span>'
+        f'<nav class="bar" aria-label="Report sections"><span class="brand">{MARK}<b>Case Zero</b></span>'
         f'<div class="links">{items}</div>'
         '<input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report">'
         '<button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>'
@@ -823,6 +823,18 @@ def _integrity(case: dict[str, Any]) -> str:
     ])
 
 
+# Evidence marker zero, the Case Zero mark (docs/brand). Inline so the report stays one self-contained file.
+MARK = ('<svg class="mark" viewBox="8 10 50 46" aria-hidden="true"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/>'
+        '<path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" '
+        'stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" '
+        'stroke-linecap="round"/></svg>')
+
+
+def brand(label: str = "") -> str:
+    """The logo and, after it, what this page is."""
+    return f'<div class="brand">{MARK}<b>Case Zero</b>' + (f' <span>{e(label)}</span>' if label else "") + "</div>"
+
+
 def _head(title: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -830,23 +842,28 @@ def _head(title: str) -> str:
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>{e(title)}</title>
 <style>
-:root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
-  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
-  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-theme=light]) {{ --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
-  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
-  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; }} }}
-:root[data-theme=dark] {{ --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
-  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
-  --code:#0b0e14; color-scheme:dark; }}
+:root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --bg:#f2eee4; --card:#fbf9f4;
+  --red:#b81f18; --orange:#a8430a; --yellow:#7f5700; --green:#1f7a4d; --accent:#6b5000;
+  --chip:#f4e6b0; --hit:#fff0b8; --bad:#f8e1da; --code:#0e0e0c; --codeink:#f2eee4; --marker:#ffc81e; --bar:#0e0e0c; --barink:#f2eee4;
+  --display:"Archivo","Arial Narrow","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light; }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme=light]) {{ --ink:#f2eee4; --muted:#a8a294; --line:#34322b;
+  --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e; --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e;
+  --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715; --code:#000; --bar:#000; color-scheme:dark; }} }}
+:root[data-theme=dark] {{ --ink:#f2eee4; --muted:#a8a294; --line:#34322b; --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e;
+  --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e; --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715;
+  --code:#000; --bar:#000; color-scheme:dark; }}
 html {{ scroll-padding-top:64px; }}
 nav.bar {{ position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
-  background:var(--card); border-bottom:1px solid var(--line); }}
+  background:var(--bar); color:var(--barink); border-bottom:3px solid var(--marker); }}
 nav.bar .brand {{ white-space:nowrap; }} nav.bar .links {{ display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }}
-nav.bar .links a {{ color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }}
-nav.bar .links a:hover, nav.bar .links a.on {{ color:var(--ink); background:var(--bg); }}
-nav.bar input {{ width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }}
-nav.bar button, .filters button {{ border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }}
+nav.bar .links a {{ color:#a8a294; text-decoration:none; font:600 11.5px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; padding:6px 8px; white-space:nowrap; }}
+nav.bar .links a:hover, nav.bar .links a.on {{ color:#0e0e0c; background:var(--marker); }}
+nav.bar input {{ width:260px; max-width:40vw; padding:6px 10px; border:1px solid #34322b; border-radius:0; background:#1a1a17; color:#f2eee4; font:inherit; font-size:13px; }}
+nav.bar button {{ border:1px solid #f2eee4; background:transparent; color:#f2eee4; border-radius:0; padding:5px 9px; cursor:pointer; font:600 11.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; }}
+.filters button {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:5px 9px; cursor:pointer; }}
+.brand {{ display:inline-flex; align-items:center; gap:8px; }} .brand .mark {{ width:24px; height:22px; flex:none; }}
+.brand b {{ font:800 17px/1 var(--display); font-stretch:82%; text-transform:uppercase; letter-spacing:.01em; }}
 .filters {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }}
 .filters select {{ max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }}
 .filters .count {{ margin-left:auto; }}
@@ -857,56 +874,61 @@ nav.bar button, .filters button {{ border:1px solid var(--line); background:var(
 .wb-scroll {{ overflow-x:auto; max-height:70vh; overflow-y:auto; }}
 table.workbench td {{ white-space:nowrap; font-size:13px; }}
 button.pv {{ font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }}
-button.pv:hover {{ border-color:#1f5eff; }}
-button.chip {{ font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }}
+button.pv:hover {{ border-color:var(--accent); }}
+button.chip {{ font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }}
 * {{ box-sizing:border-box; }}
-:focus-visible {{ outline:3px solid var(--accent); outline-offset:2px; border-radius:3px; }}
+:focus-visible {{ outline:3px solid var(--marker); outline-offset:2px; }}
 a.skip {{ position:absolute; left:8px; top:-48px; z-index:20; background:var(--card); color:var(--ink); padding:8px 12px; border:2px solid var(--accent); border-radius:6px; }}
 a.skip:focus {{ top:8px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ scroll-behavior:auto !important; transition:none !important; animation:none !important; }} }}
-body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
+body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
+::selection {{ background:var(--marker); color:#0e0e0c; }}
+a {{ color:var(--accent); text-underline-offset:3px; }}
 main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
-h1 {{ font-size:28px; margin:4px 0; }} h2 {{ font-size:20px; margin:0 0 12px; }} h3 {{ font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }}
-section {{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }}
-.top {{ padding:8px 0 4px; }} .brand {{ font-weight:800; letter-spacing:.08em; font-size:13px; }} .brand span {{ font-weight:500; color:var(--muted); letter-spacing:0; }}
+h1 {{ font:850 40px/1 var(--display); font-stretch:75%; text-transform:uppercase; letter-spacing:-.005em; margin:14px 0 8px; overflow-wrap:anywhere; }}
+h2 {{ font:850 25px/1.05 var(--display); font-stretch:78%; text-transform:uppercase; margin:0 0 14px; padding-top:10px; border-top:3px solid var(--marker); display:inline-block; }}
+h3 {{ font:600 12px/1.3 var(--mono); margin:24px 0 8px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }}
+section {{ background:var(--card); border:1px solid var(--line); border-radius:0; padding:24px; margin:16px 0; }}
+.top {{ padding:8px 0 4px; }} .top .brand .mark {{ width:30px; height:28px; }} .top .brand b {{ font-size:21px; }}
+.brand span {{ font:600 11.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }}
 .muted {{ color:var(--muted); font-size:13px; }}
-.verdict, .since {{ border-left:6px solid; }} .vlabel {{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }}
-.vtext {{ font-size:26px; font-weight:750; margin:2px 0 8px; }}
+.verdict, .since {{ border-left:6px solid; }} .vlabel {{ font:600 11.5px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }}
+.vtext {{ display:inline-block; font:850 32px/1 var(--display); font-stretch:75%; text-transform:uppercase; margin:8px 0 12px; padding:6px 10px 5px; border:3px solid currentColor; }}
 .v-red {{ border-color:var(--red); }} .v-red .vtext, .pill.v-red {{ color:var(--red); }}
 .v-orange {{ border-color:var(--orange); }} .v-orange .vtext, .pill.v-orange {{ color:var(--orange); }}
 .conf {{ font-size:12px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }}
 .v-yellow {{ border-color:var(--yellow); }} .v-yellow .vtext, .pill.v-yellow {{ color:var(--yellow); }}
 .v-green {{ border-color:var(--green); }} .v-green .vtext, .pill.v-green {{ color:var(--green); }}
 .lead {{ font-size:17px; font-weight:600; }}
-.pill {{ font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }}
-.qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }}
+.pill {{ font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:0; padding:2px 8px; margin-left:8px; vertical-align:middle; }}
+.qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:0; overflow:hidden; }}
 .qa {{ display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); }} .qa:first-child {{ border-top:0; }}
 .q {{ background:var(--bg); padding:12px 14px; font-weight:600; }} .a {{ padding:12px 14px; }}
-.evrow {{ margin-top:6px; }} a.ev {{ font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }}
+.evrow {{ margin-top:6px; }} a.ev {{ font:12px var(--mono); color:var(--ink); background:var(--chip); border-radius:0; padding:1px 5px; text-decoration:none; border-bottom:1px solid var(--accent); }}
 .story {{ list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }}
 .story li {{ position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }}
-.story li::before {{ content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }}
+.story li::before {{ content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; background:var(--muted); }}
 .story li.sev-high::before {{ background:var(--red); }} .story li.sev-medium::before {{ background:var(--orange); }}
-.story .when {{ font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); }} .story p {{ margin:4px 0 0; }}
-.phase {{ font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }}
-.sev {{ font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }}
+.story .when {{ font:13px var(--mono); color:var(--muted); }} .story p {{ margin:4px 0 0; }}
+.phase {{ font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }}
+.sev {{ font:600 11px/1.5 var(--mono); text-transform:uppercase; border-radius:0; padding:0 5px; background:var(--bg); }}
 .sev-high .sev {{ color:var(--red); }} .sev-medium .sev {{ color:var(--orange); }}
 table.grid {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }}
 table.exec-facts th {{ width:34%; font-weight:600; }}
 table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }}
-table.grid th {{ color:var(--muted); font-weight:600; }} table.narrow {{ max-width:640px; }}
+table.grid th {{ color:var(--muted); font-weight:600; }} table.grid thead th {{ font:600 11px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.08em; border-bottom:2px solid var(--ink); }} table.narrow {{ max-width:640px; }}
 tr.attacker td {{ background:var(--bad); }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
 tr.unusual td:nth-child(2) {{ color:var(--orange); }}
 .fixes li {{ margin:0 0 14px; }} .cmd {{ display:flex; gap:8px; align-items:flex-start; margin-top:6px; }}
-.cmd code {{ flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
-button.copy {{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }}
-code {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }}
+.cmd code {{ flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:0; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
+button.copy {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:6px 10px; cursor:pointer; font-size:12px; }}
+code {{ font-family:var(--mono); font-size:12.5px; }}
 pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
 .limits li {{ margin-bottom:6px; }}
 details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
 table.evidence tr:target td {{ background:var(--hit); }}
 @media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
-@media print {{ :root {{ --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }}
+@media print {{ :root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --card:#fff; --bg:#fff; color-scheme:light; }}
   nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
   body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
   .exec {{ break-after:page; }} .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
@@ -1089,7 +1111,7 @@ def render_verify(case: dict[str, Any], result: dict[str, Any]) -> str:
     return "\n".join([
         _head(f"Case Zero cleanup check: {domain}"),
         '<main>',
-        '<header class="top"><div class="brand">CASE//ZERO <span>cleanup check</span></div>',
+        '<header class="top">' + brand("cleanup check"),
         f'<h1>{e(domain)}</h1>',
         f'<p class="muted">New logs from {_time(ev["first_event"])} to {_time(ev["last_event"])} &middot; {ev["events"]:,} events '
         f'&middot; checked against case <code>{e((result["case_sha256"] or "")[:16])}</code></p></header>',

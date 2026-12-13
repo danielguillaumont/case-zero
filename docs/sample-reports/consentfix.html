@@ -4,23 +4,28 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Case Zero incident report: northwind-dental.example</title>
 <style>
-:root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --bg:#f6f7f9; --card:#fff;
-  --red:#b42318; --orange:#c4320a; --yellow:#a15c07; --green:#067647; --accent:#1d4ed8;
-  --chip:#eef2ff; --hit:#fffbeb; --bad:#fef3f2; --code:#0f172a; --codeink:#e2e8f0; color-scheme:light; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a;
-  --bg:#0f1117; --card:#161a22; --red:#f97066; --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff;
-  --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715; --code:#0b0e14; color-scheme:dark; } }
-:root[data-theme=dark] { --ink:#e6e8ec; --muted:#9aa3b2; --line:#2a2f3a; --bg:#0f1117; --card:#161a22; --red:#f97066;
-  --orange:#fb8b4b; --yellow:#fdb022; --green:#47cd89; --accent:#84adff; --chip:#1e2a4a; --hit:#3a2f0b; --bad:#3b1715;
-  --code:#0b0e14; color-scheme:dark; }
+:root { --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --bg:#f2eee4; --card:#fbf9f4;
+  --red:#b81f18; --orange:#a8430a; --yellow:#7f5700; --green:#1f7a4d; --accent:#6b5000;
+  --chip:#f4e6b0; --hit:#fff0b8; --bad:#f8e1da; --code:#0e0e0c; --codeink:#f2eee4; --marker:#ffc81e; --bar:#0e0e0c; --barink:#f2eee4;
+  --display:"Archivo","Arial Narrow","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ink:#f2eee4; --muted:#a8a294; --line:#34322b;
+  --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e; --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e;
+  --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715; --code:#000; --bar:#000; color-scheme:dark; } }
+:root[data-theme=dark] { --ink:#f2eee4; --muted:#a8a294; --line:#34322b; --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e;
+  --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e; --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715;
+  --code:#000; --bar:#000; color-scheme:dark; }
 html { scroll-padding-top:64px; }
 nav.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
-  background:var(--card); border-bottom:1px solid var(--line); }
+  background:var(--bar); color:var(--barink); border-bottom:3px solid var(--marker); }
 nav.bar .brand { white-space:nowrap; } nav.bar .links { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
-nav.bar .links a { color:var(--muted); text-decoration:none; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
-nav.bar .links a:hover, nav.bar .links a.on { color:var(--ink); background:var(--bg); }
-nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; font-size:13px; }
-nav.bar button, .filters button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:6px; padding:5px 9px; cursor:pointer; }
+nav.bar .links a { color:#a8a294; text-decoration:none; font:600 11.5px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; padding:6px 8px; white-space:nowrap; }
+nav.bar .links a:hover, nav.bar .links a.on { color:#0e0e0c; background:var(--marker); }
+nav.bar input { width:260px; max-width:40vw; padding:6px 10px; border:1px solid #34322b; border-radius:0; background:#1a1a17; color:#f2eee4; font:inherit; font-size:13px; }
+nav.bar button { border:1px solid #f2eee4; background:transparent; color:#f2eee4; border-radius:0; padding:5px 9px; cursor:pointer; font:600 11.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; }
+.filters button { border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:5px 9px; cursor:pointer; }
+.brand { display:inline-flex; align-items:center; gap:8px; } .brand .mark { width:24px; height:22px; flex:none; }
+.brand b { font:800 17px/1 var(--display); font-stretch:82%; text-transform:uppercase; letter-spacing:.01em; }
 .filters { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }
 .filters select { max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }
 .filters .count { margin-left:auto; }
@@ -31,66 +36,71 @@ nav.bar button, .filters button { border:1px solid var(--line); background:var(-
 .wb-scroll { overflow-x:auto; max-height:70vh; overflow-y:auto; }
 table.workbench td { white-space:nowrap; font-size:13px; }
 button.pv { font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }
-button.pv:hover { border-color:#1f5eff; }
-button.chip { font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }
+button.pv:hover { border-color:var(--accent); }
+button.chip { font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }
 * { box-sizing:border-box; }
-:focus-visible { outline:3px solid var(--accent); outline-offset:2px; border-radius:3px; }
+:focus-visible { outline:3px solid var(--marker); outline-offset:2px; }
 a.skip { position:absolute; left:8px; top:-48px; z-index:20; background:var(--card); color:var(--ink); padding:8px 12px; border:2px solid var(--accent); border-radius:6px; }
 a.skip:focus { top:8px; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
-body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+::selection { background:var(--marker); color:#0e0e0c; }
+a { color:var(--accent); text-underline-offset:3px; }
 main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
-h1 { font-size:28px; margin:4px 0; } h2 { font-size:20px; margin:0 0 12px; } h3 { font-size:15px; margin:24px 0 8px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:24px; margin:16px 0; }
-.top { padding:8px 0 4px; } .brand { font-weight:800; letter-spacing:.08em; font-size:13px; } .brand span { font-weight:500; color:var(--muted); letter-spacing:0; }
+h1 { font:850 40px/1 var(--display); font-stretch:75%; text-transform:uppercase; letter-spacing:-.005em; margin:14px 0 8px; overflow-wrap:anywhere; }
+h2 { font:850 25px/1.05 var(--display); font-stretch:78%; text-transform:uppercase; margin:0 0 14px; padding-top:10px; border-top:3px solid var(--marker); display:inline-block; }
+h3 { font:600 12px/1.3 var(--mono); margin:24px 0 8px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }
+section { background:var(--card); border:1px solid var(--line); border-radius:0; padding:24px; margin:16px 0; }
+.top { padding:8px 0 4px; } .top .brand .mark { width:30px; height:28px; } .top .brand b { font-size:21px; }
+.brand span { font:600 11.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .muted { color:var(--muted); font-size:13px; }
-.verdict, .since { border-left:6px solid; } .vlabel { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-.vtext { font-size:26px; font-weight:750; margin:2px 0 8px; }
+.verdict, .since { border-left:6px solid; } .vlabel { font:600 11.5px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }
+.vtext { display:inline-block; font:850 32px/1 var(--display); font-stretch:75%; text-transform:uppercase; margin:8px 0 12px; padding:6px 10px 5px; border:3px solid currentColor; }
 .v-red { border-color:var(--red); } .v-red .vtext, .pill.v-red { color:var(--red); }
 .v-orange { border-color:var(--orange); } .v-orange .vtext, .pill.v-orange { color:var(--orange); }
 .conf { font-size:12px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }
 .v-yellow { border-color:var(--yellow); } .v-yellow .vtext, .pill.v-yellow { color:var(--yellow); }
 .v-green { border-color:var(--green); } .v-green .vtext, .pill.v-green { color:var(--green); }
 .lead { font-size:17px; font-weight:600; }
-.pill { font-size:13px; font-weight:600; border:1px solid currentColor; border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; }
-.qas { display:grid; gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.pill { font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:0; padding:2px 8px; margin-left:8px; vertical-align:middle; }
+.qas { display:grid; gap:0; border:1px solid var(--line); border-radius:0; overflow:hidden; }
 .qa { display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); } .qa:first-child { border-top:0; }
 .q { background:var(--bg); padding:12px 14px; font-weight:600; } .a { padding:12px 14px; }
-.evrow { margin-top:6px; } a.ev { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); background:var(--chip); border-radius:4px; padding:1px 5px; text-decoration:none; }
+.evrow { margin-top:6px; } a.ev { font:12px var(--mono); color:var(--ink); background:var(--chip); border-radius:0; padding:1px 5px; text-decoration:none; border-bottom:1px solid var(--accent); }
 .story { list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }
 .story li { position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }
-.story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; border-radius:50%; background:var(--muted); }
+.story li::before { content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; background:var(--muted); }
 .story li.sev-high::before { background:var(--red); } .story li.sev-medium::before { background:var(--orange); }
-.story .when { font:13px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); } .story p { margin:4px 0 0; }
-.phase { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-.sev { font-size:12px; text-transform:uppercase; border-radius:4px; padding:0 5px; background:var(--bg); }
+.story .when { font:13px var(--mono); color:var(--muted); } .story p { margin:4px 0 0; }
+.phase { font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+.sev { font:600 11px/1.5 var(--mono); text-transform:uppercase; border-radius:0; padding:0 5px; background:var(--bg); }
 .sev-high .sev { color:var(--red); } .sev-medium .sev { color:var(--orange); }
 table.grid { width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }
 table.exec-facts th { width:34%; font-weight:600; }
 table.grid th, table.grid td { text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
-table.grid th { color:var(--muted); font-weight:600; } table.narrow { max-width:640px; }
+table.grid th { color:var(--muted); font-weight:600; } table.grid thead th { font:600 11px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.08em; border-bottom:2px solid var(--ink); } table.narrow { max-width:640px; }
 tr.attacker td { background:var(--bad); } tr.attacker td:nth-child(2) { color:var(--red); font-weight:700; }
 tr.unusual td:nth-child(2) { color:var(--orange); }
 .fixes li { margin:0 0 14px; } .cmd { display:flex; gap:8px; align-items:flex-start; margin-top:6px; }
-.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:6px; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
-button.copy { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; font-size:12px; }
-code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; }
+.cmd code { flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:0; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }
+button.copy { border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:6px 10px; cursor:pointer; font-size:12px; }
+code { font-family:var(--mono); font-size:12.5px; }
 pre { white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }
 .limits li { margin-bottom:6px; }
 details.hunt { border-top:1px solid var(--line); padding:10px 0; } details.hunt summary { cursor:pointer; font-weight:600; }
 table.evidence tr:target td { background:var(--hit); }
 @media (max-width:720px) { .qa, .story li { grid-template-columns:1fr; } }
-@media print { :root { --ink:#16181d; --muted:#5d6472; --line:#e3e5ea; --card:#fff; --bg:#fff; color-scheme:light; }
+@media print { :root { --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --card:#fff; --bg:#fff; color-scheme:light; }
   nav.bar, .filters, .story .anchor { display:none; } .gone { display:revert !important; }
   body { background:#fff; font-size:12px; } section { break-inside:avoid-page; border:0; padding:8px 0; }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } #hunt { display:none; } a.ev { background:none; } }
 </style></head><body>
 <a class="skip" href="#main">Skip to the report</a>
-<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#trust">Trust</a><a href="#timeline">Timeline</a><a href="#acct-1">sam.okafor</a><a href="#money">Money</a><a href="#notify">Warn</a><a href="#blast">Blast radius</a><a href="#rootcause">Root cause</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#workbench">Workbench</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<nav class="bar" aria-label="Report sections"><span class="brand"><svg class="mark" viewBox="8 10 50 46" aria-hidden="true"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/><path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" stroke-linecap="round"/></svg><b>Case Zero</b></span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#trust">Trust</a><a href="#timeline">Timeline</a><a href="#acct-1">sam.okafor</a><a href="#money">Money</a><a href="#notify">Warn</a><a href="#blast">Blast radius</a><a href="#rootcause">Root cause</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#workbench">Workbench</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main id="main" tabindex="-1">
 <header class="top">
-<div class="brand">CASE//ZERO <span>incident report</span></div>
+<div class="brand"><svg class="mark" viewBox="8 10 50 46" aria-hidden="true"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/><path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" stroke-linecap="round"/></svg><b>Case Zero</b> <span>incident report</span></div>
 <h1>northwind-dental.example</h1>
 <p class="muted">Logs from 2026-11-02 00:24:00 UTC to 2026-11-15 10:04:00 UTC &middot; 1,603 events &middot; 8 accounts</p>
 </header>
@@ -1621,7 +1631,7 @@ AuditLogs
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
 <table class="grid"><thead><tr><th scope="col">Input file</th><th scope="col">Records</th><th scope="col">Used</th><th scope="col">SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>39f47b9f3a15e894b6cb0c0ae766e04da9e6051c5555dc6df96f5ea08e6a77d2</code></td></tr><tr><td><code>Browser/casey.nguyen@northwind-dental.example/places.sqlite</code></td><td>104</td><td>104</td><td><code>fa5ada4819277104bb79b0d3e6d73bc08e0c5a7c0eaafb39454ce050e5669f1e</code></td></tr><tr><td><code>Browser/jordan.patel@northwind-dental.example/places.sqlite</code></td><td>102</td><td>102</td><td><code>0bd35b2c5e8b8fc01c4a2093eec382aa5483117db8308429c003b07e1abc5e0c</code></td></tr><tr><td><code>Browser/morgan.silva@northwind-dental.example/places.sqlite</code></td><td>100</td><td>100</td><td><code>982c725a0f562a1259510a8a0e6546a6fd7346cca6cced2b85e7cd85ec40eb3d</code></td></tr><tr><td><code>Browser/sam.okafor@northwind-dental.example/places.sqlite</code></td><td>106</td><td>106</td><td><code>dec09641abd535a7c29141260e823455433d1ca7d5c22bb5090e08052d31fe46</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>4</td><td>4</td><td><code>e22f0b713a1fc4617beb695c5899c910a3cb2e11813198cb9a94147f0d5a059b</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>392</td><td>392</td><td><code>a62ac0fce76fd1a57fca924dadbc679f41b7f763e0db55e31f120fac61082427</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>151</td><td>151</td><td><code>4220ad564efee73a79a1c4db74a177b0269045621b2273f5b4a3a4a64626c0e8</code></td></tr><tr><td><code>TenantConfiguration/AuthenticationMethodsPolicy.json</code></td><td>0</td><td>0</td><td><code>f423d35da41caa9aaa628064718202ae5bc38f472547fd8614bc28f3f9d754e5</code></td></tr><tr><td><code>TenantConfiguration/AuthorizationPolicy.json</code></td><td>0</td><td>0</td><td><code>0c7ff32d9b8821ae46ba319a3762d8e6cf043bfd92bfc17c76fed8853f1469f4</code></td></tr><tr><td><code>TenantConfiguration/ConditionalAccessPolicies.json</code></td><td>0</td><td>0</td><td><code>ab087e8069fe1ec7897a006be75d6448cf2ffd7aee03919373a725ab8069a32f</code></td></tr><tr><td><code>TenantConfiguration/SecurityDefaults.json</code></td><td>0</td><td>0</td><td><code>ba1066f3ca64d1c7114bcae548c4dba8405e2f92b388a2d980d52396e6f106e3</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>632</td><td>632</td><td><code>445c4ef6673814cecf6a65e715031b203a80dcf7b857a576642a0f0353883672</code></td></tr></tbody></table>
-<p>Produced by case-zero 20.0.0, detection pack <code>17a5e5daa4a0fec7</code>. Case fingerprint <code>fec5dba4c6e09438a2e1efce93bae63c267cef1d87781e339d14c7a47beb9e1d</code>. Running the same version on the same files produces the same fingerprint.</p>
+<p>Produced by case-zero 20.0.0, detection pack <code>a357dee30290e2e8</code>. Case fingerprint <code>cce1478e7f3f5fdf7baacf1febe161eb310dcd12e46cc682e5920b599b42f9cb</code>. Running the same version on the same files produces the same fingerprint.</p>
 <details><summary>Checks that ran (46)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.first_party_tool_abuse</code> Microsoft developer tool signed in, then its token used from elsewhere</li><li><code>identity.helpdesk_reset_takeover</code> Help desk reset, then the account used from a new place</li><li><code>teams.external_helpdesk_chat</code> Teams chat from another organization posing as the help desk</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>identity.device_registered</code> Device registered or joined to the account</li><li><code>signin.device_registration_service</code> Sign-in to the Device Registration Service from unfamiliar infrastructure</li><li><code>identity.mfa_swap</code> MFA methods removed and replaced within minutes</li><li><code>mailflow.inbound_connector</code> Inbound mail connector created or changed</li><li><code>mailflow.transport_rule</code> Mail flow rule that copies, redirects or unfilters mail</li><li><code>mailflow.auto_forward_enabled</code> Automatic forwarding to outside domains allowed</li><li><code>mailflow.power_automate_flow</code> Power Automate flow created with a mail connector</li><li><code>identity.backdoor_admin</code> New account created and given an admin role</li><li><code>evasion.audit_tampering</code> Auditing turned off or bypassed</li><li><code>evasion.security_weakened</code> MFA or Conditional Access weakened</li><li><code>evasion.hidden_text</code> Name built to look like something else</li><li><code>evasion.ai_injection</code> Text aimed at an AI tool</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>web.phishing_click</code> Visit to a phishing sign-in page</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>

@@ -141,7 +141,7 @@ def portfolio_csv(rows: list[dict[str, Any]]) -> str:
 
 
 def render_portfolio(portfolio: dict[str, Any]) -> str:
-    from casezero.report import _head, _script, _verdict_class, e
+    from casezero.report import _head, _script, _verdict_class, brand, e
 
     rows = []
     for r in portfolio["tenants"]:
@@ -176,7 +176,7 @@ def render_portfolio(portfolio: dict[str, Any]) -> str:
     return "\n".join([
         _head("Case Zero sweep"),
         '<main>',
-        '<header class="top"><div class="brand">CASE//ZERO <span>sweep</span></div>',
+        '<header class="top">' + brand("sweep"),
         f'<h1>{total} tenant(s)</h1><p class="muted">{e(lead)} Each row links to that tenant\'s full report.</p></header>',
         f'<section><div class="tiles">{tiles}</div></section>',
         '<section><div class="filters"><input id="filter" type="search" placeholder="Filter by tenant or account" '
@@ -187,11 +187,11 @@ def render_portfolio(portfolio: dict[str, Any]) -> str:
         '</tbody></table></section>',
         '</main>',
         '<style>.tiles{display:flex;gap:12px;flex-wrap:wrap}.tile{flex:1;min-width:140px;border:1px solid var(--line);'
-        'border-left:5px solid;border-radius:8px;padding:12px 16px}.tile .n{font-size:28px;font-weight:750}'
+        'border-left:5px solid;border-radius:0;padding:12px 16px}.tile .n{font:850 34px/1 var(--display);font-stretch:75%}'
         '.tile.v-red{border-left-color:var(--red)}.tile.v-orange{border-left-color:var(--orange)}'
         '.tile.v-yellow{border-left-color:var(--yellow)}.tile.v-green{border-left-color:var(--green)}'
         'main{max-width:1200px}table.portfolio .pill{white-space:nowrap;margin-left:0}.nowrap{white-space:nowrap}'
-        '.filters input{width:320px;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:6px;'
+        '.filters input{width:320px;max-width:100%;padding:6px 10px;border:1px solid var(--ink);border-radius:0;'
         'background:var(--bg);color:var(--ink);font:inherit}tr.failed td{background:var(--bad)}</style>',
         '<script>(function(){var f=document.getElementById("filter");if(!f)return;'
         'var rows=[].slice.call(document.querySelectorAll("table.portfolio tbody tr[data-text]"));'
