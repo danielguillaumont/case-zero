@@ -47,3 +47,6 @@ case-zero-demo/
 
 # Python packaging
 *.egg-info/
+
+# Written by the release workflow
+responder/src/casezero/_build.py

@@ -64,6 +64,17 @@ jobs:
           python "$RUNNER_TEMP/case-zero.pyz" demo --out "$RUNNER_TEMP/pyz-demo"
           test -s "$RUNNER_TEMP/pyz-demo/report/report.html"
 
+      - name: Install the wheel into a clean environment and run it
+        working-directory: responder
+        shell: bash
+        run: |
+          python -m pip wheel . --no-deps -w "$RUNNER_TEMP/wheel"
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/pip" install "$RUNNER_TEMP"/wheel/case_zero-*.whl
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/wheel-env/bin/case-zero" demo --out "$RUNNER_TEMP/wheel-demo"
+          test -s "$RUNNER_TEMP/wheel-demo/report/report.html"
+          "$RUNNER_TEMP/wheel-env/bin/case-zero" version
+
       - name: Starter custom checks pass their own examples
         working-directory: responder
         run: case-zero checks test examples/checks

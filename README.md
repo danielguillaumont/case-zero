@@ -39,6 +39,20 @@ Download `case-zero.exe` (Windows) or `case-zero.pyz` (anything with Python 3.12
 .\case-zero.exe demo          # or: python case-zero.pyz demo
 ```
 
+Or install it with a package manager. Each release carries a Python wheel, a Homebrew formula (`case-zero.rb`) and winget manifests (`winget.zip`), all pinned to the release's checksums:
+
+```powershell
+pip install https://github.com/danielguillaumont/case-zero/releases/latest/download/case_zero-<version>-py3-none-any.whl
+brew install --formula ./case-zero.rb
+```
+
+**Verify what you downloaded.** Every release file has a GitHub build provenance attestation tying it to the exact commit and workflow run that built it, a line in `SHA256SUMS`, and an entry in the CycloneDX bill of materials (`sbom.cdx.json`). Case Zero has no runtime dependencies, so the bill of materials is short.
+
+```powershell
+gh attestation verify case-zero.exe --repo danielguillaumont/case-zero
+.\case-zero.exe version      # prints the commit it was built from
+```
+
 Or from source:
 
 ```powershell

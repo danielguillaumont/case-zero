@@ -35,10 +35,20 @@ jobs:
           python -m pip install -e ".[dev]"
           python -m pytest
 
-      - name: Build zipapp
+      - name: Record the build commit
+        working-directory: responder
+        shell: bash
+        run: printf 'COMMIT = "%s"\n' "$GITHUB_SHA" > src/casezero/_build.py
+
+      - name: Build zipapp and wheel
         if: matrix.artifact == 'case-zero.pyz'
         working-directory: responder
-        run: python scripts/build_pyz.py dist/case-zero.pyz
+        run: |
+          python scripts/build_pyz.py dist/case-zero.pyz
+          python -m pip wheel . --no-deps -w dist
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/pip" install dist/case_zero-*.whl
+          "$RUNNER_TEMP/wheel-env/bin/case-zero" version | grep -q "release build of commit $GITHUB_SHA"
 
       - name: Build Windows executable
         if: matrix.artifact == 'case-zero.exe'
@@ -54,12 +64,15 @@ jobs:
           if [ "${{ matrix.artifact }}" = "case-zero.pyz" ]; then run="python dist/case-zero.pyz"; else run="dist/case-zero.exe"; fi
           $run demo --out "$RUNNER_TEMP/demo"
           test -s "$RUNNER_TEMP/demo/report/report.html"
+          $run version | grep -q "release build of commit $GITHUB_SHA"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
-          path: responder/dist/${{ matrix.artifact }}
+          path: |
+            responder/dist/${{ matrix.artifact }}
+            responder/dist/*.whl
           if-no-files-found: error
 
   publish:
@@ -68,13 +81,34 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
       - name: Download artifacts
         uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
+
+      - name: Checksums, software bill of materials and package manifests
+        shell: bash
+        run: |
+          cd dist
+          sha256sum case-zero.pyz case-zero.exe case_zero-*.whl > SHA256SUMS
+          python3 ../responder/scripts/release_files.py "$GITHUB_REF_NAME" .
+          ls -l
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/case-zero.pyz
+            dist/case-zero.exe
+            dist/case_zero-*.whl
 
       - name: Create release with checksums
         env:
@@ -82,12 +116,11 @@ jobs:
         shell: bash
         run: |
           cd dist
-          sha256sum case-zero.pyz case-zero.exe > SHA256SUMS
+          files=(case-zero.pyz case-zero.exe case_zero-*.whl SHA256SUMS sbom.cdx.json case-zero.rb winget.zip)
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # The release was drafted on github.com, which created the tag: attach the binaries to it.
-            gh release upload "$GITHUB_REF_NAME" case-zero.pyz case-zero.exe SHA256SUMS \
-              --repo "$GITHUB_REPOSITORY" --clobber
+            # The release was drafted on github.com, which created the tag: attach the files to it.
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" case-zero.pyz case-zero.exe SHA256SUMS \
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
               --repo "$GITHUB_REPOSITORY" --title "Case Zero $GITHUB_REF_NAME" --generate-notes
           fi

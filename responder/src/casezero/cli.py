@@ -294,6 +294,29 @@ def _cmd_decide(args: argparse.Namespace) -> int:
                 + (["--ip-context", args.ip_context] if args.ip_context else []))
 
 
+def _cmd_version(args: argparse.Namespace) -> int:
+    import platform
+
+    try:
+        from casezero import _build  # written by the release workflow
+
+        commit, built = _build.COMMIT, f"release build of commit {_build.COMMIT}"
+    except ImportError:
+        commit, built = None, "source checkout (not a release build)"
+    from casezero.detections import PACK_VERSION
+
+    print(f"case-zero {__version__}")
+    print(f"Build:           {built}")
+    print(f"Detection pack:  {PACK_VERSION[:16]}")
+    print(f"Python:          {platform.python_version()} on {platform.system()} {platform.machine()}")
+    if commit:
+        print("Verify this download:")
+        print("  sha256sum -c SHA256SUMS            (or Get-FileHash case-zero.exe on Windows)")
+        print("  gh attestation verify case-zero.exe --repo danielguillaumont/case-zero")
+        print(f"  https://github.com/danielguillaumont/case-zero/tree/{commit}")
+    return 0
+
+
 def _cmd_checks(args: argparse.Namespace) -> int:
     from casezero.checks import CheckError, load, run_examples
 
@@ -636,6 +659,9 @@ def build_parser() -> argparse.ArgumentParser:
     app_cmd.add_argument("--port", type=int, default=0, help="Port on 127.0.0.1 (default: a free one).")
     app_cmd.add_argument("--no-browser", action="store_true", help="Print the link instead of opening the browser.")
     app_cmd.set_defaults(func=_cmd_app)
+    version_cmd = commands.add_parser("version", help="Show the version, the build's commit and how to verify the download.")
+    version_cmd.set_defaults(func=_cmd_version)
+
     checks_cmd = commands.add_parser("checks", help="Your own checks as TOML: list them, or test them against their examples.")
     checks_sub = checks_cmd.add_subparsers(dest="checks_command", required=True)
     for name, text in (("test", "Run every check against the examples in its expect blocks."),
