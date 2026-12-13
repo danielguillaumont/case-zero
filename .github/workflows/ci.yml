@@ -131,6 +131,19 @@ jobs:
           case-zero evaluate --seeds 1001-1100 --evasive --out "$RUNNER_TEMP/evasive.md" --min-detection 0.90 --min-precision 0.95 --max-false-accounts 0
           cat "$RUNNER_TEMP/evasive.md" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: SigmaHQ cloud rules run exactly or are refused by name
+        shell: bash
+        env:
+          SIGMAHQ_COMMIT: 97a340da810a1dc0a0f937caf462c912a9923528
+        run: |
+          git init -q "$RUNNER_TEMP/sigma"
+          cd "$RUNNER_TEMP/sigma"
+          git remote add origin https://github.com/SigmaHQ/sigma
+          git sparse-checkout set rules/cloud
+          git fetch -q --depth 1 origin "$SIGMAHQ_COMMIT"
+          git checkout -q FETCH_HEAD
+          case-zero sigma check rules/cloud --quiet --strict | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: The zipapp rebuilds byte for byte
         working-directory: responder
         shell: bash

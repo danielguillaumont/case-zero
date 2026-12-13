@@ -4,6 +4,8 @@ import json
 from typing import Any
 
 MAX_DETAIL_BYTES = 64 * 1024
+# json.dumps builds a new encoder on every call when given options; one shared encoder gives the same output.
+_ENCODE = json.JSONEncoder(default=str).encode
 
 
 def name_value_pairs(items: Any) -> dict[str, Any]:
@@ -24,7 +26,7 @@ def name_value_pairs(items: Any) -> dict[str, Any]:
 def bounded(value: Any) -> Any:
     """Keep a structure only if it serializes under the detail size cap."""
     try:
-        size = len(json.dumps(value, default=str))
+        size = len(_ENCODE(value))
     except (TypeError, ValueError):
         return {"_omitted": "unserializable"}
     if size > MAX_DETAIL_BYTES:

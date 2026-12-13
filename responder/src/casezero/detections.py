@@ -996,20 +996,33 @@ def _hidden_text(ctx: Context):
             )
 
 
-def _texts(value: Any, path: str = "", depth: int = 0, out: list | None = None) -> list[tuple[str, str]]:
-    """Every string inside an event's details, with where it sits, bounded so a hostile record stays cheap."""
-    out = [] if out is None else out
-    if len(out) >= 200 or depth > 5:
-        return out
-    if isinstance(value, str):
-        if len(value) >= 12:
-            out.append((path or "value", value))
-    elif isinstance(value, dict):
-        for key, item in value.items():
-            _texts(item, f"{path}.{key}" if path else str(key), depth + 1, out)
-    elif isinstance(value, (list, tuple)):
-        for item in value[:50]:
-            _texts(item, path, depth + 1, out)
+def _texts(details: dict[str, Any]) -> list[tuple[str, str]]:
+    """Strings inside an event's details that could carry prose or markup, with where they sit.
+
+    Bounded so a hostile record stays cheap, and skipping values with no space or markup character (IDs,
+    addresses, times), which can't hold an instruction to a model.
+    """
+    out: list[tuple[str, str]] = []
+    # Paths are kept as (parent, key) links and only joined for the few strings kept: most values are skipped.
+    stack: list[tuple[Any, Any, int]] = [(None, details, 0)]
+    pop, push = stack.pop, stack.append
+    while stack and len(out) < 200:
+        link, value, depth = pop()
+        if value.__class__ is str:
+            if len(value) >= 12 and (" " in value or "<" in value or "[" in value or "{" in value or "#" in value):
+                parts = []
+                while link is not None:
+                    link, key = link
+                    if key is not None:
+                        parts.append(str(key))
+                out.append((".".join(reversed(parts)) or "value", value))
+        elif depth < 6:
+            if isinstance(value, dict):
+                for k, v in value.items():
+                    push(((link, k), v, depth + 1))
+            elif isinstance(value, (list, tuple)):
+                for v in value[:50]:
+                    push(((link, None), v, depth + 1))
     return out
 
 
@@ -1021,15 +1034,16 @@ def _texts(value: Any, path: str = "", depth: int = 0, out: list | None = None) 
 )
 def _ai_injection(ctx: Context):
     seen: set[tuple[str | None, str]] = set()
+    checked: dict[str, list[str]] = {}
     for event in ctx.events:
         candidates = _texts(event.details)
         if event.user_agent:
             candidates.append(("user agent", event.user_agent))
         for where, value in candidates:
-            if (event.user, value) in seen:
-                continue
-            reasons = ai_directed(value)
-            if not reasons:
+            reasons = checked.get(value)
+            if reasons is None:
+                reasons = checked[value] = ai_directed(value)
+            if not reasons or (event.user, value) in seen:
                 continue
             seen.add((event.user, value))
             yield Finding(

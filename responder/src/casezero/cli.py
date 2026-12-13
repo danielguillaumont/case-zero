@@ -77,6 +77,7 @@ def _cmd_triage(args: argparse.Namespace) -> int:
                 allowlist=Path(args.allow) if getattr(args, "allow", None) else None,
                 intel=tuple(Path(p) for p in (getattr(args, "intel", None) or ())),
                 checks=tuple(Path(p) for p in (getattr(args, "checks", None) or ())),
+                sigma=tuple(Path(p) for p in (getattr(args, "sigma", None) or ())),
             )
         )
     except (NotADirectoryError, FileNotFoundError, InputLimitError, ValueError) as exc:
@@ -327,6 +328,39 @@ def _cmd_version(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sigma(args: argparse.Namespace) -> int:
+    from collections import Counter
+
+    from casezero.sigma import SigmaError, load_rules
+
+    try:
+        rules, refused = load_rules([Path(p) for p in args.paths])
+    except SigmaError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps({"runs": [{"id": r.id, "title": r.title, "level": r.level, "source": r.source.value,
+                                    "path": r.path} for r in rules], "refused": refused}, indent=2))
+        return 0 if rules or not refused else 1
+    if not args.quiet:
+        for rule in rules:
+            print(f"runs     {rule.level:<6}  {rule.source.value:<16}  {rule.title}  ({rule.path})")
+        for item in refused:
+            print(f"refused  {item['path']}: {item['reason']}")
+    reasons = Counter(item["reason"] for item in refused)
+    print(f"{len(rules)} rule(s) run, {len(refused)} refused.")
+    for reason, count in reasons.most_common():
+        print(f"  {count:>4} refused: {reason}")
+    if args.strict:
+        other = [item for item in refused if "Case Zero reads" not in item["reason"]
+                 and "another log schema" not in item["reason"]]
+        for item in other:
+            print(f"strict: {item['path']} refused for its syntax: {item['reason']}")
+        if other:
+            return 1
+    return 0 if rules or not refused else 1
+
+
 def _cmd_checks(args: argparse.Namespace) -> int:
     from casezero.checks import CheckError, load, run_examples
 
@@ -374,6 +408,39 @@ def _cmd_intel(args: argparse.Namespace) -> int:
     Path(args.out).write_text(to_csv(unique), encoding="utf-8")
     print(f"Wrote {len(unique)} indicator(s) to {args.out}. No account names or message content are included.")
     return 0
+
+
+def _cmd_journal(args: argparse.Namespace) -> int:
+    from casezero.journal import JournalError, add, merge, verify
+    from casezero.safe_text import one_line
+
+    folder = Path(args.folder)
+    try:
+        if args.journal_command == "add":
+            entry = add(folder, " ".join(args.text), args.by, args.kind)
+            print(f"Entry {entry['seq']} added ({entry['kind']}, {entry['at']}), hash {entry['hash'][:16]}.")
+            return 0
+        if args.journal_command == "merge":
+            result = merge(folder, Path(args.other))
+            print(f"Merged: {result['shared']} shared entr{'y' if result['shared'] == 1 else 'ies'}, {result['added']} "
+                  f"added from {args.other}; the journal now has {result['entries']}.")
+            return 0
+        state = verify(folder)
+    except JournalError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.journal_command == "show":
+        for entry in state["entries"]:
+            print(f"{entry['seq']:>4}  {entry['at']}  {one_line(entry['by'], 40):<20}  {entry['kind']:<8}  "
+                  f"{one_line(entry['text'], 500)}")
+    if state["ok"]:
+        note = (f"; {len(state['other_case'])} written against an earlier run of the case" if state["other_case"] else "")
+        print(f"Journal intact: {len(state['entries'])} entr{'y' if len(state['entries']) == 1 else 'ies'}{note}"
+              + (f", head {state['head'][:16]}." if state["entries"] else "."))
+        return 0
+    broken = state["broken"]
+    print(f"Journal BROKEN at entry {broken['seq']}: {broken['reason']}.")
+    return 1
 
 
 def _cmd_bundle(args: argparse.Namespace) -> int:
@@ -675,6 +742,9 @@ def build_parser() -> argparse.ArgumentParser:
                                                          "(repeatable).")
     triage_cmd.add_argument("--checks", action="append", help="Folder or file of your own checks in TOML (repeatable). "
                                                           "Test them with 'case-zero checks test'.")
+    triage_cmd.add_argument("--sigma", action="append", help="Folder or file of Sigma rules in YAML (repeatable). Rules "
+                                                         "Case Zero can't run exactly are refused by name; see "
+                                                         "'case-zero sigma check'.")
     triage_cmd.add_argument("--strict", action="store_true",
                             help="Exit codes for scripts: 3 when the evidence is questionable or tampered "
                                  "with, 1 when an account is compromised or likely, 0 otherwise.")
@@ -700,6 +770,24 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_cmd.add_argument("evidence", help="Evidence folder or .zip archive.")
     doctor_cmd.add_argument("--json", action="store_true", help="Print the coverage as JSON.")
     doctor_cmd.set_defaults(func=_cmd_doctor)
+
+    journal_cmd = commands.add_parser("journal", help="The case journal: who did and decided what, hash-chained so "
+                                                      "later edits show.")
+    journal_sub = journal_cmd.add_subparsers(dest="journal_command", required=True)
+    journal_add = journal_sub.add_parser("add", help="Append an entry.")
+    journal_add.add_argument("folder", help="The folder triage wrote (with case.json).")
+    journal_add.add_argument("text", nargs="+", help="What happened, in one line.")
+    journal_add.add_argument("--by", required=True, help="Who did it.")
+    journal_add.add_argument("--kind", default="note", choices=("note", "action", "decision", "handoff", "evidence"))
+    journal_add.set_defaults(func=_cmd_journal)
+    journal_merge = journal_sub.add_parser("merge", help="Bring in another copy's entries after the shared history.")
+    journal_merge.add_argument("folder", help="The folder whose journal receives the entries.")
+    journal_merge.add_argument("other", help="Another copy of the report folder, with its own journal.jsonl.")
+    journal_merge.set_defaults(func=_cmd_journal)
+    for name, text in (("show", "Print the entries and check the chain."), ("verify", "Check the chain only.")):
+        sub = journal_sub.add_parser(name, help=text)
+        sub.add_argument("folder", help="The folder triage wrote (with case.json).")
+        sub.set_defaults(func=_cmd_journal)
 
     bundle_cmd = commands.add_parser("bundle", help="Write a chain-of-custody record for a report folder, or check one.")
     bundle_cmd.add_argument("folder", help="The folder triage wrote (with case.json).")
@@ -728,6 +816,16 @@ def build_parser() -> argparse.ArgumentParser:
         sub = checks_sub.add_parser(name, help=text)
         sub.add_argument("paths", nargs="+", help="Check files or folders of *.toml files.")
         sub.set_defaults(func=_cmd_checks)
+
+    sigma_cmd = commands.add_parser("sigma", help="Sigma rules: see which ones Case Zero runs and which it refuses, and why.")
+    sigma_sub = sigma_cmd.add_subparsers(dest="sigma_command", required=True)
+    sigma_check = sigma_sub.add_parser("check", help="Compile every rule; list the ones that run and the ones refused.")
+    sigma_check.add_argument("paths", nargs="+", help="Sigma rule files or folders of *.yml files.")
+    sigma_check.add_argument("--json", action="store_true", help="Print the result as JSON.")
+    sigma_check.add_argument("--quiet", action="store_true", help="Only print the totals and the reasons for refusals.")
+    sigma_check.add_argument("--strict", action="store_true", help="Exit 1 if any rule is refused for its syntax, rather than "
+                                                               "for a log source or fields Case Zero doesn't read.")
+    sigma_check.set_defaults(func=_cmd_sigma)
 
     intel_cmd = commands.add_parser("intel", help="Export attacker infrastructure from cases, to use with triage --intel.")
     intel_sub = intel_cmd.add_subparsers(dest="intel_command", required=True)

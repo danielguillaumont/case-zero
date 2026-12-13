@@ -282,6 +282,26 @@ case-zero triage .\export.zip --checks .\my-checks
 
 A check matches records by log, operation and field conditions, and can count them in a time window per account or IP. Each one carries `expect` examples that must and must not fire, and `checks test` fails when one doesn't. Findings from your checks cite their records like any other, are marked as custom, and the report names the check files and their hash. Loading a check never runs code: the operators are a fixed list, and patterns that can stall on hostile log text are refused. [examples/checks/starter.toml](responder/examples/checks/starter.toml) has three to copy.
 
+## Bring your Sigma rules
+
+```powershell
+case-zero sigma check .\rules
+case-zero triage .\export.zip --sigma .\rules
+```
+
+Case Zero runs Sigma rules for Microsoft 365, Entra ID and Okta against the raw records, and refuses every rule it can't evaluate exactly, with the reason. Many community cloud rules are written for other log schemas, such as Defender for Cloud Apps alerts or the Activity Log. Those rules are refused, because running them would quietly never match. Of SigmaHQ's 226 cloud rules, 29 run exactly and 197 are refused by name. None is refused for its syntax. CI checks this against a pinned SigmaHQ commit on every change.
+
+Matches become low findings that cite their records. They never move a verdict: one popular SigmaHQ rule matched dozens of sign-ins in every clean test tenant. Details are in [docs/sigma.md](docs/sigma.md).
+
+## Keep a journal that can't be rewritten
+
+```powershell
+case-zero journal add .\report --by "Dana" --kind action "Revoked all sessions for avery"
+case-zero journal verify .\report
+```
+
+Notes, actions and decisions go into a hash-chained, sequence-numbered `journal.jsonl` beside the report. If anyone edits, removes or reorders an entry, `verify` names the first entry that doesn't fit. The signed custody bundle pins the journal's last hash. Two analysts working in copies of the folder can `journal merge`, and neither loses an entry. Details are in [docs/journal-and-handoff.md](docs/journal-and-handoff.md).
+
 ## What it answers
 
 For every affected account:
@@ -308,6 +328,9 @@ Every triage also writes these files next to the report:
 | `notify.csv` | Everyone who received the attacker's mail, internal or external, with delivery status. It needs a message trace in the evidence. |
 | `exposure.csv` | Every message the attacker opened (by InternetMessageId) and every folder they downloaded whole, for the breach-notification review. |
 | `indicators.stix.json` | A STIX 2.1 bundle of the IP and email indicators, ready for a TIP, MISP or a blocklist. |
+| `misp.event.json` | A MISP event, attributes typed the MISP way, with `to_ids` only on values that are safe to block. |
+| `thehive.alert.json` | A TheHive 5 alert with observables, ready for `POST /api/v1/alert`. |
+| `iris.case.json` | A DFIR-IRIS case with its IOCs and timeline. |
 
 The exports are deterministic, so the same case always produces the same bytes.
 
@@ -523,7 +546,7 @@ Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.l
 
 That's one core on a cloud VM. Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
 
-More than 900 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
+More than 1,000 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
 ### Open dataset
 

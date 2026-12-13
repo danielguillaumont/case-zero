@@ -77,10 +77,11 @@ class TriageInput:
     allowlist: Path | None = None
     intel: tuple[Path, ...] = ()
     checks: tuple[Path, ...] = ()  # folders or files of custom checks (TOML)
+    sigma: tuple[Path, ...] = ()  # folders or files of Sigma rules (YAML)
     feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
-SCHEMA_VERSION = "1.4"
+SCHEMA_VERSION = "1.5"
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -115,8 +116,14 @@ def run(params: TriageInput) -> dict[str, Any]:
         from casezero.checks import load as load_checks
 
         custom = load_checks(list(params.checks))
+    sigma = None
+    if params.sigma:
+        from casezero.sigma import SigmaSet, load_rules
+
+        rules, refused = load_rules(list(params.sigma))
+        sigma = SigmaSet(rules, refused, Path(ingested.root))
     return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains), allowlist=allowlist,
-                   intel=feed, checks=custom)
+                   intel=feed, checks=custom, sigma=sigma)
 
 
 def analyze(
@@ -127,13 +134,14 @@ def analyze(
     allowlist: Allowlist | None = None,
     intel: Any = None,
     checks: Any = None,
+    sigma: Any = None,
 ) -> dict[str, Any]:
     events = ingested.events
     enricher = Enricher(events, overrides=overrides, ip_db=ip_db)
     baseline = Baseline(events, enricher)
     domains = tenant_domains_from(events) | (extra_domains or set())
     raw_findings, skipped = run_all(events, baseline, domains)
-    custom_detections = checks.detections() if checks is not None else []
+    custom_detections = (checks.detections() if checks is not None else []) + (sigma.detections() if sigma is not None else [])
     if custom_detections:
         from casezero.detections import run_extra
 
@@ -232,7 +240,8 @@ def analyze(
     case = {
         "schema_version": SCHEMA_VERSION,
         "tool": {"name": "case-zero", "version": __version__, "detection_pack": PACK_VERSION,
-                 **({"custom_checks": checks.summary()} if checks is not None else {})},
+                 **({"custom_checks": checks.summary()} if checks is not None else {}),
+                 **({"sigma": sigma.summary()} if sigma is not None else {})},
         "scope": {
             "evidence_root": Path(ingested.root).name,
             "first_event": summary["first_event"],

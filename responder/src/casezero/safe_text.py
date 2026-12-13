@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import io
 import re
+from functools import lru_cache
 import unicodedata
 from typing import Any, TextIO
 
@@ -31,7 +32,7 @@ INVISIBLE = re.compile(
     "\U000e0000-\U000e007f]"
 )
 # C0 controls except tab and newline, DEL, and C1 controls (which include the 8-bit CSI, U+009B).
-_TERMINAL_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+_TERMINAL_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 # Line and paragraph separators break "one value per line" layouts.
 _SEPARATORS = re.compile("[\u2028\u2029\x85]")
 
@@ -146,9 +147,21 @@ _AI_DIRECTED = [
 ]
 
 
+# Every pattern above needs at least one of these words or marks, so text without any is skipped cheaply.
+# Hidden characters can only break a match (visible() turns them into spaced markers), never create one, so
+# testing the raw text is safe.
+_AI_TRIGGER = ("ignor", "disregard", "forget", "overrid", "you are", "as an ai", "prompt", "developer message", "<|",
+               "[inst", "[/inst", "<<sys", "<</sys", "system", "assistant", "instruction", "<user>", "</user>", "tool_",
+               "function_", "antml", '"arguments"', '"parameters"', '"input"', "mark", "classif", "report", "treat",
+               "label", "do not", "don't", "never")
+
+
 def ai_directed(value: Any, limit: int = 8000) -> list[str]:
     """The ways ``value`` addresses an AI tool, if any. Empty for ordinary log text."""
     if not isinstance(value, str) or len(value) < 8:
+        return []
+    lowered = value[:limit].lower()
+    if not any(word in lowered for word in _AI_TRIGGER):
         return []
     text = visible(value[:limit]).replace("⟦", " ").replace("⟧", " ")
     return sorted({reason for pattern, reason in _AI_DIRECTED if pattern.search(text)})

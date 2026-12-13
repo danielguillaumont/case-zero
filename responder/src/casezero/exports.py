@@ -181,7 +181,9 @@ def write_all(case: dict[str, Any], out) -> list[str]:
     files["hunting.md"] = hunting(case)
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8", newline="")
-    return list(files)
+    from casezero.handoff import write_all as handoff
+
+    return list(files) + handoff(case, out)
 
 
 NOTIFY_FIELDS = ["address", "who", "messages", "first", "subjects", "senders", "delivery"]
