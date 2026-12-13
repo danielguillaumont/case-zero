@@ -23,7 +23,7 @@ from typing import Any
 from casezero import click
 from casezero.baseline import Baseline, is_scripted, ua_family
 from casezero.model import SIGNIN_SOURCES, Event, Source, platform_of, platforms_of
-from casezero.safe_text import ai_directed, hidden_characters, mixed_script, one_line, spotlight
+from casezero.safe_text import _AI_TRIGGER, ai_directed, hidden_characters, mixed_script, one_line, spotlight
 
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
@@ -1238,6 +1238,18 @@ def _texts(details: dict[str, Any]) -> list[tuple[str, str]]:
 
     if details.__class__ is str:
         keep(details)
+    elif isinstance(details, dict) and "mail_items" in details:
+        # A busy mailbox's read events list thousands of message IDs, none of them prose. They are screened in
+        # one pass below and only walked one by one when the batch holds a trigger word.
+        items = details["mail_items"]
+        visit({key: value for key, value in details.items() if key != "mail_items"}, 0)
+        if isinstance(items, list) and len(out) < 200:
+            batch = [item.get("id") for item in items[:50] if isinstance(item, dict) and isinstance(item.get("id"), str)]
+            joined = "\n".join(batch).lower()
+            if any(word in joined for word in _AI_TRIGGER):
+                path.append("mail_items")
+                visit(items, 1)
+                path.pop()
     elif isinstance(details, (dict, list, tuple)):
         visit(details, 0)
     return out

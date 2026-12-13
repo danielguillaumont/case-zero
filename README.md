@@ -2,7 +2,26 @@
 
 **Was this mailbox compromised? Get the answer, the evidence and the report in five minutes, offline.**
 
-Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in log export and it tells you whether an account was taken over, how the attacker got past MFA, what they set up to stay in, what they read and sent, and whether they are still there. It finds the phishing page the user clicked and everyone else who got that email, lists who to call about payments before the money is gone, and turns the answer into action: reviewed, dry-run-first containment scripts, drafted warnings for partners and staff, and an incident summary for the insurer. Every answer links to the exact log records it rests on, and the result is a single report file, with a signed chain-of-custody record if you want one, that you can hand to the business owner, the insurer or an IR firm. It runs from the command line or as a local app in the browser for people who never open a terminal, remembers which findings a responder marked as expected and why, and carries the attacker infrastructure confirmed in one case into the next. Teams add their own checks as tested TOML files, every download comes with build provenance and a bill of materials, and the letters go out in English, French, Spanish or German. MSPs can schedule it across every tenant and hear only about change.
+Case Zero is a first responder for business email compromise (BEC) on Microsoft 365 and Google Workspace, including tenants that sign in through Okta. Point it at a tenant's audit and sign-in exports and it answers the first-hour questions:
+
+* Was the account taken over?
+* How did the attacker get past MFA?
+* What did they set up to stay in, and what did they read and send?
+* Are they still there?
+
+It goes on to the next questions too: who else got the phishing email, who to call about payments before the money is gone, and which setting would have stopped it. It also tells you which regulators must hear about it, and by when.
+
+Every answer links to the exact log records it rests on. Nothing leaves the machine.
+
+| Measured on every change | |
+|---|---|
+| Victims caught on held-out incidents: 100 seeds standard, 50 on noisy tenants, 100 against an evasive attacker | **100%** on each, with **0** innocent accounts flagged |
+| Finding precision | **99.9%** |
+| Same evidence, same case fingerprint | CLI, Windows exe, zipapp and browser |
+| Tests, on Linux and Windows | **1,090+** |
+| Runtime dependencies | **none** (Python standard library) |
+
+[How it works](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Try it in the browser](site/README.md) · [Changelog](CHANGELOG.md)
 
 [![CASE//ZERO CI](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml/badge.svg)](https://github.com/danielguillaumont/case-zero/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/danielguillaumont/case-zero)](https://github.com/danielguillaumont/case-zero/releases/latest)
@@ -549,32 +568,20 @@ When the incident reached a PC, add a Hayabusa timeline to the evidence folder (
 
 ```mermaid
 flowchart LR
-    A["Logs<br/>UAL · Entra sign-ins · Entra audit · Hayabusa"] --> B["Ingest<br/>row-level provenance"]
-    B --> C["Enrich offline<br/>ASN · country · hosting/VPN"]
-    C --> D["Per-user baseline<br/>what is normal"]
-    D --> E["Detection pack<br/>21 checks + blast-radius pivot"]
-    E --> F["Verdict engine<br/>first-hour answers"]
-    F --> G["report.html + case.json"]
+    E["Exports or ZIP<br/>Microsoft 365 · Google · Okta"] --> I["Ingest<br/>hashed, bounded, parallel"]
+    I --> B["Baselines<br/>what is normal per user"]
+    B --> D["45 detections + pivot<br/>your TOML checks · Sigma"]
+    D --> V["Verdict engine<br/>first-hour answers"]
+    V --> O["Report · case.json · contain pack ·<br/>letters · clocks · review · ATT&CK layer"]
 ```
 
-**Detections** (versioned by the SHA-256 of the pack):
-
-| Phase | Checks |
-|---|---|
-| Initial access | sign-in from unfamiliar hosting or VPN infrastructure · scripted HTTP client sign-in (AiTM kits) · **device code phishing** · **password spray that ends in a success** · MFA push fatigue · new country · legacy authentication |
-| Persistence | inbox rule that hides or diverts mail · external forwarding · mailbox permission grant · new MFA method from an unfamiliar IP · OAuth consent with mail or file scopes · **secret, certificate or owner added to an app** |
-| Privilege escalation | **admin role, Conditional Access, authentication-method policy or domain federation change** |
-| Collection and exfiltration | bulk mailbox access from an unfamiliar source · bulk file download · **anonymous or external sharing links** |
-| Impact | email sent from an unfamiliar source, flagging payment-change subjects |
-| Endpoint | Hayabusa alerts per Windows host, placed on the ATT&CK phase they reached |
-
-**Design rules:**
-
-* **Deterministic first.** No model decides a verdict. The same files and version always produce the same case fingerprint.
+* **Deterministic.** No model decides a verdict. The same files and version always produce the same case fingerprint.
 * **Every claim cites evidence.** Each answer links to records that resolve to file, line and SHA-256 in the original export.
-* **Unknown is said out loud.** Missing sources, unreadable records and unknown IP ownership go in the report, never silently into a pass.
-* **Log content is hostile.** Inputs are bounded, symlinks are ignored, and everything rendered is escaped.
-* **The baseline can't be poisoned by one bad day.** An IP or client becomes "normal" only by recurring across days, and hosting infrastructure seen on one day never does.
+* **Unknown is said out loud.** Missing sources, unreadable records, controls the export can't show and facts the evidence can't support go in the report. None of them is silently counted as a pass.
+* **Log content is hostile.** Inputs are bounded, symlinks are ignored, everything rendered is escaped, and text aimed at AI tools is flagged and defanged.
+* **The baseline can't be poisoned by one bad day.** An IP or client becomes "normal" only by recurring across days.
+
+The full pipeline, the module map, how parallel parsing stays identical to one pass, and what each CI job proves are in [docs/architecture.md](docs/architecture.md).
 
 ## How it's tested
 
@@ -596,12 +603,14 @@ Those tests use fixed attacker values, so they can't catch a detection that memo
 ```
 $ case-zero bench --seats 1000
 Tenant:   1000 mailboxes, 30 days, 1,230,278 records (852.9 MB of exports)
-Triage:   91.3 s (ingest 63.2 s, analysis 28.1 s), 13,481 events/s
-Memory:   peak 1734 MB
+Triage:   99.1 s (ingest 43.5 s, analysis 55.6 s), 12,421 events/s
+Memory:   peak 2902 MB
 Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.larsen@northwind-dental.example)
 ```
 
-That's one core on a cloud VM. Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
+That's a 4-core cloud VM. Large exports are parsed by one worker per core, and the result is identical to a single pass ([how](docs/architecture.md#parallel-parsing)). Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
+
+![v20: parallel parsing, measured](docs/screenshots/v20-scale.png)
 
 More than 1,000 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](docs/schema/case.schema.json) and checked in the tests.
 
@@ -622,7 +631,7 @@ The labeled cases are published under CC0. [**v2.0**](datasets/bec-synth-v2/READ
 
 ## Roadmap
 
-See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, v17 runs the whole triage in a browser tab, v18 names the root cause and checks the tenant's settings against it, and v19 adds the reporting clocks, the post-incident review and an ATT&CK layer. Next: scale and polish ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
+See the [changelog](CHANGELOG.md) for what shipped in each release. v7 added Google Workspace, Okta in front of Microsoft 365, the money trail with lookalike domains, and signed chain-of-custody bundles ([v7 plan](docs/roadmap/v7-plan.md)). v8 turned the answer into action: a containment pack, the phishing click, watch mode and draft letters ([v8 plan](docs/roadmap/v8-plan.md)). v9 makes it usable without a terminal and lets every case speed up the next: a local app, decisions that stick, shared attacker infrastructure and a pivot timeline ([v9 plan](docs/roadmap/v9-plan.md)). v10 opens it up and earns trust: your own checks as data, accuracy on noisy tenants, package-manager installs with build provenance, and accessible, multilingual reports and letters ([v10 plan](docs/roadmap/v10-plan.md)). v11 follows the attacker beyond the mailbox to devices, connectors, admin accounts and audit settings, v12 makes Case Zero attack-proof, v13 learns each tenant, and v14 lets an AI assistant read a case safely, and v15 brings Sigma rules, a tamper-evident journal and hand-offs to MISP, TheHive and DFIR-IRIS ([v11 to v15 roadmap](docs/roadmap/v11-v15-roadmap.md)). v16 reads the 2026 attacker playbook: ConsentFix, help desk social engineering and fake help desk Teams chats, v17 runs the whole triage in a browser tab, v18 names the root cause and checks the tenant's settings against it, v19 adds the reporting clocks, the post-incident review and an ATT&CK layer, and v20 parses in parallel and documents the architecture ([v16 to v20 roadmap](docs/roadmap/v16-v20-roadmap.md)).
 
 ## Security
 
