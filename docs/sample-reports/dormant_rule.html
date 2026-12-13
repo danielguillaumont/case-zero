@@ -28,6 +28,11 @@ nav.bar button, .filters button { border:1px solid var(--line); background:var(-
 .story a.who { font-size:12px; color:var(--muted); margin-left:6px; }
 .story li:target { background:var(--hit); border-radius:6px; }
 [hidden], .gone { display:none !important; }
+.wb-scroll { overflow-x:auto; max-height:70vh; overflow-y:auto; }
+table.workbench td { white-space:nowrap; font-size:13px; }
+button.pv { font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }
+button.pv:hover { border-color:#1f5eff; }
+button.chip { font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
 main { max-width:1040px; margin:0 auto; padding:32px 24px 80px; }
@@ -75,7 +80,7 @@ table.evidence tr:target td { background:var(--hit); }
   .exec { break-after:page; } .appendix { break-before:page; } button.copy { display:none; } .cmd code { background:#f1f5f9; color:#0f172a; }
   details { display:none; } #hunt { display:none; } a.ev { background:none; } }
 </style></head><body>
-<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">sam.okafor</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
+<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span><div class="links"><a href="#summary">Summary</a><a href="#coverage">Coverage</a><a href="#timeline">Timeline</a><a href="#acct-1">sam.okafor</a><a href="#limits">Limits</a><a href="#indicators">Indicators</a><a href="#hunt">Hunt</a><a href="#workbench">Workbench</a><a href="#evidence">Evidence</a></div><input id="q" type="search" placeholder="Search IP, rule, subject, account" aria-label="Search the report"><button id="theme" type="button" title="Switch light or dark" aria-label="Switch light or dark">Theme</button></nav>
 <main>
 <header class="top">
 <div class="brand">CASE//ZERO <span>incident report</span></div>
@@ -194,6 +199,17 @@ EmailEvents
   -UserIds &#x27;sam.okafor@northwind-dental.example&#x27; -ResultSize 5000 -SessionCommand ReturnLarge |
   Select-Object CreationDate, UserIds, Operations, AuditData |
   Export-Csv .\hunt-compromised-users.csv -NoTypeInformation</code><button class="copy" type="button">Copy</button></div></details>
+</section>
+<section id="workbench"><h2>Workbench</h2>
+<p class="muted">All 5 records the case cites, across every log, in time order. Click any value to pivot to everything else it touched; click more to narrow. Tick records and export them for your notes.</p>
+<div class="filters"><span>Pivots: <span id="pivots" class="muted">none</span></span> <span class="muted"><span id="wb-shown"></span> shown</span> <button type="button" id="wb-clear">Clear pivots</button> <button type="button" id="wb-export">Export ticked as CSV</button></div>
+<div class="wb-scroll"><table class="grid workbench"><thead><tr><th></th><th>Time</th><th>Log</th><th>Operation</th><th>Account</th><th>IP</th><th>Network</th><th>Session</th><th>App</th><th>Host</th><th>Message</th><th>Record</th></tr></thead><tbody>
+<tr data-account="quinn.larsen@northwind-dental.example" data-ip="198.51.100.20" data-asn="" data-session="" data-app="" data-host="" data-message="" data-id="entra_audit:4e86a99cc7d0285e" data-time="2026-11-03T14:05:00Z" data-source="entra_audit" data-op="User registered security info"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 14:05:00 UTC</td><td>entra_audit</td><td>User registered security info</td><td><button class=pv data-k=account data-v="quinn.larsen@northwind-dental.example" title="Show everything with this account">quinn.larsen@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="198.51.100.20" title="Show everything with this ip">198.51.100.20</button></td><td></td><td></td><td></td><td></td><td></td><td><a class="ev" href="#ev-entra_audit:4e86a99cc7d0285e">4e86a99c</a></td></tr>
+<tr data-account="sam.okafor@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="" data-host="scheduling-demo.vercel.app" data-message="" data-id="web:1d5343a7132f0aca" data-time="2026-11-03T15:29:00Z" data-source="web" data-op="WebRequest"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-03 15:29:00 UTC</td><td>web</td><td>WebRequest</td><td><button class=pv data-k=account data-v="sam.okafor@northwind-dental.example" title="Show everything with this account">sam.okafor@northwind-dental.example</button></td><td></td><td></td><td></td><td></td><td><button class=pv data-k=host data-v="scheduling-demo.vercel.app" title="Show everything with this host">scheduling-demo.vercel.app</button></td><td></td><td><a class="ev" href="#ev-web:1d5343a7132f0aca">1d5343a7</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502 Example Hotel Wi-Fi" data-session="513ae2d2-e43a-4c2c-b00b-2758355595af" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:d11f583ff5f4233d" data-time="2026-11-09T14:04:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-09 14:04:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502 Example Hotel Wi-Fi" title="Show everything with this network">AS64502 Example Hotel Wi-Fi</button></td><td><button class=pv data-k=session data-v="513ae2d2-e43a-4c2c-b00b-2758355595af" title="Show everything with this session">513ae2d2-e43a-4c2c-b00b-2758355595af</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:d11f583ff5f4233d">d11f583f</a></td></tr>
+<tr data-account="riley.martin@northwind-dental.example" data-ip="203.0.113.50" data-asn="AS64502 Example Hotel Wi-Fi" data-session="6215dac0-b8ec-42bf-8224-0f20edd20cf0" data-app="d3590ed6-52b3-4102-aeff-aad2292ab01c" data-host="" data-message="" data-id="entra_signin:373f50096e61ae08" data-time="2026-11-10T14:00:00Z" data-source="entra_signin" data-op="SignIn"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-10 14:00:00 UTC</td><td>entra_signin</td><td>SignIn</td><td><button class=pv data-k=account data-v="riley.martin@northwind-dental.example" title="Show everything with this account">riley.martin@northwind-dental.example</button></td><td><button class=pv data-k=ip data-v="203.0.113.50" title="Show everything with this ip">203.0.113.50</button></td><td><button class=pv data-k=asn data-v="AS64502 Example Hotel Wi-Fi" title="Show everything with this network">AS64502 Example Hotel Wi-Fi</button></td><td><button class=pv data-k=session data-v="6215dac0-b8ec-42bf-8224-0f20edd20cf0" title="Show everything with this session">6215dac0-b8ec-42bf-8224-0f20edd20cf0</button></td><td><button class=pv data-k=app data-v="d3590ed6-52b3-4102-aeff-aad2292ab01c" title="Show everything with this app">d3590ed6-52b3-4102-aeff-aad2292ab01c</button></td><td></td><td></td><td><a class="ev" href="#ev-entra_signin:373f50096e61ae08">373f5009</a></td></tr>
+<tr data-account="sam.okafor@northwind-dental.example" data-ip="" data-asn="" data-session="" data-app="Exchange" data-host="" data-message="" data-id="mailbox_state:0184db9343bb2957" data-time="2026-11-15T22:48:00Z" data-source="mailbox_state" data-op="InboxRuleState"><td><input type="checkbox" aria-label="Select record"></td><td>2026-11-15 22:48:00 UTC</td><td>mailbox_state</td><td>InboxRuleState</td><td><button class=pv data-k=account data-v="sam.okafor@northwind-dental.example" title="Show everything with this account">sam.okafor@northwind-dental.example</button></td><td></td><td></td><td></td><td><button class=pv data-k=app data-v="Exchange" title="Show everything with this app">Exchange</button></td><td></td><td></td><td><a class="ev" href="#ev-mailbox_state:0184db9343bb2957">0184db93</a></td></tr>
+</tbody></table></div>
 </section>
 <section class="appendix" id="evidence"><h2>Appendix A: evidence records</h2>
 <p class="muted">Each record can be found again in the original export by file and line or index, and verified by its SHA-256.</p>
@@ -336,7 +352,7 @@ EmailEvents
 </section>
 <section class="appendix" id="integrity"><h2>Appendix B: scope and integrity</h2>
 <table class="grid"><thead><tr><th>Input file</th><th>Records</th><th>Used</th><th>SHA-256</th></tr></thead><tbody><tr><td><code>AuditLogs/AuditLogs.json</code></td><td>4</td><td>4</td><td><code>c2f06335e784636c2666ea07222f3924afcaf852f72014b3f5e720c690d37de0</code></td></tr><tr><td><code>MailboxConfiguration/InboxRules.csv</code></td><td>7</td><td>7</td><td><code>81ad65ab91d616a8884de1e913eaa6a0f32ce6cdbdacc63adb7058bf876eff7b</code></td></tr><tr><td><code>MailboxConfiguration/Mailboxes.csv</code></td><td>8</td><td>8</td><td><code>3583fb0ae650f846dda0e0864d1eaeea562efbea8433f78e82f53e71fca9449b</code></td></tr><tr><td><code>MessageTrace/MessageTrace.csv</code></td><td>368</td><td>368</td><td><code>a25e91bce6721fd32aff0e51b8282ee360f0db90b610d0d0841d48533b8e9ebf</code></td></tr><tr><td><code>SignInLogs/SignInLogs.json</code></td><td>116</td><td>116</td><td><code>4a136c33fe4c81d893c14da741b833b6ef98eebcb9c5d6a7ed69a999206f6076</code></td></tr><tr><td><code>UnifiedAuditLog/UAL.json</code></td><td>595</td><td>595</td><td><code>5dd91af6c054e15094452193b52f7d28342a30b9b88eaf7a9e3265b3897c58d3</code></td></tr><tr><td><code>WebProxy/proxy.csv</code></td><td>808</td><td>808</td><td><code>2d65ac53f2b54e0a630c9338a4580129b78d6fc945fb4adf70992c408960d4d8</code></td></tr></tbody></table>
-<p>Produced by case-zero 8.0.0, detection pack <code>71dc56ad84c85f07</code>. Case fingerprint <code>01043f693e01175e9ddd0292305ff662c920f8e8080bb3f8484405c59a40a042</code>. Running the same version on the same files produces the same fingerprint.</p>
+<p>Produced by case-zero 9.0.0, detection pack <code>71dc56ad84c85f07</code>. Case fingerprint <code>4647c2cf92ecb9c0f4529b0599e7a0c414d69251c6db767dd756860e54cdd507</code>. Running the same version on the same files produces the same fingerprint.</p>
 <details><summary>Checks that ran (31)</summary><ul><li><code>signin.unfamiliar_infrastructure</code> Sign-in from unfamiliar hosting or VPN infrastructure</li><li><code>signin.scripted_client</code> Sign-in by a scripted HTTP client</li><li><code>signin.mfa_fatigue</code> MFA push fatigue followed by success</li><li><code>signin.new_country</code> Sign-in from a new country</li><li><code>signin.legacy_auth</code> Successful legacy authentication</li><li><code>signin.device_code_phish</code> Device code sign-in from an unfamiliar source</li><li><code>signin.spray_success</code> Password spray followed by a successful sign-in</li><li><code>mailbox.suspicious_inbox_rule</code> Inbox rule that hides or diverts mail</li><li><code>mailbox.external_forwarding</code> Mailbox forwarding to an external address</li><li><code>mailbox.rule_in_place</code> Hiding or forwarding inbox rule still in place</li><li><code>mailbox.forwarding_in_place</code> Mailbox forwarding still in place</li><li><code>mailbox.permission_granted</code> Mailbox access granted to another account</li><li><code>identity.mfa_method_added</code> New MFA method registered</li><li><code>identity.oauth_consent</code> User consented to an app that can read mail or files</li><li><code>identity.app_credential_added</code> Credential or owner added to an app</li><li><code>identity.privilege_change</code> Admin role, Conditional Access or tenant security change</li><li><code>google.account_warning</code> Google flagged the account</li><li><code>google.forwarding_out_of_domain</code> Gmail forwarding to an outside address</li><li><code>google.oauth_mail_grant</code> User gave an app access to Gmail</li><li><code>google.app_mail_access</code> Unvetted app read Gmail from unfamiliar infrastructure</li><li><code>google.account_security_changed</code> Recovery details or 2-step verification changed</li><li><code>okta.push_fatigue</code> Okta push fatigue followed by success</li><li><code>okta.risk_flagged</code> Okta flagged the sign-in</li><li><code>okta.factor_added</code> New Okta MFA factor or password change from an unfamiliar place</li><li><code>mail.bulk_access_unfamiliar</code> Bulk mailbox access from an unfamiliar source</li><li><code>files.bulk_download_unfamiliar</code> Bulk file download from an unfamiliar source</li><li><code>files.anonymous_sharing</code> Anonymous or external sharing links created</li><li><code>mail.send_from_unfamiliar</code> Email sent from an unfamiliar source</li><li><code>endpoint.hayabusa</code> Windows event log detection (Hayabusa)</li><li><code>web.phishing_click</code> Visit to a phishing sign-in page</li><li><code>pivot.shared_infrastructure</code> Activity from infrastructure already tied to the attacker</li></ul></details>
 </section>
 </main>
@@ -421,6 +437,58 @@ EmailEvents
     }, { rootMargin: '-70px 0px -70% 0px' });
     links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
   }
+})();
+(function () {
+  var table = document.querySelector('table.workbench');
+  if (!table) return;
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  var pivots = [];
+  var label = document.getElementById('pivots');
+  var shown = document.getElementById('wb-shown');
+  function render() {
+    var count = 0;
+    rows.forEach(function (row) {
+      var ok = pivots.every(function (p) { return row.dataset[p.k] === p.v; });
+      row.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    shown.textContent = count;
+    label.textContent = '';
+    if (!pivots.length) { label.textContent = 'none'; return; }
+    pivots.forEach(function (p, i) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = p.k + ' = ' + p.v + ' ×';
+      chip.addEventListener('click', function () { pivots.splice(i, 1); render(); });
+      label.appendChild(chip);
+    });
+  }
+  table.addEventListener('click', function (event) {
+    var button = event.target.closest('button.pv');
+    if (!button) return;
+    var k = button.dataset.k, v = button.dataset.v;
+    if (!pivots.some(function (p) { return p.k === k && p.v === v; })) pivots.push({ k: k, v: v });
+    render();
+  });
+  document.getElementById('wb-clear').addEventListener('click', function () { pivots = []; render(); });
+  document.getElementById('wb-export').addEventListener('click', function () {
+    var cols = ['time', 'source', 'op', 'account', 'ip', 'asn', 'session', 'app', 'host', 'message', 'id'];
+    var quote = function (v) { v = String(v || ''); if (/^[=+@-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var lines = [cols.join(',')];
+    rows.forEach(function (row) {
+      var box = row.querySelector('input[type=checkbox]');
+      if (box && box.checked) lines.push(cols.map(function (c) { return quote(row.dataset[c]); }).join(','));
+    });
+    var blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'case-zero-selection.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+  render();
 })();
 document.querySelectorAll('button.copy').forEach(function (button) {
   button.addEventListener('click', function () {
