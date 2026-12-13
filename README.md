@@ -304,6 +304,32 @@ Each tenant is triaged in its own process and gets its full report. `sweep\index
 
 ![Case Zero sweep across five tenants](docs/screenshots/v6-sweep.png)
 
+## Pivot on anything
+
+The report's **Workbench** puts every record the case cites, from every log, on one timeline. Click any value, an IP, a network, a session, an app, a phishing host or a message, and the table narrows to everything else it touched. Click a second value to narrow further. Tick the records that matter and export them as CSV for the ticket. It works in the single offline report file, with no server.
+
+![Case Zero workbench pivoting on an attacker IP](docs/screenshots/v9-workbench.png)
+
+## Decisions that stick
+
+When a finding is expected, the owner's new phone on home broadband or the bookkeeper's VPN, say so once:
+
+```powershell
+case-zero decide .\report --list
+case-zero decide .\report --finding 3 --reason "Owner's new phone, home broadband" --by "Dana" --expires 2026-12-31 --evidence .\export.zip
+```
+
+Case Zero writes the narrowest allowlist rule that covers it (those exact addresses, that account, that check, until that date), records who decided and why in `decisions.json`, and re-runs the triage. The finding moves to the report's Suppressed section with the reason and the name, so nothing disappears quietly. A high-severity action inside the account (a rule, forwarding, a sent fraud email) can't be marked expected without `--force`, and the report says when that happened. The app has a **Mark expected** button on every finding.
+
+## Every case makes the next one faster
+
+```powershell
+case-zero intel export .\acme-report --out crew.csv --label acme
+case-zero triage .\beta-export.zip --intel crew.csv
+```
+
+`intel export` writes the attacker's infrastructure from confirmed cases: sign-in IPs, phishing hosts and URLs, phishing senders, lookalike domains, kit user agents and OAuth app ids, with no account names or message content. `triage --intel` flags anything that matches: a sign-in from a known attacker IP, a visit to a known phishing host, mail from a known phishing sender or lookalike. Each match names the case it came from. In watch mode this happens on its own: the infrastructure confirmed at one tenant is checked at every other tenant on the same pass.
+
 ## Watch every tenant, hear only about change
 
 `case-zero watch watch.json` makes one pass over a list of tenants. Schedule it and it becomes an early warning for an MSP: a new forwarding rule or a newly compromised account surfaces the morning it appears, not when the customer calls.

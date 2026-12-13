@@ -115,6 +115,7 @@ def render(case: dict[str, Any]) -> str:
     parts.append(_suppressed(case))
     parts.append(_indicators(case, affected))
     parts.append(_hunting(case))
+    parts.append(_workbench(case))
     parts.append(_appendix(case))
     parts.append(_integrity(case))
     parts.append('</main>')
@@ -239,7 +240,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
     links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
-              ("evidence", "Evidence")]
+              ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
         '<nav class="bar" aria-label="Report sections"><span class="brand">CASE//ZERO</span>'
@@ -615,6 +616,54 @@ def _hunting(case: dict[str, Any]) -> str:
     ])
 
 
+PIVOTS = (("account", "Account"), ("ip", "IP"), ("asn", "Network"), ("session", "Session"), ("app", "App"),
+          ("host", "Host"), ("message", "Message"))
+
+
+def _pivot_values(case: dict[str, Any], event: dict[str, Any]) -> dict[str, str]:
+    details = event.get("details") or {}
+    info = case.get("ip_context", {}).get(event.get("ip") or "") or {}
+    asn = f"AS{info['asn']} {info.get('org') or ''}".strip() if info.get("asn") else ""
+    return {
+        "account": str(event.get("user") or ""),
+        "ip": str(event.get("ip") or ""),
+        "asn": asn,
+        "session": str(details.get("session_id") or ""),
+        "app": str(details.get("app_id") or event.get("application") or ""),
+        "host": str(details.get("host") or ""),
+        "message": str(details.get("message_id") or details.get("internet_message_id") or ""),
+    }
+
+
+def _workbench(case: dict[str, Any]) -> str:
+    """Every cited record on one timeline across sources, with one-click pivots on any value."""
+    events = sorted(case["evidence"].items(), key=lambda item: (item[1]["timestamp"] or "", item[0]))
+    if not events:
+        return ""
+    rows = []
+    for event_id, event in events:
+        values = _pivot_values(case, event)
+        attrs = " ".join(f'data-{k}="{e(v)}"' for k, v in values.items())
+        cells = "".join(
+            f'<td>{f"<button class=pv data-k={e(k)} data-v=\"{e(v)}\" title=\"Show everything with this {e(label.lower())}\">{e(v[:48])}</button>" if v else ""}</td>'
+            for k, label in PIVOTS for v in [values[k]])
+        rows.append(f'<tr {attrs} data-id="{e(event_id)}" data-time="{e(event["timestamp"])}" data-source="{e(event["source"])}" '
+                    f'data-op="{e(event["operation"])}"><td><input type="checkbox" aria-label="Select record"></td>'
+                    f'<td>{_time(event["timestamp"])}</td><td>{e(event["source"])}</td><td>{e(event["operation"])}</td>'
+                    f'{cells}<td><a class="ev" href="#ev-{e(event_id)}">{e(event_id.split(":", 1)[-1][:8])}</a></td></tr>')
+    head = "".join(f"<th>{e(label)}</th>" for _, label in PIVOTS)
+    return "\n".join([
+        '<section id="workbench"><h2>Workbench</h2>',
+        f'<p class="muted">All {len(events)} records the case cites, across every log, in time order. Click any value '
+        'to pivot to everything else it touched; click more to narrow. Tick records and export them for your notes.</p>',
+        '<div class="filters"><span>Pivots: <span id="pivots" class="muted">none</span></span> '
+        '<span class="muted"><span id="wb-shown"></span> shown</span> '
+        '<button type="button" id="wb-clear">Clear pivots</button> <button type="button" id="wb-export">Export ticked as CSV</button></div>',
+        f'<div class="wb-scroll"><table class="grid workbench"><thead><tr><th></th><th>Time</th><th>Log</th><th>Operation</th>{head}'
+        '<th>Record</th></tr></thead><tbody>', *rows, '</tbody></table></div>', '</section>',
+    ])
+
+
 def _appendix(case: dict[str, Any]) -> str:
     rows = []
     for event_id, event in case["evidence"].items():
@@ -692,6 +741,11 @@ nav.bar button, .filters button {{ border:1px solid var(--line); background:var(
 .story a.who {{ font-size:12px; color:var(--muted); margin-left:6px; }}
 .story li:target {{ background:var(--hit); border-radius:6px; }}
 [hidden], .gone {{ display:none !important; }}
+.wb-scroll {{ overflow-x:auto; max-height:70vh; overflow-y:auto; }}
+table.workbench td {{ white-space:nowrap; font-size:13px; }}
+button.pv {{ font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }}
+button.pv:hover {{ border-color:#1f5eff; }}
+button.chip {{ font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid #1f5eff; background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }}
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
 main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
@@ -823,6 +877,58 @@ def _script() -> str:
     }, { rootMargin: '-70px 0px -70% 0px' });
     links.forEach(function (a) { var s = document.getElementById(a.getAttribute('href').slice(1)); if (s) observer.observe(s); });
   }
+})();
+(function () {
+  var table = document.querySelector('table.workbench');
+  if (!table) return;
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  var pivots = [];
+  var label = document.getElementById('pivots');
+  var shown = document.getElementById('wb-shown');
+  function render() {
+    var count = 0;
+    rows.forEach(function (row) {
+      var ok = pivots.every(function (p) { return row.dataset[p.k] === p.v; });
+      row.classList.toggle('gone', !ok);
+      if (ok) count++;
+    });
+    shown.textContent = count;
+    label.textContent = '';
+    if (!pivots.length) { label.textContent = 'none'; return; }
+    pivots.forEach(function (p, i) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = p.k + ' = ' + p.v + ' \u00d7';
+      chip.addEventListener('click', function () { pivots.splice(i, 1); render(); });
+      label.appendChild(chip);
+    });
+  }
+  table.addEventListener('click', function (event) {
+    var button = event.target.closest('button.pv');
+    if (!button) return;
+    var k = button.dataset.k, v = button.dataset.v;
+    if (!pivots.some(function (p) { return p.k === k && p.v === v; })) pivots.push({ k: k, v: v });
+    render();
+  });
+  document.getElementById('wb-clear').addEventListener('click', function () { pivots = []; render(); });
+  document.getElementById('wb-export').addEventListener('click', function () {
+    var cols = ['time', 'source', 'op', 'account', 'ip', 'asn', 'session', 'app', 'host', 'message', 'id'];
+    var quote = function (v) { v = String(v || ''); if (/^[=+@-]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var lines = [cols.join(',')];
+    rows.forEach(function (row) {
+      var box = row.querySelector('input[type=checkbox]');
+      if (box && box.checked) lines.push(cols.map(function (c) { return quote(row.dataset[c]); }).join(','));
+    });
+    var blob = new Blob([lines.join('\\r\\n') + '\\r\\n'], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'case-zero-selection.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+  render();
 })();
 document.querySelectorAll('button.copy').forEach(function (button) {
   button.addEventListener('click', function () {

@@ -59,6 +59,8 @@ class TriageInput:
     ip_db: Path | None = None
     tenant_domains: tuple[str, ...] = ()
     allowlist: Path | None = None
+    intel: tuple[Path, ...] = ()
+    feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
 SCHEMA_VERSION = "1.3"
@@ -80,7 +82,19 @@ def run(params: TriageInput) -> dict[str, Any]:
     overrides = load_overrides(params.ip_context) if params.ip_context else None
     ip_db = IpDatabase.load(params.ip_db) if params.ip_db else None
     allowlist = load_allowlist(params.allowlist) if params.allowlist else None
-    return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains), allowlist=allowlist)
+    feed = params.feed
+    if params.intel:
+        from casezero.intel import load as load_intel
+
+        loaded = load_intel(list(params.intel))
+        if feed is not None:
+            for kind, values in feed.entries.items():
+                for value, entry in values.items():
+                    loaded.entries[kind].setdefault(value, entry)
+            loaded.files.append("portfolio")
+        feed = loaded
+    return analyze(ingested, overrides=overrides, ip_db=ip_db, extra_domains=set(params.tenant_domains), allowlist=allowlist,
+                   intel=feed)
 
 
 def analyze(
@@ -89,6 +103,7 @@ def analyze(
     ip_db: IpDatabase | None = None,
     extra_domains: set[str] | None = None,
     allowlist: Allowlist | None = None,
+    intel: Any = None,
 ) -> dict[str, Any]:
     events = ingested.events
     enricher = Enricher(events, overrides=overrides, ip_db=ip_db)
@@ -110,6 +125,16 @@ def analyze(
         return kept
 
     findings = keep(raw_findings)
+    extra_detections = []
+    if intel is not None:
+        from casezero.intel import INTEL
+
+        extra_detections.append(INTEL)
+    if intel is not None and len(intel):
+        from casezero.intel import match as match_intel
+
+        known = match_intel(Context(events=events, baseline=baseline, tenant_domains={d.lower() for d in domains}), intel)
+        findings = sorted(findings + keep(known), key=lambda f: (f.timestamp, -SEVERITY_ORDER[f.severity], f.detection))
     log_end = events[-1].timestamp if events else None
 
     def build_accounts() -> list[dict[str, Any]]:
@@ -191,13 +216,14 @@ def analyze(
         "blast_radius": blast,
         "notify": notify,
         "money": money,
+        "intel": {"files": intel.files, "indicators": len(intel)} if intel is not None else None,
         "clicks": clicks,
         "allowlist": allowlist.summary() if allowlist else None,
         "coverage": coverage,
         "cannot_determine": window_notes(coverage, accounts) + _limitations(ingested, events, skipped, findings, enricher),
         "detections": [
             {"id": d.id, "title": d.title, "phase": d.phase, "needs": [s.value for s in d.needs], "description": d.description}
-            for d in [*DETECTIONS, PIVOT]
+            for d in [*DETECTIONS, PIVOT, *extra_detections]
         ],
         "skipped_detections": skipped,
         "evidence": {event_id: by_id[event_id].to_json() for event_id in sorted(cited) if event_id in by_id},
