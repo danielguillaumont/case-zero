@@ -13,7 +13,7 @@ A Sigma match becomes a **low** finding called `Sigma: <rule title>`, citing the
 
 Community rules are written for other tenants and are often noisy. In testing, the SigmaHQ rule "Sign-ins from Non-Compliant Devices" matched 40 to 72 sign-ins in every synthetic tenant, clean ones included. If a rule's matches could drive the verdict, a clean tenant would come back "likely compromised". So matches point an analyst at records, and the verdict stays with the tested rule pack.
 
-To make a pattern count toward the verdict, write it as a [custom check](../README.md#your-own-checks). A custom check carries examples that must and must not fire, and `case-zero checks test` proves them.
+To make a pattern count toward the verdict, write it as a [custom check](features.md#your-own-checks). A custom check carries examples that must and must not fire, and `case-zero checks test` proves them.
 
 ## What runs
 
