@@ -40,6 +40,14 @@ HOST_QUESTIONS = (
     ("touched", "How far did the attack get?"),
     ("still_active", "Is it still a risk?"),
 )
+APP_QUESTIONS = (
+    ("compromised", "Is someone else using this application's secret?"),
+    ("first_access", "When did they first use it?"),
+    ("mfa_bypass", "How did they get past MFA?"),
+    ("persistence", "What keeps them in?"),
+    ("touched", "What did they touch?"),
+    ("still_active", "Are they still in?"),
+)
 QUESTIONS = (
     ("compromised", "Was the account compromised?"),
     ("first_access", "When and how did the attacker first get in?"),
@@ -113,6 +121,7 @@ def render(case: dict[str, Any]) -> str:
 
     parts.append(_click(case))
     parts.append(_money(case))
+    parts.append(_spoofed(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
     parts.append(_root_cause(case))
@@ -341,7 +350,7 @@ def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> 
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("rootcause", "Root cause"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("click", "The click"), ("money", "Money"), ("spoofed", "Spoofed"), ("notify", "Warn"), ("blast", "Blast radius"), ("rootcause", "Root cause"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -426,8 +435,9 @@ def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
 
 def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str = "") -> str:
     rows = []
-    is_host = (account["user"] or "").startswith("host:")
-    for key, question in (HOST_QUESTIONS if is_host else QUESTIONS):
+    is_host = (account["user"] or "").startswith(("host:", "app:"))
+    is_app = (account["user"] or "").startswith("app:")
+    for key, question in (APP_QUESTIONS if is_app else HOST_QUESTIONS if is_host else QUESTIONS):
         answer = account["answers"][key]
         rows.append(
             f'<div class="qa"><div class="q">{e(question)}</div><div class="a">{e(answer["answer"])}'
@@ -457,10 +467,51 @@ def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str 
         f'{e(account["verdict_text"])}</span></h2>',
         '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
         '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
+        _session(account),
         "" if is_host else _reading_list(account),
         "" if is_host else _baseline_split(case, account),
         '<h3>Do this now</h3>', '<ol class="fixes">', *fixes, '</ol>',
         '</section>',
+    ])
+
+
+def _session(account: dict[str, Any], limit: int = 30) -> str:
+    """Everything done with the stolen session, in one list, whatever address each record shows."""
+    session = account.get("session")
+    if not session:
+        return ""
+    rows = "".join(
+        f'<tr><td>{_time(s["at"])}</td><td>{e(s["service"])}</td><td>{e(s["what"])}{" &times;" + str(s["count"]) if s["count"] > 1 else ""}</td>'
+        f'<td>{"<code>" + e(defang(s["ip"])) + "</code>" if s["ip"] else "<em>none recorded</em>"}</td><td>{_evidence_links(s["evidence"], 2)}</td></tr>'
+        for s in session["steps"][:limit])
+    hidden = session["found_by_link_only"]
+    return "\n".join([
+        '<h3>One stolen session, end to end</h3>',
+        f'<p>{session["actions"]} action(s) carry the session or token the attacker held, across {e(", ".join(session["services"]))}.'
+        + (f' <strong>{hidden} of them show no attacker address</strong>, so a search by IP address would have missed them.' if hidden else "")
+        + (" The user was signed in to the same session: only what came from elsewhere, or from the attacker's own token, is counted."
+           if session["shared_with_user"] else "") + '</p>',
+        '<table class="grid"><thead><tr><th>Time</th><th>Service</th><th>What they did</th><th>Address</th><th>Evidence</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table>',
+        f'<p class="muted">+{session["steps_total"] - limit} more steps in case.json.</p>' if session["steps_total"] > limit else "",
+    ])
+
+
+def _spoofed(case: dict[str, Any]) -> str:
+    """Mail that claims to be internal and isn't. No account is taken, so it gets its own section, not a verdict."""
+    found = [f for f in case["findings"] if f["detection"] == "mail.direct_send_spoof"]
+    if not found:
+        return ""
+    rows = "".join(f'<tr><td>{_time(f["timestamp"])}</td><td>{e(f["facts"]["subject"])}</td><td><code>{e(defang(f["facts"]["from_ip"]))}</code></td>'
+                   f'<td>{e(", ".join(f["facts"]["recipients"][:6]))}</td><td>{_evidence_links(f["evidence"], 3)}</td></tr>' for f in found)
+    return "\n".join([
+        '<section id="spoofed"><h2>Mail that only looks internal</h2>',
+        '<p>These messages use your own addresses but entered from a network nobody in the tenant signs in from. Microsoft 365\'s '
+        'Direct Send accepts mail like this with no account. Ask each recipient whether they opened it. If you recognize the '
+        'sender (a scanner, a CRM), give it a connector instead. Then turn Direct Send off: '
+        '<code>Set-OrganizationConfig -RejectDirectSend $true</code>.</p>',
+        '<table class="grid"><thead><tr><th>First seen</th><th>Subject</th><th>Came from</th><th>Recipients</th><th>Evidence</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></section>',
     ])
 
 

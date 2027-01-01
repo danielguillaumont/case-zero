@@ -15,7 +15,7 @@ import json
 import sys
 from typing import Any
 
-from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp
+from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp, token_key
 from casezero.parsers._util import bounded, first, name_value_pairs
 
 SOURCE = Source.UNIFIED_AUDIT_LOG
@@ -71,12 +71,16 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
     user_agent = clean_str(first(audit, "UserAgent") or extended.get("UserAgent") or first(audit, "ClientInfoString"))
     application = clean_str(first(audit, "Workload", "AppId", "ApplicationId"), 256)
 
+    access = audit.get("AppAccessContext")
+    access = access if isinstance(access, dict) else {}
     details: dict[str, Any] = {
         "workload": clean_str(audit.get("Workload"), 128),
         "record_type": audit.get("RecordType"),
         "object_id": clean_str(audit.get("ObjectId")),
         "client_info": clean_str(audit.get("ClientInfoString")),
-        "session_id": clean_str(first(audit, "SessionId", "AppAccessContext")),
+        # Exchange, SharePoint and Teams nest the sign-in session and the token in AppAccessContext.
+        "session_id": clean_str(first(access, "AADSessionId", "SessionID", "SessionId") or audit.get("SessionId"), 128),
+        "token_id": token_key(access.get("UniqueTokenId")),
         "logon_type": audit.get("LogonType"),
         "mailbox_owner": clean_user(audit.get("MailboxOwnerUPN")),
         "result_status": status,
@@ -91,7 +95,9 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
     for key in ("Folders", "OperationProperties", "AffectedItems", "Item", "SourceFileName", "SiteUrl", "Target",
                 "FlowConnectorNames", "FlowDetailsUrl",
                 # Microsoft Teams: who was in a chat, and whether anyone came from another tenant.
-                "Members", "ParticipantInfo", "CommunicationType", "ChatName", "ChatThreadId"):
+                "Members", "ParticipantInfo", "CommunicationType", "ChatName", "ChatThreadId",
+                # What Copilot was asked to open on the user's behalf.
+                "CopilotEventData"):
         if key in audit:
             details[key[0].lower() + key[1:]] = bounded(audit[key])
     if operation == "MailItemsAccessed":

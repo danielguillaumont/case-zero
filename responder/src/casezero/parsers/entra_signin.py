@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp
+from casezero.model import Event, Provenance, Source, clean_ip, clean_str, clean_user, parse_timestamp, token_key
 from casezero.parsers._util import first
 
 SOURCE = Source.ENTRA_SIGNIN
@@ -83,7 +83,10 @@ def _parse_graph(record: dict[str, Any], provenance: Provenance) -> Event | str:
         "device_id": clean_str(device.get("deviceId"), 64),
         "device_compliant": device.get("isCompliant"),
         "correlation_id": clean_str(record.get("correlationId"), 64),
+        # Older exports have no session ID; the token ID is then the only thread to follow.
         "session_id": clean_str(first(record, "sessionId", "uniqueTokenIdentifier"), 128),
+        "token_id": token_key(record.get("uniqueTokenIdentifier")) if record.get("sessionId") else None,
+        "user_object_id": clean_str(record.get("userId"), 64) if record.get("userPrincipalName") else None,
         "auth_protocol": clean_str(record.get("authenticationProtocol"), 64),
         "transfer_method": clean_str(record.get("originalTransferMethod"), 64),
         "signin_type": _signin_type(record) if "signInEventTypes" in record or "servicePrincipalId" in record else None,
@@ -150,6 +153,8 @@ def _parse_portal_csv(record: dict[str, Any], provenance: Provenance) -> Event |
         "device_id": clean_str(record.get("Device ID"), 64),
         "correlation_id": clean_str(record.get("Correlation ID"), 64),
         "session_id": clean_str(record.get("Session ID"), 128),
+        "token_id": token_key(first(record, "Unique token identifier", "Unique Token Identifier")),
+        "user_object_id": clean_str(record.get("User ID"), 64),
         "auth_protocol": clean_str(first(record, "Authentication Protocol", "Authentication protocol"), 64),
         "transfer_method": clean_str(first(record, "Original transfer method", "Original Transfer Method"), 64),
     }

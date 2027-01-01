@@ -31,6 +31,7 @@ LABEL = {
     Source.GOOGLE_LOGIN: "Google Workspace login audit",
     Source.GOOGLE_AUDIT: "Google Workspace account and token audit",
     Source.OKTA: "Okta System Log",
+    Source.GRAPH_ACTIVITY: "Microsoft Graph activity logs",
 }
 
 

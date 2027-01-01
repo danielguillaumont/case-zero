@@ -56,7 +56,7 @@ def rule_for(case: dict[str, Any], finding: dict[str, Any], reason: str, by: str
              expires: date | None, forced: bool = False) -> tuple[str, dict[str, Any]]:
     """The TOML text of the narrowest rule that covers this finding, and a plain description."""
     user = finding.get("user")
-    if not user or str(user).startswith("host:"):
+    if not user or str(user).startswith(("host:", "app:")):
         raise DecisionError("Only findings about an account can be decided here.")
     ips = sorted(set(finding.get("ips") or []))
     if not ips:

@@ -205,7 +205,7 @@ def plan_account(case: dict[str, Any], account: dict[str, Any]) -> dict[str, Any
 
 def build_plan(case: dict[str, Any]) -> dict[str, Any]:
     accounts = [a for a in case["accounts"] if a["verdict"] in ACTIVE and a.get("user")
-                and not str(a["user"]).startswith("host:")]
+                and not str(a["user"]).startswith(("host:", "app:"))]
     return {
         "format": "case-zero-contain/1",
         "tool": {"name": "case-zero", "version": __version__},

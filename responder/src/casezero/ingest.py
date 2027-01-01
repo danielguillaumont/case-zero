@@ -282,9 +282,19 @@ def ingest(root: Path, workers: int | None = None) -> IngestResult:
             issues.append(ReadIssue(name, "file", result["error"]))
         report.sources = dict(sorted(sources.items()))
 
-    events = _stamp_snapshots(events)
+    events = _name_graph_users(_stamp_snapshots(events))
     events.sort(key=lambda event: (event.timestamp, event.source.value, event.provenance.record_sha256))
     return IngestResult(root=str(root), events=events, files=reports, issues=issues, configuration=load_config(root))
+
+
+def _name_graph_users(events: list[Event]) -> list[Event]:
+    """Graph activity logs name users by object ID. Sign-ins carry both, so put the sign-in name on those calls."""
+    if not any(event.source is Source.GRAPH_ACTIVITY for event in events):
+        return events
+    names = {str(event.details["user_object_id"]).lower(): event.user for event in events
+             if event.source is Source.ENTRA_SIGNIN and event.user and event.details.get("user_object_id")}
+    return [replace(event, user=names[event.user]) if event.source is Source.GRAPH_ACTIVITY and event.user in names
+            else event for event in events]
 
 
 def _stamp_snapshots(events: list[Event]) -> list[Event]:

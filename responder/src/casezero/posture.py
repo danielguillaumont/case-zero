@@ -262,12 +262,26 @@ CONTROLS = {c.id: c for c in [
             "Alert on Set-AdminAuditLogConfig, Set-Mailbox -AuditEnabled and Conditional Access deletions"),
     Control("app_credential_policy", "Restrict app credentials", "Secrets added to apps as a backdoor",
             "Entra admin center > App management policies: block new password secrets, limit certificate lifetime"),
+    Control("workload_identity", "Limit where apps can sign in from", "A leaked application secret used from anywhere",
+            "Conditional Access for workload identities (Workload Identities Premium): allow each app only from its own addresses; "
+            "prefer managed identities or certificates over secrets"),
+    Control("app_least_privilege", "Apps that reach only the mailboxes they need", "One app exposing every mailbox",
+            "Exchange Online > RBAC for Applications: scope Mail.Read to named mailboxes instead of the whole tenant"),
+    Control("reject_direct_send", "Reject Direct Send", "Mail that looks internal, sent with no account",
+            "Exchange Online PowerShell: Set-OrganizationConfig -RejectDirectSend $true, after moving scanners and apps to a connector"),
+    Control("payroll_callback", "Call back before changing pay details", "Salary redirected to a thief",
+            "HR policy: confirm every bank change by phone on the number on file, never by email alone"),
 ]}
 
 # Which controls stop which detections. The first control listed is the one that would have stopped the attack
 # outright; the rest limit the damage.
 STOPPED_BY: dict[str, tuple[str, ...]] = {
     "signin.scripted_client": ("phishing_resistant_mfa", "token_binding"),
+    "signin.session_moved": ("token_binding", "phishing_resistant_mfa"),
+    "app.signin_new_network": ("workload_identity", "app_credential_policy"),
+    "app.mailbox_sweep": ("app_least_privilege",),
+    "mail.direct_send_spoof": ("reject_direct_send",),
+    "mail.payroll_change": ("payroll_callback",),
     "signin.unfamiliar_infrastructure": ("phishing_resistant_mfa", "token_binding"),
     "signin.new_country": ("phishing_resistant_mfa", "token_binding"),
     "signin.device_code_phish": ("block_device_code",),

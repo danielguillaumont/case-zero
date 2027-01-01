@@ -67,7 +67,7 @@ def indicators(case: dict[str, Any]) -> dict[str, list[str]]:
     """The structured indicators a case gives, cleaned and de-duplicated."""
     serious = [f for f in case["findings"] if f["severity"] in SERIOUS]
     confirmed = [a for a in case["accounts"] if a["verdict"] in ("confirmed", "likely") and a["user"]
-                 and not a["user"].startswith("host:")]
+                 and not a["user"].startswith(("host:", "app:"))]
     raw: dict[str, set[str]] = {key: set() for key in ("ips", "users", "user_agents", "rule_names", "forward_to",
                                                          "app_ids", "subjects")}
     raw["ips"].update(case.get("blast_radius", {}).get("indicators", {}).get("ips", []))
