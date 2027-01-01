@@ -4,6 +4,35 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+## [30.0.0] - 2027-01-01
+
+Ten steps, v21 to v30, released together. The theme: someone who has never done this can use it, and it follows attacks that leave no address behind. The plan is in [docs/roadmap/v21-v30-roadmap.md](docs/roadmap/v21-v30-roadmap.md).
+
+### Added
+
+- **v21, a new front door.** The site now tells one story for people with no technical background: a fraud email taken apart, a case solved in front of you, a game, an email check and a script for the bank. Everything it shows first is written by the real engine when the site is built, so nothing heavy loads until you check something of your own. The lab moved to its own page.
+- **v22, "Is this email real?"** `case-zero email message.eml`, in the local app and on the site. It reads who really sent the message, what it wants, where the links go and what is attached. Nothing in it is opened or fetched. It never calls an email safe.
+- **v23, one stolen session.** Case Zero follows session and token IDs through sign-in, mail, files, Teams and the new Microsoft Graph activity logs, so actions with no address, or a new one, are tied to the attacker. The report lists them in one table.
+- **v24, the current playbook.** Checks and labelled scenarios for payroll diversion, Copilot used to search a mailbox, replies deleted to hide an attack, mass phishing from one mailbox, a leaked application secret, bulk reads through Graph, and mail forged as internal through Direct Send.
+- **v25, plain English first.** Every report opens on "Start here": what happened, then numbered steps with the admin page to open for each, a box to tick, and the words explained. `case-zero explain` prints the same.
+- **v26, get the money back.** `case-zero recall` writes the phone script, the written recall request and the facts for the police report, and counts down the first 72 hours. It refuses account numbers: those go on paper.
+- **v27, autopilot.** `case-zero autopilot setup` schedules a daily or weekly check. It shows the task first and adds it only with `--apply`. Each run leaves one plain page, and says so when no new logs have arrived. A weekly CI job grades Case Zero on seeds taken from the date.
+- **v28, spot the hacker.** A one-minute case, new every day, on the site and as `case-zero spot`. Tests check that Case Zero itself flags the accounts in the answers.
+- **v29, with half the logs.** `case-zero scorecard` grades the same incidents with each log taken away, and [the result is published](docs/scorecards/with-half-the-logs.md) with its misses. `--labels` grades it on incidents you have closed, and prints counts without names.
+
+### Fixed
+
+- **Session IDs in Exchange and SharePoint records were never matched.** They sit in a nested `AppAccessContext`, which was kept as text. They are now read.
+- **An application's own sign-ins created an account called `None`.**
+- **`watch` could read one folder of an unpacked export and call it quiet.** When an export keeps each log in its own folder, all of them are now read together.
+- **Fraud with no stolen account no longer reads as good news.** A look-alike supplier or forged internal mail now leads the plain summary.
+- **Reports fit a phone screen.**
+
+### Measured, and where it fell short
+
+- With every log, all 340 stolen accounts in the v29 board were found and nobody innocent was accused. Without the Unified Audit Log it found 91.8%, and with sign-in logs alone 78.5%. An application's leaked secret can't be seen at all without sign-in logs.
+- The email check is graded on examples written for this project. It has not been measured on a public collection of real fraud emails.
+
 ## [20.1.0] - 2026-12-13
 
 A brand of its own, and the site goes live.

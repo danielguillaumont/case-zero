@@ -62,16 +62,16 @@ def randomize(tenant, attack: dict[str, Any], ip_context: dict[str, dict[str, An
     malicious = {i for ids in tenant.malicious.values() for i in ids}
 
     def is_bad(record: dict[str, Any]) -> bool:
-        return (record.get("id") or record.get("Id")) in malicious
+        return (record.get("id") or record.get("Id") or record.get("RequestId")) in malicious
 
     # 1. Infrastructure: every non-tenant IP the attacker used gets a fresh
     # address and network, keeping whether it was hosting or residential.
     attacker_ips: list[str] = []
-    for record in [*tenant.signins, *tenant.ual, *tenant.audit]:
+    for record in [*tenant.signins, *tenant.ual, *tenant.audit, *tenant.graph]:
         if not is_bad(record):
             continue
         actor = ((record.get("initiatedBy") or {}).get("user") or {})
-        for ip in (record.get("ipAddress"), record.get("ClientIP"), actor.get("ipAddress")):
+        for ip in (record.get("ipAddress"), record.get("ClientIP"), record.get("IPAddress"), actor.get("ipAddress")):
             if ip and not ip.startswith(BENIGN_IPS_PREFIX) and ip not in attacker_ips:
                 attacker_ips.append(ip)
     ip_map: dict[str, str] = {}
@@ -113,8 +113,11 @@ def randomize(tenant, attack: dict[str, Any], ip_context: dict[str, dict[str, An
     # 4. Timing: the whole intrusion moves by up to two days and twelve hours,
     # keeping its own order, so after-hours and dwell assumptions get tested.
     delta = timedelta(days=rng.randint(-2, 2), hours=rng.randint(-12, 12), minutes=rng.randint(0, 59))
+    if attack.get("keep_time"):  # the intrusion is anchored to something the victim did
+        delta = timedelta(0)
 
-    for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime")):
+    for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime"),
+                         (tenant.graph, "TimeGenerated")):
         for index, record in enumerate(records):
             if not is_bad(record):
                 if any(ip in ip_map for ip in (record.get("ipAddress"), record.get("ClientIP"))):
@@ -174,7 +177,7 @@ def evade(tenant, attack: dict[str, Any], ip_context: dict[str, dict[str, Any]],
     malicious = {i for ids in tenant.malicious.values() for i in ids}
 
     def is_bad(record: dict[str, Any]) -> bool:
-        return (record.get("id") or record.get("Id")) in malicious
+        return (record.get("id") or record.get("Id") or record.get("RequestId")) in malicious
 
     victims = {attack.get("victim")} | {v.get("user") for v in attack.get("additional_victims", [])}
     benign = [r for r in tenant.signins if not is_bad(r) and r.get("userPrincipalName") in victims and r.get("userAgent")]
@@ -192,13 +195,14 @@ def evade(tenant, attack: dict[str, Any], ip_context: dict[str, dict[str, Any]],
     names: dict[str, str] = {}
     first = min((_parse(r[k]) for r, k in [(r, "createdDateTime") for r in tenant.signins if is_bad(r)]), default=None)
     delta = timedelta(0)
-    if first is not None and first.hour not in BUSINESS_HOURS_UTC:
+    if first is not None and first.hour not in BUSINESS_HOURS_UTC and not attack.get("keep_time"):
         target = first.replace(hour=rng.choice(list(BUSINESS_HOURS_UTC)), minute=rng.randint(0, 59))
         if target < first:
             target += timedelta(days=1)
         delta = target - first
 
-    for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime")):
+    for records, key in ((tenant.signins, "createdDateTime"), (tenant.audit, "activityDateTime"), (tenant.ual, "CreationTime"),
+                         (tenant.graph, "TimeGenerated")):
         for index, record in enumerate(records):
             if not is_bad(record):
                 continue

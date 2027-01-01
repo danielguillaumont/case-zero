@@ -85,12 +85,19 @@ V2_SCENARIOS = ("device_code", "spray", "app_persistence", "aitm_spread")
 V6_SCENARIOS = ("dormant_rule",)
 V7_SCENARIOS = ("gws_clean", "gws_aitm", "gws_oauth")  # Google Workspace, see casezero.synth.google
 OKTA_SCENARIOS = ("okta_clean", "okta_push")  # Microsoft 365 federated to Okta, see casezero.synth.okta
-FRAUD_SCENARIOS = ("vendor_fraud",)  # outside fraud with no account compromised
+FRAUD_SCENARIOS = ("vendor_fraud", "direct_send")  # outside fraud with no account compromised
 V11_SCENARIOS = ("device_registration", "mailflow_backdoor")  # the attacker moves beyond the mailbox
 V16_SCENARIOS = ("consentfix", "helpdesk_vishing")  # the 2026 playbook: first-party app abuse, help desk vishing
+V24_SCENARIOS = ("session_theft", "payroll_diversion", "mass_phish", "app_secret")  # see casezero.synth.late2026
 SCENARIOS = (V1_SCENARIOS + V2_SCENARIOS + V6_SCENARIOS + V7_SCENARIOS + OKTA_SCENARIOS + FRAUD_SCENARIOS
-             + V11_SCENARIOS + V16_SCENARIOS)
+             + V11_SCENARIOS + V16_SCENARIOS + V24_SCENARIOS)
 CLEAN_SCENARIOS = ("clean", "gws_clean", "okta_clean") + FRAUD_SCENARIOS  # no account should be flagged
+
+
+def _late_context(ip: str) -> dict[str, Any]:
+    from casezero.synth.late2026 import V24_IP_CONTEXT
+
+    return V24_IP_CONTEXT.get(ip) or _noise_context(ip)
 
 
 def _noise_context(ip: str) -> dict[str, Any]:
@@ -109,6 +116,7 @@ class Tenant:
     signins: list[dict[str, Any]] = field(default_factory=list)
     ual: list[dict[str, Any]] = field(default_factory=list)
     audit: list[dict[str, Any]] = field(default_factory=list)
+    graph: list[dict[str, Any]] = field(default_factory=list)  # Graph activity, only in the v24 scenarios
     malicious: dict[str, list[str]] = field(default_factory=lambda: {"entra_signin": [], "ual": [], "entra_audit": []})
     benign_controls: dict[str, list[str]] = field(
         default_factory=lambda: {"entra_signin": [], "ual": [], "entra_audit": []}
@@ -139,7 +147,7 @@ class Tenant:
         label: str | None = None,
     ) -> str:
         record_id = self.new_id()
-        context = ALL_IP_CONTEXT.get(ip) or V11_IP_CONTEXT.get(ip) or V16_IP_CONTEXT.get(ip) or _noise_context(ip)
+        context = ALL_IP_CONTEXT.get(ip) or V11_IP_CONTEXT.get(ip) or V16_IP_CONTEXT.get(ip) or _late_context(ip)
         reasons = {
             0: None,
             50126: "Error validating credentials due to invalid username or password.",
@@ -1153,18 +1161,22 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
     victims = [upn for upn in context["profiles"] if upn != context["traveller"]]
     victim = tenant.rng.choice(victims)
 
-    attack = ATTACKS[scenario](tenant, victim) if scenario not in ("clean",) else None
+    from casezero.synth import late2026
+
+    attack = {**ATTACKS, **late2026.ATTACKS}[scenario](tenant, victim) if scenario not in ("clean",) else None
     ip_context = IP_CONTEXT if scenario in V1_SCENARIOS else ALL_IP_CONTEXT
     if scenario in V11_SCENARIOS:
         ip_context = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT}
     if scenario in V16_SCENARIOS:
         ip_context = {**ALL_IP_CONTEXT, **V16_IP_CONTEXT}
+    if scenario in late2026.ATTACKS:
+        ip_context = {**ALL_IP_CONTEXT, **late2026.V24_IP_CONTEXT}
     if scenario == "consentfix":
         _consentfix_controls(tenant, next(upn for upn in sorted(context["profiles"]) if upn != victim))
     if randomize and attack:
         from casezero.synth.variants import randomize as redraw
 
-        known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT, **V16_IP_CONTEXT}
+        known = {**ALL_IP_CONTEXT, **V11_IP_CONTEXT, **V16_IP_CONTEXT, **late2026.V24_IP_CONTEXT}
         ip_context = {**ip_context, **redraw(tenant, attack, known, random.Random(f"variant:{scenario}:{seed}"))}
     if evasive and attack and not attack.get("no_account_compromise"):
         from casezero.synth.variants import evade
@@ -1186,6 +1198,10 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         (evidence / folder).mkdir(parents=True, exist_ok=True)
     _write_json(evidence / "SignInLogs" / "SignInLogs.json", tenant.signins)
     _write_json(evidence / "AuditLogs" / "AuditLogs.json", tenant.audit)
+    if tenant.graph:
+        tenant.graph.sort(key=lambda record: (record["TimeGenerated"], record["RequestId"]))
+        (evidence / "GraphActivity").mkdir(exist_ok=True)
+        _write_json(evidence / "GraphActivity" / "MicrosoftGraphActivityLogs.json", tenant.graph)
     if ual_format == "json":
         _write_json(evidence / "UnifiedAuditLog" / "UAL.json", tenant.ual)
     else:
@@ -1198,13 +1214,15 @@ def generate(scenario: str, seed: int, out: Path, ual_format: str = "json", endp
         "tenant_domain": DOMAIN,
         "window": {"start": _iso(START), "end": _iso(START + timedelta(days=DAYS))},
         "compromised": attack is not None and not attack.get("no_account_compromise"),
-        "victim": victim if attack and not attack.get("no_account_compromise") else None,
+        "victim": (attack.pop("account", None) or victim) if attack and not attack.get("no_account_compromise") else None,
         "attack": attack,
         "malicious_record_ids": tenant.malicious,
         "benign_control_record_ids": tenant.benign_controls,
         "counts": {"entra_signin": len(tenant.signins), "entra_audit": len(tenant.audit), "ual": len(tenant.ual)},
         "ip_context": ip_context,
     }
+    if tenant.graph:
+        truth["counts"]["graph_activity"] = len(tenant.graph)
     if noisy:
         truth["noise"] = noisy
     if randomize and attack and attack.get("lookalike"):

@@ -40,6 +40,14 @@ HOST_QUESTIONS = (
     ("touched", "How far did the attack get?"),
     ("still_active", "Is it still a risk?"),
 )
+APP_QUESTIONS = (
+    ("compromised", "Is someone else using this application's secret?"),
+    ("first_access", "When did they first use it?"),
+    ("mfa_bypass", "How did they get past MFA?"),
+    ("persistence", "What keeps them in?"),
+    ("touched", "What did they touch?"),
+    ("still_active", "Are they still in?"),
+)
 QUESTIONS = (
     ("compromised", "Was the account compromised?"),
     ("first_access", "When and how did the attacker first get in?"),
@@ -98,6 +106,7 @@ def render(case: dict[str, Any]) -> str:
         f'<p>{_overview(case, affected)}</p>',
         '</section>',
         _since_last_run(case),
+        _plain(case),
         _executive(case, affected),
         _coverage(case),
         _trust(case),
@@ -113,6 +122,7 @@ def render(case: dict[str, Any]) -> str:
 
     parts.append(_click(case))
     parts.append(_money(case))
+    parts.append(_spoofed(case))
     parts.append(_notify(case))
     parts.append(_blast(case))
     parts.append(_root_cause(case))
@@ -174,6 +184,35 @@ def _since_last_run(case: dict[str, Any]) -> str:
         f'<ul>{"".join(items)}</ul>' if items else "",
         '</section>',
     ])
+
+
+def _plain(case: dict[str, Any]) -> str:
+    """The first thing anyone reads: what happened and what to do, with no jargon and a box to tick for each step."""
+    from casezero.plain import explain
+
+    told = explain(case)
+    parts = ['<section class="plain" id="plain"><h2>Start here</h2>', f'<p class="big">{e(told["headline"])}</p>']
+    if told["detail"]:
+        parts.append(f'<p>{e(told["detail"])}</p>')
+    for person in told["people"]:
+        if not person["story"]:
+            continue
+        title = f'What happened to {person["who"]}' if person["sure"] else f'What we saw for {person["who"]}'
+        parts += [f'<h3>{e(title)}</h3><ul class="told">', *(f'<li>{e(s["text"])}{_evidence_links(s["evidence"], 1)}</li>' for s in person["story"]), '</ul>']
+    if told["more"]:
+        parts.append(f'<p class="muted">And {told["more"]} more account(s), listed below.</p>')
+    if told["steps"]:
+        key = e(case.get("case_sha256", "")[:16])
+        parts.append(f'<h3>Do this now, in this order <span id="ticked" aria-live="polite"></span></h3><ol class="todo" data-case="{key}">')
+        for number, step in enumerate(told["steps"], 1):
+            link = f' <a href="{e(step["url"])}" target="_blank" rel="noopener noreferrer">Open the page</a>' if step["url"] else ""
+            parts.append(f'<li><label><input type="checkbox" data-step="{number}"><span><strong>{e(step["do"])}</strong></span></label>'
+                         f'<div class="where">{e(step["where"])}.{link}</div><div class="muted">Why: {e(step["why"])}</div></li>')
+        parts.append('</ol>')
+    if told["terms"]:
+        parts += ['<details class="terms"><summary>Words used here</summary><dl>', *(f'<dt>{e(t)}</dt><dd>{e(d)}</dd>' for t, d in told["terms"].items()), '</dl></details>']
+    parts.append('</section>')
+    return "\n".join(parts)
 
 
 def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
@@ -337,11 +376,11 @@ def _root_cause(case: dict[str, Any]) -> str:
 
 
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
-    links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
+    links = [("since", "Since last run"), ("plain", "Start here"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
-    links += [("click", "The click"), ("money", "Money"), ("notify", "Warn"), ("blast", "Blast radius"), ("rootcause", "Root cause"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
+    links += [("click", "The click"), ("money", "Money"), ("spoofed", "Spoofed"), ("notify", "Warn"), ("blast", "Blast radius"), ("rootcause", "Root cause"), ("leads", "Leads"), ("limits", "Limits"), ("indicators", "Indicators"), ("hunt", "Hunt"),
               ("workbench", "Workbench"), ("evidence", "Evidence")]
     items = "".join(f'<a href="#{e(anchor)}">{e(label)}</a>' for anchor, label in links if f'id="{anchor}"' in body)
     return (
@@ -426,8 +465,9 @@ def _overview(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
 
 def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str = "") -> str:
     rows = []
-    is_host = (account["user"] or "").startswith("host:")
-    for key, question in (HOST_QUESTIONS if is_host else QUESTIONS):
+    is_host = (account["user"] or "").startswith(("host:", "app:"))
+    is_app = (account["user"] or "").startswith("app:")
+    for key, question in (APP_QUESTIONS if is_app else HOST_QUESTIONS if is_host else QUESTIONS):
         answer = account["answers"][key]
         rows.append(
             f'<div class="qa"><div class="q">{e(question)}</div><div class="a">{e(answer["answer"])}'
@@ -457,10 +497,51 @@ def _account_section(case: dict[str, Any], account: dict[str, Any], anchor: str 
         f'{e(account["verdict_text"])}</span></h2>',
         '<h3>First-hour answers</h3>', '<div class="qas">', *rows, '</div>',
         '<h3>What happened, in order</h3>', '<ol class="story">', *story, '</ol>',
+        _session(account),
         "" if is_host else _reading_list(account),
         "" if is_host else _baseline_split(case, account),
         '<h3>Do this now</h3>', '<ol class="fixes">', *fixes, '</ol>',
         '</section>',
+    ])
+
+
+def _session(account: dict[str, Any], limit: int = 30) -> str:
+    """Everything done with the stolen session, in one list, whatever address each record shows."""
+    session = account.get("session")
+    if not session:
+        return ""
+    rows = "".join(
+        f'<tr><td>{_time(s["at"])}</td><td>{e(s["service"])}</td><td>{e(s["what"])}{" &times;" + str(s["count"]) if s["count"] > 1 else ""}</td>'
+        f'<td>{"<code>" + e(defang(s["ip"])) + "</code>" if s["ip"] else "<em>none recorded</em>"}</td><td>{_evidence_links(s["evidence"], 2)}</td></tr>'
+        for s in session["steps"][:limit])
+    hidden = session["found_by_link_only"]
+    return "\n".join([
+        '<h3>One stolen session, end to end</h3>',
+        f'<p>{session["actions"]} action(s) carry the session or token the attacker held, across {e(", ".join(session["services"]))}.'
+        + (f' <strong>{hidden} of them show no attacker address</strong>, so a search by IP address would have missed them.' if hidden else "")
+        + (" The user was signed in to the same session: only what came from elsewhere, or from the attacker's own token, is counted."
+           if session["shared_with_user"] else "") + '</p>',
+        '<table class="grid"><thead><tr><th>Time</th><th>Service</th><th>What they did</th><th>Address</th><th>Evidence</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table>',
+        f'<p class="muted">+{session["steps_total"] - limit} more steps in case.json.</p>' if session["steps_total"] > limit else "",
+    ])
+
+
+def _spoofed(case: dict[str, Any]) -> str:
+    """Mail that claims to be internal and isn't. No account is taken, so it gets its own section, not a verdict."""
+    found = [f for f in case["findings"] if f["detection"] == "mail.direct_send_spoof"]
+    if not found:
+        return ""
+    rows = "".join(f'<tr><td>{_time(f["timestamp"])}</td><td>{e(f["facts"]["subject"])}</td><td><code>{e(defang(f["facts"]["from_ip"]))}</code></td>'
+                   f'<td>{e(", ".join(f["facts"]["recipients"][:6]))}</td><td>{_evidence_links(f["evidence"], 3)}</td></tr>' for f in found)
+    return "\n".join([
+        '<section id="spoofed"><h2>Mail that only looks internal</h2>',
+        '<p>These messages use your own addresses but entered from a network nobody in the tenant signs in from. Microsoft 365\'s '
+        'Direct Send accepts mail like this with no account. Ask each recipient whether they opened it. If you recognize the '
+        'sender (a scanner, a CRM), give it a connector instead. Then turn Direct Send off: '
+        '<code>Set-OrganizationConfig -RejectDirectSend $true</code>.</p>',
+        '<table class="grid"><thead><tr><th>First seen</th><th>Subject</th><th>Came from</th><th>Recipients</th><th>Evidence</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></section>',
     ])
 
 
@@ -924,10 +1005,19 @@ tr.unusual td:nth-child(2) {{ color:var(--orange); }}
 button.copy {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:6px 10px; cursor:pointer; font-size:12px; }}
 code {{ font-family:var(--mono); font-size:12.5px; }}
 pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
+.plain .big {{ font:850 30px/1.1 var(--display); font-stretch:80%; margin:0 0 8px; }}
+.told {{ margin:0; padding-left:20px; font-size:17px; }} .told li {{ margin:0 0 6px; }} .told .evrow {{ display:inline; margin-left:6px; }}
+.todo {{ list-style:none; counter-reset:todo; padding:0; margin:0; }}
+.todo li {{ counter-increment:todo; position:relative; padding:12px 0 12px 48px; border-top:1px solid var(--line); }}
+.todo li::before {{ content:counter(todo); position:absolute; left:0; top:12px; width:32px; height:32px; display:grid; place-items:center; background:var(--marker); color:#0e0e0c; font:850 19px/1 var(--display); }}
+.todo label {{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:17px; }} .todo input {{ width:20px; height:20px; margin:3px 0 0; flex:none; accent-color:#0e0e0c; }}
+.todo .where {{ margin:4px 0 2px; }} .todo li.done label span {{ text-decoration:line-through; opacity:.6; }} #ticked {{ margin-left:8px; text-transform:none; letter-spacing:0; }}
+.terms {{ margin-top:16px; }} .terms summary {{ cursor:pointer; font-weight:600; }} .terms dt {{ font-weight:700; margin-top:8px; }} .terms dd {{ margin:0; }}
 .limits li {{ margin-bottom:6px; }}
 details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
 table.evidence tr:target td {{ background:var(--hit); }}
-@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
+@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} main {{ padding:20px 14px 60px; }} section {{ padding:18px 14px; }}
+  main table {{ display:block; overflow-x:auto; max-width:100%; }} details, .filters {{ min-width:0; }} .filters select {{ max-width:100%; }} h1 {{ font-size:30px; }} code {{ overflow-wrap:anywhere; }} .cmd {{ flex-wrap:wrap; }} h2 {{ overflow-wrap:anywhere; }} nav.bar {{ gap:8px; padding:8px 12px; }} nav.bar input {{ width:110px; }} nav.bar .links {{ display:none; }} .plain .big {{ font-size:25px; }} }}
 @media print {{ :root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --card:#fff; --bg:#fff; color-scheme:light; }}
   nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
   body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
@@ -947,6 +1037,27 @@ def _script() -> str:
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
   });
+
+  var todo = document.querySelector('ol.todo');
+  if (todo) {
+    var boxes = Array.prototype.slice.call(todo.querySelectorAll('input'));
+    var key = 'casezero-todo-' + todo.dataset.case;
+    var done = [];
+    try { done = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    var tick = function () {
+      boxes.forEach(function (b) { b.closest('li').classList.toggle('done', b.checked); });
+      var n = boxes.filter(function (b) { return b.checked; }).length;
+      document.getElementById('ticked').textContent = n ? n + ' of ' + boxes.length + ' done' : '';
+    };
+    boxes.forEach(function (b) {
+      b.checked = Array.isArray(done) && done.indexOf(b.dataset.step) >= 0;
+      b.addEventListener('change', function () {
+        tick();
+        try { localStorage.setItem(key, JSON.stringify(boxes.filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.step; }))); } catch (e) {}
+      });
+    });
+    tick();
+  }
 
   var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));

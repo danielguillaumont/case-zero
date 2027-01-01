@@ -116,8 +116,16 @@ def load(path: Path) -> Config:
                   bool(raw.get("share_intel", True)), [p for p in (resolve(x) for x in raw.get("intel") or []) if p])
 
 
+# Folders inside one export, by log type. Dated folders ("acme-2026-12-01") are separate exports.
+_PART = re.compile(r"audit|sign.?in|log|trace|graph|mailbox|rule|config|google|okta|endpoint|web|proxy|browser|teams|entra|purview", re.I)
+
+
 def newest(drop: Path) -> Path:
-    """The evidence to triage in a drop folder: itself if it holds logs, else its newest child folder or ZIP."""
+    """The evidence to triage in a drop folder: itself if it holds logs, else its newest child folder or ZIP.
+
+    An export often keeps each kind of log in its own folder (AuditLogs, SignInLogs...). Picking the newest of those
+    would read a quarter of the evidence and call it quiet.
+    """
     if not drop.exists():
         raise WatchError(f"{drop} doesn't exist.")
     if drop.is_file():
@@ -125,7 +133,8 @@ def newest(drop: Path) -> Path:
     children = [c for c in drop.iterdir() if not c.is_symlink() and not c.name.startswith(".")
                 and (c.is_dir() or c.suffix.lower() == ".zip")]
     direct = [c for c in drop.iterdir() if c.is_file() and c.suffix.lower() in (".json", ".csv", ".jsonl", ".ndjson")]
-    if direct or not children:
+    parts = [c for c in children if c.is_dir() and _PART.search(c.name) and not re.search(r"\d{4}", c.name)]
+    if direct or not children or len(parts) > 1 or len(parts) == len(children) == 1:
         return drop
     return max(children, key=lambda c: (c.stat().st_mtime_ns, c.name))
 

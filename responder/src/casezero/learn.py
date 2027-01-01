@@ -50,6 +50,8 @@ def action(event: Event) -> str:
         return "mail delivered"
     if event.source is Source.MAILBOX_STATE:
         return "mailbox state"
+    if event.source is Source.GRAPH_ACTIVITY:
+        return "graph call"
     if "inboxrule" in op or op == "updateinboxrules":
         return "inbox rule"
     if op in ("mailitemsaccessed", "messagebind"):
@@ -126,7 +128,7 @@ class Profiles:
         self._features: dict[str, dict[str, str]] = {}
         self._probability: dict[tuple[str, str, str], float] = {}
         for event in events:
-            if not event.user or event.source is Source.WEB:
+            if not event.user or event.source in (Source.WEB, Source.GRAPH_ACTIVITY):
                 continue
             values = features(event, enricher)
             self._features[event.event_id] = values
@@ -166,7 +168,7 @@ def sessions(events: list[Event]) -> list[Session]:
     open_sessions: dict[tuple[str, str | None], Session] = {}
     done: list[Session] = []
     for event in events:
-        if not event.user or event.source in (Source.WEB, Source.MESSAGE_TRACE, Source.MAILBOX_STATE):
+        if not event.user or event.source in (Source.WEB, Source.MESSAGE_TRACE, Source.MAILBOX_STATE, Source.GRAPH_ACTIVITY):
             continue
         key = (event.user, event.ip)
         current = open_sessions.get(key)

@@ -67,7 +67,7 @@ def _org(case: dict[str, Any], org: str | None) -> str:
 
 def _compromised(case: dict[str, Any]) -> list[dict[str, Any]]:
     return [a for a in case["accounts"] if a["verdict"] in ("confirmed", "likely") and a.get("user")
-            and not str(a["user"]).startswith("host:")]
+            and not str(a["user"]).startswith(("host:", "app:"))]
 
 
 def _window(accounts: list[dict[str, Any]]) -> tuple[str | None, str | None]:

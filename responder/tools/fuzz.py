@@ -34,12 +34,15 @@ from casezero.exports import write_all
 from casezero.hunt import markdown as hunt_markdown
 from casezero.ingest import ingest
 from casezero.reader import InputLimitError
+from casezero import plain
+from casezero.mailcheck import check as check_email, text_report
 from casezero.report import render
+from casezero.synth.emails import frauds
 from casezero.synth import generate
 from casezero.triage import analyze
 
 SCENARIOS = ("aitm", "oauth_consent", "okta_push", "vendor_fraud", "mailflow_backdoor", "gws_aitm", "helpdesk_vishing",
-             "consentfix")
+             "consentfix", "session_theft", "app_secret")
 
 HOSTILE: list[Any] = [
     None, True, False, 0, -1, 2**63, -(2**63), 1e308, float("inf"), "", " ", "null", "NaN",
@@ -124,6 +127,7 @@ def _mutate_file(path: Path, rng: random.Random) -> None:
 def _pipeline(evidence: Path, out: Path) -> None:
     case = analyze(ingest(evidence))
     render(case)
+    plain.text(case)
     hunt_markdown(case)
     build_plan(case)
     out.mkdir(parents=True, exist_ok=True)
@@ -157,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--crashes", default="fuzz-crashes")
     args = parser.parse_args(argv)
     rng = random.Random(args.seed)
+    letters = list(frauds(random.Random(args.seed)).values())
     started = time.monotonic()
     crashes = 0
     with tempfile.TemporaryDirectory(prefix="case-zero-fuzz-") as work:
@@ -198,6 +203,20 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"CRASH {kind} iteration {iteration}: saved to {keep}", file=sys.stderr)
                 traceback.print_exc()
             shutil.rmtree(scratch, ignore_errors=True)
+            letter = bytearray(rng.choice(letters))
+            for _ in range(rng.randint(1, 40)):
+                letter[rng.randrange(len(letter))] = rng.randrange(256)
+            try:
+                text_report(check_email(_mutate_bytes(bytes(letter), rng)))
+            except ValueError:
+                pass  # a controlled refusal
+            except Exception:  # noqa: BLE001
+                crashes += 1
+                keep = Path(args.crashes) / f"email-{args.seed}-{iteration}.eml"
+                keep.parent.mkdir(parents=True, exist_ok=True)
+                keep.write_bytes(bytes(letter))
+                print(f"CRASH email iteration {iteration}: saved to {keep}", file=sys.stderr)
+                traceback.print_exc()
     print(f"fuzz: {args.iterations} inputs, {crashes} crash(es), {time.monotonic() - started:.0f}s")
     return 1 if crashes else 0
 

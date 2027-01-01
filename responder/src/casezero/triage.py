@@ -28,6 +28,7 @@ from casezero import exposure, mailflow, risk
 from casezero.learn import Learner
 from casezero.evidence import open_evidence
 from casezero.posture import assess as assess_posture
+from casezero.sessions import Thread, trace as trace_session
 from casezero.ingest import IngestResult, ingest
 from casezero.model import SIGNIN_SOURCES, Event, Source
 from casezero.click import lures
@@ -82,7 +83,8 @@ class TriageInput:
     feed: Any = None  # an intel.Feed built in memory (watch mode), used with any --intel files
 
 
-SCHEMA_VERSION = "1.6"
+SCHEMA_VERSION = "1.7"
+NOT_MAILBOXES = ("host:", "app:")  # accounts in a case that are machines or applications
 
 
 def tenant_domains_from(events: list[Event]) -> set[str]:
@@ -280,7 +282,7 @@ def analyze(
         ],
         "skipped_detections": skipped,
         "evidence": {event_id: by_id[event_id].to_json() for event_id in sorted(cited) if event_id in by_id},
-        "baselines": {a["user"]: baseline.profile(a["user"]) for a in accounts if a["user"] and not a["user"].startswith("host:")},
+        "baselines": {a["user"]: baseline.profile(a["user"]) for a in accounts if a["user"] and not a["user"].startswith(NOT_MAILBOXES)},
         "ip_context": {
             ip: vars_of(enricher.info(ip))
             for ip in sorted({ip for f in findings for ip in f.ips} | {ip for a in accounts for ip in a["attacker_ips"]})
@@ -434,7 +436,8 @@ def _account(
 
     attacker_ips = sorted({ip for f in high for ip in f.ips})
     user_events = [e for e in events if e.user == user]
-    attributed = [e for e in user_events if e.ip and e.ip in attacker_ips]
+    thread = Thread(user_events, attacker_ips, baseline)
+    attributed = [e for e in user_events if (e.ip and e.ip in attacker_ips) or thread.owns(e)]
     cited = {event_id for f in serious for event_id in f.evidence}
     attributed_ids = {e.event_id for e in attributed} | cited
     # The user's own browsing (the click) is evidence of how it started, not attacker activity.
@@ -443,6 +446,8 @@ def _account(
 
     if user and user.startswith("host:"):
         return _host_account(user, verdict, findings, serious, high, by_id, log_end)
+    if user and user.startswith("app:"):
+        return _app_account(user, verdict, findings, serious, high, by_id, log_end)
 
     answers = {
         "compromised": {
@@ -471,6 +476,7 @@ def _account(
         "last_attacker_activity": _iso(activity[-1].timestamp) if activity else None,
         "answers": answers,
         "storyline": storyline,
+        "session": trace_session(user, thread, activity) if user and verdict in ("confirmed", "likely") else None,
         "remediation": (_google_remediation(user, findings, attacker_ips) if _is_google(user_events)
                         else _remediation(user, findings, attacker_ips)) if verdict != "no_evidence" else [],
         "finding_counts": dict(Counter(f.severity for f in findings)),
@@ -517,6 +523,54 @@ def _host_account(host, verdict, findings, serious, high, by_id, log_end) -> dic
                        "summary": f.summary, "evidence": f.evidence[:25], "detection": f.detection}
                       # Hosts are noisy: routine low alerts stay in the appendix, not the story.
                       for f in sorted(findings, key=lambda f: f.timestamp) if SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER["medium"]],
+        "remediation": remediation, "finding_counts": dict(Counter(f.severity for f in findings)),
+    }
+
+
+def _app_account(name, verdict, findings, serious, high, by_id, log_end) -> dict[str, Any]:
+    """An application signing in as itself: no user, no MFA, and nothing a password reset would fix."""
+    app = name.removeprefix("app:")
+    ordered = sorted(serious or findings, key=lambda f: f.timestamp)
+    signin = next((f for f in ordered if f.detection == "app.signin_new_network"), None)
+    sweep = next((f for f in ordered if f.detection == "app.mailbox_sweep"), None)
+    app_id = signin.facts.get("app_id") if signin else None
+    boxes = sweep.facts["mailboxes"] if sweep else []
+    last = max((by_id[i].timestamp for f in serious for i in f.evidence if i in by_id), default=None)
+    first = ordered[0] if ordered else None
+    answers = {
+        "compromised": {"answer": VERDICT_TEXT[verdict] + ". This is an application, not a person.",
+                        "evidence": sorted({i for f in (high or serious) for i in f.evidence[:5]})},
+        "first_access": {"answer": f"{_iso(first.timestamp)}: {first.summary}" if first else "Not identified.",
+                         "timestamp": _iso(first.timestamp) if first else None, "evidence": first.evidence[:5] if first else []},
+        "mfa_bypass": {"answer": "Not needed. The application signs in with its own secret or certificate, and MFA never "
+                                 "applies to it.", "evidence": signin.evidence[:5] if signin else []},
+        "persistence": {"answer": "The secret itself. It works from anywhere until it is removed.", "items": [], "evidence": []},
+        "touched": {"answer": (f"Mail in {len(boxes)} mailboxes: {', '.join(boxes[:10])}." if boxes else
+                               "These logs don't show what it opened. Microsoft Graph activity logs would."),
+                    "mail_reads": sweep.facts["calls"] if sweep else 0, "emails_sent": 0, "file_operations": 0,
+                    "evidence": sweep.evidence[:20] if sweep else []},
+        "read": {"answer": f"{sweep.facts['calls']} Graph call(s) that read mail." if sweep else "Unknown from these logs.",
+                 "messages": [], "folders_synced": [], "evidence": sweep.evidence[:20] if sweep else []},
+        "still_active": {"answer": f"Assume yes. Last seen {_iso(last)}. Nothing ends this access except removing the secret."
+                         if last else "Not applicable.", "evidence": []},
+    }
+    find = f"Get-MgApplication -Filter \"appId eq '{app_id}'\"" if app_id else f"Get-MgApplication -Search '\"displayName:{app}\"' -ConsistencyLevel eventual"
+    remediation = [
+        {"step": "Remove the application's current secrets and certificates", "why": "Whoever holds them can sign in as the application.",
+         "command": f"{find} | ForEach-Object {{ $_.PasswordCredentials; $_.KeyCredentials }}  # then Remove-MgApplicationPassword for each, and issue a new one to the real owner"},
+        {"step": "Ask the vendor or owner where the secret was kept", "why": "It leaked from somewhere: a repository, a laptop or the vendor.",
+         "command": f"# Owner of '{app}': check repositories, build systems and shared documents for the secret"},
+        {"step": "Limit where the application can sign in from", "why": "Conditional Access for workload identities can allow only its real addresses.",
+         "command": "# Entra admin center > Protection > Conditional Access > New policy > Workload identities"},
+        {"step": "Cut its permissions to what it needs", "why": "An app that reads every mailbox exposes every mailbox.",
+         "command": "# Exchange Online: New-ManagementRoleAssignment with RBAC for Applications limits an app to named mailboxes"},
+    ] if verdict != "no_evidence" else []
+    return {
+        "user": name, "verdict": verdict, "verdict_text": VERDICT_TEXT[verdict], "attacker_ips": sorted({ip for f in high for ip in f.ips}),
+        "first_attacker_activity": _iso(first.timestamp) if first else None, "last_attacker_activity": _iso(last),
+        "answers": answers, "session": None,
+        "storyline": [{"timestamp": _iso(f.timestamp), "phase": f.phase, "severity": f.severity, "title": f.title,
+                       "summary": f.summary, "evidence": f.evidence[:25], "detection": f.detection} for f in ordered],
         "remediation": remediation, "finding_counts": dict(Counter(f.severity for f in findings)),
     }
 
@@ -593,6 +647,16 @@ def _mfa_bypass(findings) -> dict[str, Any]:
     if scripted and scripted.facts.get("token_replay"):
         return {"answer": "Adversary-in-the-middle phishing: MFA was satisfied by a stolen session token, "
                           "so a password reset alone will not remove the attacker.", "evidence": scripted.evidence[:5]}
+    moved = ids.get("signin.session_moved")
+    if moved:
+        return {"answer": "Stolen session cookie: the attacker used the session the user had already signed in to, so no password "
+                          "or MFA prompt was needed. Malware on the user's computer is the usual cause: check that computer "
+                          "before signing in on it again.", "evidence": moved.evidence[:5]}
+    hosted = ids.get("signin.unfamiliar_infrastructure")
+    if hosted and hosted.facts.get("token_replay"):
+        return {"answer": "Stolen session: MFA was already satisfied when the attacker first appeared, which points to a phishing "
+                          "page that relayed the sign-in. A password reset alone will not remove the attacker.",
+                "evidence": hosted.evidence[:5]}
     if "signin.legacy_auth" in ids:
         return {"answer": "Legacy authentication, which does not enforce MFA.", "evidence": ids["signin.legacy_auth"].evidence[:5]}
     grant = next((ids[d] for d in OAUTH_GRANTS if d in ids), None)

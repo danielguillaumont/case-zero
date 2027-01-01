@@ -46,6 +46,7 @@ def build(ual: list[dict[str, Any]], truth: dict[str, Any], users: list[str], do
     malicious = set(truth["malicious_record_ids"]["ual"]) if truth else set()
     attack = (truth or {}).get("attack") or {}
     lure = {i for action in attack.get("actions", []) if action["type"] == "internal_phishing" for i in action["record_ids"]}
+    asked = {i for action in attack.get("actions", []) if action["type"] == "payroll_request" for i in action["record_ids"]}
     second = [v["user"] for v in attack.get("additional_victims", [])]
     rows: list[dict[str, Any]] = []
     attacker_mail: dict[str, list[str]] = {}
@@ -71,6 +72,8 @@ def build(ual: list[dict[str, Any]], truth: dict[str, Any], users: list[str], do
             index = sum(1 for r in attacker_mail if r in lure)  # the first lure reaches the second victim
             others = rng.sample([u for u in colleagues if u not in second], 2)
             recipients = sorted(set(others + (second if index == 0 else [])))
+        elif record["Id"] in asked:
+            recipients = [colleagues[0]]  # whoever runs payroll
         elif record["Id"] in malicious:
             recipients = rng.sample(CUSTOMERS, rng.randint(1, 2))
         else:
@@ -101,6 +104,10 @@ def build(ual: list[dict[str, Any]], truth: dict[str, Any], users: list[str], do
         for n in range(fake["replies"]):
             add(first + timedelta(hours=2 + n * 20, minutes=rng.randint(0, 50)), fake["target"], [impostor],
                 "RE: Updated remittance details for invoice 4471", "198.51.100.20")
+    spoof = attack.get("direct_send")
+    if spoof:
+        for n, target in enumerate(spoof["targets"]):
+            add(_when(spoof["start"]) + timedelta(seconds=8 * n), target, [target], spoof["subject"], spoof["from_ip"])
     rows.sort(key=lambda r: (r["Received"], r["MessageTraceId"], r["RecipientAddress"]))
     for row in rows:
         row["Received"] = _us(row["Received"])

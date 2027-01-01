@@ -1,7 +1,7 @@
 """The detection pack: deterministic checks for M365 business email compromise.
 
 Every detection is a plain function with declared metadata. The pack version
-is the SHA-256 of this file, so a report always names the exact logic that
+is the SHA-256 of the files that hold them, so a report always names the exact logic that
 produced it, and any change to a check changes that identity.
 
 Detections cite events, they never summarize them away: each finding carries
@@ -31,13 +31,16 @@ def _obj(value: Any) -> dict:
     return value if isinstance(value, dict) else {}
 
 
+PACK_FILES = ("detections.py", "click.py", "campaign.py")
+
+
 def _pack_source() -> bytes:
     # importlib.resources reads this file from a folder, a wheel or a zipapp alike.
     try:
         root = resources.files("casezero")
-        return root.joinpath("detections.py").read_bytes() + root.joinpath("click.py").read_bytes()
+        return b"".join(root.joinpath(name).read_bytes() for name in PACK_FILES)
     except (FileNotFoundError, OSError, TypeError):
-        return Path(__file__).read_bytes() + Path(__file__).with_name("click.py").read_bytes()
+        return b"".join(Path(__file__).with_name(name).read_bytes() for name in PACK_FILES)
 
 
 PACK_VERSION = hashlib.sha256(_pack_source()).hexdigest()
@@ -125,7 +128,8 @@ def _ip_label(ctx: Context, ip: str | None) -> str:
 
 
 def _successful_signins(ctx: Context) -> list[Event]:
-    return [event for event in ctx.signins() if event.success]
+    """Successful sign-ins by people. An application signing in as itself has its own check (app.signin_new_network)."""
+    return [event for event in ctx.signins() if event.success and event.details.get("signin_type") != "servicePrincipal"]
 
 
 # ------------------------------------------------------------ initial access
@@ -150,7 +154,9 @@ def _signin_hosting(ctx: Context):
             + (", all from the user's own registered device (a VPN or travel network, unless that device is compromised)."
                if own_device else "."),
             [event.event_id for event in events], [ip],
-            {"asn": info.asn, "org": info.org, "country": info.country, "apps": sorted({e.application or "?" for e in events})},
+            {"asn": info.asn, "org": info.org, "country": info.country, "apps": sorted({e.application or "?" for e in events}),
+             # MFA already done, on a network and device the user never used: the session came from somewhere else.
+             "token_replay": not own_device and (first.details.get("mfa_method") or "").lower() == "previously satisfied"},
         )
 
 
@@ -518,7 +524,13 @@ def _spray_success(ctx: Context):
 # ---------------------------------------------------------------- persistence
 
 _HIDING_FOLDERS = re.compile(r"^(rss feeds|rss subscriptions|conversation history|archive|junk email|deleted items|notes)$", re.I)
-_FRAUD_WORDS = re.compile(r"invoice|payment|wire|bank|remit|ach|transfer|payroll|w-?2|swift|iban|statement", re.I)
+_FRAUD_WORDS = re.compile(r"invoice|payment|wire|bank|remit|ach|transfer|payroll|w-?2|swift|iban|statement|direct deposit|pay ?slip|salary", re.I)
+_PAYROLL_SENDERS = re.compile(r"workday|adp\.|gusto|paychex|paylocity|bamboohr|payroll|ukg|dayforce|deel\.", re.I)
+
+
+# Parameters that name a rule or say what it does. A rule with nothing else matches every message.
+_RULE_ACTIONS_ONLY = {"name", "identity", "mailbox", "movetofolder", "deletemessage", "softdeletemessage", "markasread",
+                      "stopprocessingrules", "alwaysdeleteoutlookrulesblob", "force", "priority", "enabled", "confirm"}
 
 
 @detection(
@@ -546,6 +558,12 @@ def _inbox_rule(ctx: Context):
         words = " ".join(params.get(k, "") for k in ("subjectcontainswords", "subjectorbodycontainswords", "bodycontainswords"))
         if _FRAUD_WORDS.search(words):
             signals.append(f"targets payment keywords ({words.strip()[:80]})")
+        senders = " ".join(params.get(k, "") for k in ("from", "fromaddresscontainswords"))
+        if _PAYROLL_SENDERS.search(senders):
+            signals.append(f"targets mail from the payroll system ({senders.strip()[:80]})")
+        conditions = [k for k in params if k not in _RULE_ACTIONS_ONLY]
+        if not conditions and ("deletes matching mail" in signals or folder):
+            signals.append("applies to every message that arrives")
         name = params.get("name", "")
         if name and len(re.sub(r"[\W_]", "", name)) <= 1:
             signals.append(f"meaningless rule name '{name}'")
@@ -1822,6 +1840,10 @@ def unrunnable(events: list[Event]) -> list[dict]:
         if missing:
             skipped.append({"detection": item.id, "title": item.title, "missing_sources": missing})
     return skipped
+
+
+# The late-2026 checks register themselves in the same pack.
+from casezero import campaign  # noqa: E402,F401
 
 
 def run_all(events: list[Event], baseline: Baseline, tenant_domains: set[str]) -> tuple[list[Finding], list[dict]]:

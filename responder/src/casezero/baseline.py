@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
 from casezero.enrich import Enricher
-from casezero.model import SIGNIN_SOURCES, Event
+from casezero.model import SIGNIN_SOURCES, Event, Source
 
 MIN_DAYS = 2  # distinct days for a per-user attribute to count as normal
 # ...and those days must span at least this long. Without it, an attacker
@@ -110,8 +110,9 @@ class Baseline:
         self.active_days: dict[str, set[date]] = defaultdict(set)
         for event in events:
             # Only successful activity teaches "normal"; failed sign-ins are
-            # exactly what attackers generate.
-            if not event.user or event.success is False:
+            # exactly what attackers generate. A Graph call comes from the app's
+            # address, which may be a vendor's server rather than the user.
+            if not event.user or event.success is False or event.source is Source.GRAPH_ACTIVITY:
                 continue
             self.active_days[event.user].add(event.timestamp.date())
             for name, value in attributes_of(event, enricher).items():

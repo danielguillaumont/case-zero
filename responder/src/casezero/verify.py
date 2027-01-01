@@ -83,7 +83,7 @@ def verify(case: dict[str, Any], evidence: Path) -> dict[str, Any]:
     fresh = analyze(ingested)
 
     accounts = [a for a in case["accounts"] if a["verdict"] in ("confirmed", "likely") and a["user"]
-                and not a["user"].startswith("host:")]
+                and not a["user"].startswith(("host:", "app:"))]
     indicators = case.get("blast_radius", {}).get("indicators", {})
     attacker_ips = set(indicators.get("ips", [])) | {ip for a in accounts for ip in a["attacker_ips"]}
     attacker_apps = {a.lower() for a in indicators.get("oauth_app_ids", [])}

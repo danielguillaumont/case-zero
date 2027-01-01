@@ -32,7 +32,7 @@
     "schema_version": {
       "type": "string",
       "enum": [
-        "1.6"
+        "1.7"
       ]
     },
     "tool": {
@@ -187,6 +187,10 @@
             "items": {
               "type": "object"
             }
+          },
+          "session": {
+            "type": ["object", "null"],
+            "description": "Actions tied to the attacker's session or token IDs, as steps. Null when the logs carry no such IDs (schema 1.7)."
           },
           "remediation": {
             "type": "array",
