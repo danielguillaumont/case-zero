@@ -76,13 +76,13 @@ const facts = card("facts.json");
 const PLAIN = { complete: "Every record", week: "Only the last 7 days of sign-ins", no_directory: "No record of account changes", no_signins: "No record of sign-ins",
   no_ual: "No record of what was done in email and files", only_signins: "Sign-ins and nothing else" };
 const shown = (rate) => (rate === 1 ? "100%" : `${Math.min(rate * 100, 99.9).toFixed(1)}%`);
-const bars = half.board.filter((r) => PLAIN[r.cut]).map((r, i) =>
+const bars = half.board.filter((r) => PLAIN[r.cut]).sort((a, b) => b.detection_rate - a.detection_rate).map((r, i) =>
   `<div class="bar${i ? "" : " first"}"><span>${PLAIN[r.cut]}</span><i style="--v:${(r.detection_rate * 100).toFixed(1)}%"></i><b>${shown(r.detection_rate)}</b></div>`).join("");
 const accused = half.board.reduce((sum, r) => sum + r.false_accounts, 0);
 const board = `<h3>Hacked accounts found, with records missing</h3><p>${half.incidents} made-up incidents, graded again and again with one kind of record taken away. Innocent people accused across all of it: ${accused}.</p>${bars}`;
 for (const page of ["index.html", "lab.html"]) {
   const path = join(dist, page);
-  writeFileSync(path, readFileSync(path, "utf8").replaceAll("__CASE_ZERO_VERSION__", version).replaceAll("__SCENARIOS__", made.scenarios)
+  writeFileSync(path, readFileSync(path, "utf8").replaceAll("__CASE_ZERO_VERSION__", version).replaceAll("__SCENARIOS__", made.scenarios).replaceAll("__EVENTS__", made.demo.events.toLocaleString("en-US"))
     .replaceAll("__TESTS__", facts.tests.toLocaleString("en-US")).replace("<!--BOARD-->", board));
 }
 delete made.scenarios;

@@ -459,7 +459,7 @@ def _account(
         "persistence": _persistence(findings),
         "touched": _touched(activity, findings),
         "read": exposure.analyze(activity),
-        "still_active": _still_active(activity, user_events, events, log_end, verdict),
+        "still_active": _still_active(user, activity, user_events, events, log_end, verdict),
     }
     storyline = [
         {"timestamp": _iso(f.timestamp), "phase": f.phase, "severity": f.severity, "title": f.title,
@@ -701,7 +701,7 @@ def _touched(activity: list[Event], findings) -> dict[str, Any]:
     }
 
 
-def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, Any]:
+def _still_active(user, activity, user_events, events, log_end, verdict) -> dict[str, Any]:
     if verdict == "no_evidence" or not activity or log_end is None:
         return {"answer": "Not applicable.", "evidence": []}
     in_place = [e for e in activity if e.source is Source.MAILBOX_STATE]
@@ -719,7 +719,8 @@ def _still_active(activity, user_events, events, log_end, verdict) -> dict[str, 
     remediation = [
         e for e in events
         if e.timestamp > last.timestamp and e.operation.lower() in REMEDIATION_OPERATIONS
-        and (e.user == last.user or last.user in str(e.details.get("targets", "")))
+        # Ask about this account, not the last record's: a damaged record can have no user at all.
+        and user and (e.user == user or user in str(e.details.get("targets", "")))
     ]
     if remediation:
         first_fix = remediation[0]

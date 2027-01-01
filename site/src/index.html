@@ -63,7 +63,7 @@
 
 <section id="solve" class="solve" aria-labelledby="solve-title">
   <h2 id="solve-title">From this, to an answer</h2>
-  <p class="sub">A small dental office thinks an account was hacked. All they have is <b><span id="n-events">1,600</span> lines</b> like the ones on the left.</p>
+  <p class="sub">A small dental office thinks an account was hacked. All they have is <b><span id="n-events">1,600</span> lines</b> like these.</p>
   <div class="bench">
     <div class="raw" id="raw-box">
       <p class="pane-head">What the computer recorded</p>
@@ -130,7 +130,7 @@
       <label for="r-country">Where you are</label><select id="r-country"><option value="us">United States</option><option value="ca">Canada</option><option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select>
       <label for="r-bank">Your bank (optional)</label><input id="r-bank" autocomplete="off">
       <label for="r-payee">Name it was paid to (optional)</label><input id="r-payee" autocomplete="off">
-      <button class="btn primary" type="submit">Write my script</button>
+      <div class="cta"><button class="btn primary" type="submit">Write my script</button><button class="btn" type="button" id="r-example">Show me an example</button></div>
       <p class="hint">Don't type account numbers. Nothing you type leaves this page.</p>
     </form>
     <div class="script" id="script" role="status" aria-live="polite"><p class="waiting">Your script appears here: who to call, what to say and how long you have.</p></div>
@@ -143,9 +143,29 @@
     <div><h3>It shows its work</h3><p>Every sentence links to the record behind it. If the records can't answer a question, it says so.</p></div>
     <div><h3>It keeps your secrets</h3><p>It runs on your own computer, even with the internet unplugged. There is no account and nothing to sign up for.</p></div>
     <div><h3>It doesn't touch anything</h3><p>It reads and advises. A person makes every change.</p></div>
-    <div><h3>It is tested in public</h3><p>It is graded on made-up break-ins it has never seen. It is graded again with half of the records missing, and the misses are published too.</p></div>
+    <div><h3>It is tested in public</h3><p>It is graded on made-up break-ins it has never seen. It is graded again with records taken away, and <a href="https://github.com/danielguillaumont/case-zero/tree/main/docs/scorecards">every miss is published</a>.</p></div>
   </div>
   <div class="board" id="board-box"><!--BOARD--></div>
+</section>
+
+<section class="start" aria-labelledby="start-title">
+  <h2 id="start-title">Worried about your own company?</h2>
+  <ol class="three">
+    <li><h3>Ask for the records</h3><p>Send this to whoever looks after your email: <q>Please export the last 30 days of Microsoft Entra sign-in logs, Entra audit logs and the Purview audit log for everyone, in one ZIP. Please don't delete anything yet.</q></p></li>
+    <li><h3>Open Case Zero</h3><p><a href="https://github.com/danielguillaumont/case-zero/releases/latest">Download it</a> and choose the ZIP. Windows may say it doesn't know the publisher, because the program isn't signed. Or <a href="lab.html">use it in your browser</a> with nothing to install.</p></li>
+    <li><h3>Read one page</h3><p>It starts with what happened and what to do first. The detail for your IT person, insurer or lawyer is underneath.</p></li>
+  </ol>
+</section>
+
+<section class="hiring" aria-labelledby="hiring-title">
+  <h2 id="hiring-title">Hiring? Here is what you are looking at.</h2>
+  <p class="sub">What the project covers, with a place to check each part for yourself. None of the links need technical knowledge except the second.</p>
+  <dl class="skills">
+    <div><dt>Security investigation</dt><dd>Works out how a break-in happened from raw records, for __SCENARIOS__ kinds of attack. <a href="sample-report.html">Read a finished report</a></dd></div>
+    <div><dt>Software engineering</dt><dd>One engine that runs as a program, a local app and this website, with __TESTS__+ automated tests. <a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/architecture.md">See how it is built</a></dd></div>
+    <div><dt>Clear writing</dt><dd>Turns __EVENTS__ lines of computer records into a page a business owner can act on. <a href="#solve">See the before and after</a></dd></div>
+    <div><dt>Honest measurement</dt><dd>Publishes what it gets wrong, including an email check that missed every scam in one test. <a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/scorecards/email-check.md">Read the misses</a></dd></div>
+  </dl>
 </section>
 
 <section class="builder" aria-labelledby="builder-title">

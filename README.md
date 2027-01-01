@@ -74,7 +74,7 @@ case-zero demo                                   # a synthetic tenant with an at
 case-zero collect --tenant contoso.onmicrosoft.com --days 30 --triage
 case-zero triage .\evidence.zip --out .\report   # or bring your own exports
 case-zero explain .\report                       # what happened and what to do, in plain English
-case-zero app                                    # the same, with a local UI
+case-zero                                        # the app in your browser, or just double-click the download
 ```
 
 It reads Microsoft 365 (Entra sign-ins and audit logs, the Unified Audit Log, message trace), Google Workspace and Okta, plus browser history or proxy logs to find the phishing click. The [feature guide](docs/features.md) covers every command.
