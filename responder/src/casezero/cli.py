@@ -735,6 +735,82 @@ def _cmd_email(args: argparse.Namespace) -> int:
     return 2 if result["verdict"] == DANGER else 0
 
 
+def _load_case(where: str) -> dict:
+    path = Path(where)
+    return json.loads((path / "case.json" if path.is_dir() else path).read_text(encoding="utf-8"))
+
+
+def _cmd_explain(args: argparse.Namespace) -> int:
+    from casezero import plain
+
+    try:
+        print(plain.text(_load_case(args.report)))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"error: cannot read {args.report}: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+RECALL_QUESTIONS = (("amount", "How much was sent? (such as 48200.00)"), ("sent", "When was it sent? (such as 2026-11-12 14:30)"),
+                    ("payer_bank", "Your bank"), ("payee", "Name on the account it went to"), ("payee_bank", "Their bank"),
+                    ("payee_country", "Country of their bank"), ("reference", "Payment reference, if you have it"))
+
+
+def _cmd_recall(args: argparse.Namespace) -> int:
+    from datetime import datetime, timezone
+
+    from casezero import recall
+
+    fields = {key: getattr(args, key) for key, _ in RECALL_QUESTIONS}
+    if not (fields["amount"] and fields["sent"]):
+        if not sys.stdin.isatty():
+            print("error: give --amount and --sent.", file=sys.stderr)
+            return 1
+        print("Money sent to a fraudster? Answer what you can and press Enter to skip the rest. Don't type account numbers.")
+        for key, question in RECALL_QUESTIONS:
+            fields[key] = fields[key] or input(f"{question}: ").strip()
+    try:
+        paid = recall.payment(fields.pop("amount") or "", fields.pop("sent") or "", args.currency, args.timezone,
+                              payer=args.payer or "", **{k: v or "" for k, v in fields.items()})
+        pack = recall.build(paid, datetime.now(timezone.utc), args.country, _load_case(args.case) if args.case else None)
+        files = recall.write(pack, Path(args.out))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(pack["clock"]["text"] + "\n")
+    for number, step in enumerate(pack["script"], 1):
+        print(f"{number}. {step}")
+    print(f"\nWritten to {args.out}: {', '.join(files)}. Nothing was sent.")
+    return 0
+
+
+def _cmd_autopilot(args: argparse.Namespace) -> int:
+    from casezero import autopilot
+
+    home = Path(args.home).expanduser()
+    try:
+        if args.autopilot_action == "setup":
+            planned = autopilot.plan(home, args.every, args.at, args.on)
+            watch_file = autopilot.setup(home, Path(args.evidence).expanduser(), args.every, args.name)
+            print(f"Each run checks the logs in {args.evidence} and writes {home / 'digest.html'}.\nSettings: {watch_file}\n")
+            if args.apply:
+                autopilot.install(planned)
+                print(f"Done. It runs every {args.every} at {args.at}. To stop it: case-zero autopilot remove")
+            else:
+                print(f"This is the scheduled task it would add. Nothing has been added yet:\n  {planned['shown']}\n\n"
+                      "Run the same command with --apply to add it, or 'case-zero autopilot run' to try it once now.")
+        elif args.autopilot_action == "remove":
+            print("Removed. Your settings and past reports are still there." if autopilot.remove() else "There was no Case Zero task to remove.")
+        else:
+            result = autopilot.run_once(home)
+            print(autopilot.text(result))
+            return 1 if result["counts"]["act"] else 3 if result["counts"]["broken"] or result["counts"]["blind"] else 0
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def _cmd_guide(args: argparse.Namespace) -> int:
     from casezero.guide import Guide
 
@@ -1076,6 +1152,37 @@ def build_parser() -> argparse.ArgumentParser:
     email_cmd.add_argument("--known", action="append", metavar="DOMAIN", help="A domain you really deal with, to spot imitations of it. Repeatable.")
     email_cmd.add_argument("--json", action="store_true", help="Print the full result as JSON.")
     email_cmd.set_defaults(func=_cmd_email)
+
+    explain_cmd = commands.add_parser("explain", help="What happened and what to do now, in plain English, from a finished report.")
+    explain_cmd.add_argument("report", help="The report folder, or its case.json.")
+    explain_cmd.set_defaults(func=_cmd_explain)
+
+    recall_cmd = commands.add_parser("recall", help="Money already sent? What to tell the bank and the police, and how long is left.")
+    for key, question in (("amount", "How much was sent, such as 48200.00."), ("sent", "When, as 2026-11-12T14:30."),
+                          ("payer", "Your name or company, as the bank knows it."), ("payer-bank", "Your bank."),
+                          ("payee", "The name on the account it went to."), ("payee-bank", "Their bank."),
+                          ("payee-country", "The country of their bank."), ("reference", "The payment reference.")):
+        recall_cmd.add_argument(f"--{key}", help=question)
+    recall_cmd.add_argument("--currency", default="USD", help="Three-letter code (default USD).")
+    recall_cmd.add_argument("--timezone", help="Time zone of --sent, such as America/New_York or -05:00 (default UTC).")
+    recall_cmd.add_argument("--country", default="us", choices=("us", "ca", "uk", "au", "other"), help="Where you are, for the police report.")
+    recall_cmd.add_argument("--case", help="A report folder, to add what the logs prove.")
+    recall_cmd.add_argument("--out", default="recall", help="Folder to write to (default: recall).")
+    recall_cmd.set_defaults(func=_cmd_recall)
+
+    auto_cmd = commands.add_parser("autopilot", help="A daily or weekly check that runs by itself and leaves one plain page to read.")
+    auto_sub = auto_cmd.add_subparsers(dest="autopilot_action", required=True)
+    auto_setup = auto_sub.add_parser("setup", help="Choose the log folder and the time. Shows the task first; adds it only with --apply.")
+    auto_setup.add_argument("evidence", help="The folder your log export writes to.")
+    auto_setup.add_argument("--every", choices=("day", "week"), default="day")
+    auto_setup.add_argument("--at", default="07:00", help="Time of day on this computer (default 07:00).")
+    auto_setup.add_argument("--on", choices=("mon", "tue", "wed", "thu", "fri", "sat", "sun"), default="mon", help="Day for --every week.")
+    auto_setup.add_argument("--name", default="My organization", help="What to call it in the digest.")
+    auto_setup.add_argument("--apply", action="store_true", help="Add the scheduled task to this computer.")
+    for sub in (auto_setup, auto_sub.add_parser("run", help="Run the check once now and write the digest."),
+                auto_sub.add_parser("remove", help="Take the scheduled task out again.")):
+        sub.add_argument("--home", default="~/case-zero-autopilot", help="Where settings, reports and the digest live.")
+        sub.set_defaults(func=_cmd_autopilot)
 
     guide_cmd = commands.add_parser("guide", help="Step-by-step walkthrough for non-specialists: check, triage, next steps.")
     guide_cmd.add_argument("evidence", nargs="?", help="Folder or .zip of exports, or 'demo'. Asked for when omitted.")

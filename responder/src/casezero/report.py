@@ -106,6 +106,7 @@ def render(case: dict[str, Any]) -> str:
         f'<p>{_overview(case, affected)}</p>',
         '</section>',
         _since_last_run(case),
+        _plain(case),
         _executive(case, affected),
         _coverage(case),
         _trust(case),
@@ -183,6 +184,35 @@ def _since_last_run(case: dict[str, Any]) -> str:
         f'<ul>{"".join(items)}</ul>' if items else "",
         '</section>',
     ])
+
+
+def _plain(case: dict[str, Any]) -> str:
+    """The first thing anyone reads: what happened and what to do, with no jargon and a box to tick for each step."""
+    from casezero.plain import explain
+
+    told = explain(case)
+    parts = ['<section class="plain" id="plain"><h2>Start here</h2>', f'<p class="big">{e(told["headline"])}</p>']
+    if told["detail"]:
+        parts.append(f'<p>{e(told["detail"])}</p>')
+    for person in told["people"]:
+        if not person["story"]:
+            continue
+        title = f'What happened to {person["who"]}' if person["sure"] else f'What we saw for {person["who"]}'
+        parts += [f'<h3>{e(title)}</h3><ul class="told">', *(f'<li>{e(s["text"])}{_evidence_links(s["evidence"], 1)}</li>' for s in person["story"]), '</ul>']
+    if told["more"]:
+        parts.append(f'<p class="muted">And {told["more"]} more account(s), listed below.</p>')
+    if told["steps"]:
+        key = e(case.get("case_sha256", "")[:16])
+        parts.append(f'<h3>Do this now, in this order <span id="ticked" aria-live="polite"></span></h3><ol class="todo" data-case="{key}">')
+        for number, step in enumerate(told["steps"], 1):
+            link = f' <a href="{e(step["url"])}" target="_blank" rel="noopener noreferrer">Open the page</a>' if step["url"] else ""
+            parts.append(f'<li><label><input type="checkbox" data-step="{number}"><span><strong>{e(step["do"])}</strong></span></label>'
+                         f'<div class="where">{e(step["where"])}.{link}</div><div class="muted">Why: {e(step["why"])}</div></li>')
+        parts.append('</ol>')
+    if told["terms"]:
+        parts += ['<details class="terms"><summary>Words used here</summary><dl>', *(f'<dt>{e(t)}</dt><dd>{e(d)}</dd>' for t, d in told["terms"].items()), '</dl></details>']
+    parts.append('</section>')
+    return "\n".join(parts)
 
 
 def _executive(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
@@ -346,7 +376,7 @@ def _root_cause(case: dict[str, Any]) -> str:
 
 
 def _nav(affected: list[dict[str, Any]], anchors: dict[int, str], body: str) -> str:
-    links = [("since", "Since last run"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
+    links = [("since", "Since last run"), ("plain", "Start here"), ("summary", "Summary"), ("coverage", "Coverage"), ("trust", "Trust")]
     if affected:
         links.append(("timeline", "Timeline"))
     links += [(anchors[id(a)], (a["user"] or "?").split("@")[0]) for a in affected[:6]]
@@ -975,6 +1005,14 @@ tr.unusual td:nth-child(2) {{ color:var(--orange); }}
 button.copy {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:6px 10px; cursor:pointer; font-size:12px; }}
 code {{ font-family:var(--mono); font-size:12.5px; }}
 pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
+.plain .big {{ font:850 30px/1.1 var(--display); font-stretch:80%; margin:0 0 8px; }}
+.told {{ margin:0; padding-left:20px; font-size:17px; }} .told li {{ margin:0 0 6px; }} .told .evrow {{ display:inline; margin-left:6px; }}
+.todo {{ list-style:none; counter-reset:todo; padding:0; margin:0; }}
+.todo li {{ counter-increment:todo; position:relative; padding:12px 0 12px 48px; border-top:1px solid var(--line); }}
+.todo li::before {{ content:counter(todo); position:absolute; left:0; top:12px; width:32px; height:32px; display:grid; place-items:center; background:var(--marker); color:#0e0e0c; font:850 19px/1 var(--display); }}
+.todo label {{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:17px; }} .todo input {{ width:20px; height:20px; margin:3px 0 0; flex:none; accent-color:#0e0e0c; }}
+.todo .where {{ margin:4px 0 2px; }} .todo li.done label span {{ text-decoration:line-through; opacity:.6; }} #ticked {{ margin-left:8px; text-transform:none; letter-spacing:0; }}
+.terms {{ margin-top:16px; }} .terms summary {{ cursor:pointer; font-weight:600; }} .terms dt {{ font-weight:700; margin-top:8px; }} .terms dd {{ margin:0; }}
 .limits li {{ margin-bottom:6px; }}
 details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
 table.evidence tr:target td {{ background:var(--hit); }}
@@ -998,6 +1036,27 @@ def _script() -> str:
     root.dataset.theme = dark ? 'light' : 'dark';
     try { localStorage.setItem('casezero-theme', root.dataset.theme); } catch (e) {}
   });
+
+  var todo = document.querySelector('ol.todo');
+  if (todo) {
+    var boxes = Array.prototype.slice.call(todo.querySelectorAll('input'));
+    var key = 'casezero-todo-' + todo.dataset.case;
+    var done = [];
+    try { done = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+    var tick = function () {
+      boxes.forEach(function (b) { b.closest('li').classList.toggle('done', b.checked); });
+      var n = boxes.filter(function (b) { return b.checked; }).length;
+      document.getElementById('ticked').textContent = n ? n + ' of ' + boxes.length + ' done' : '';
+    };
+    boxes.forEach(function (b) {
+      b.checked = Array.isArray(done) && done.indexOf(b.dataset.step) >= 0;
+      b.addEventListener('change', function () {
+        tick();
+        try { localStorage.setItem(key, JSON.stringify(boxes.filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.step; }))); } catch (e) {}
+      });
+    });
+    tick();
+  }
 
   var steps = Array.prototype.slice.call(document.querySelectorAll('ol.timeline > li'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('table.evidence tbody tr'));
