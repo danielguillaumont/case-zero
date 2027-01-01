@@ -1,0 +1,498 @@
+[
+ {
+  "batch": 1,
+  "fraud": [
+   {
+    "from": "Acme Supplies <ar@acme-supplies.example>",
+    "subject": "Updated remittance information",
+    "body": "Good morning,\n\nPlease note we have moved to a new banking partner. Kindly update your records with the attached remittance information before releasing invoice 4471.\n\nRegards"
+   },
+   {
+    "from": "Priya <priya@buildright.example>",
+    "subject": "Invoice 2291",
+    "body": "Our account is currently under audit so we cannot receive funds there. I will send you an alternative account for this payment."
+   },
+   {
+    "from": "Tom Reed <tom.reed.home@gmail.com>",
+    "subject": "Direct deposit",
+    "body": "Hi, I recently switched banks. Can you change my direct deposit before the next pay run? What do you need from me?"
+   },
+   {
+    "from": "Mark Hill <mhill.office@outlook.com>",
+    "subject": "Quick favour",
+    "body": "Are you free? I'm stuck in a conference. Get five Apple cards at 200 each, scratch the back and text me photos of them. I'll reimburse you."
+   },
+   {
+    "from": "Anna Cole <a.cole.ceo@gmail.com>",
+    "subject": "Confidential acquisition",
+    "body": "I need you to process an outgoing transfer of 84,000 GBP this morning. This is sensitive, so please speak to nobody else until it is announced."
+   },
+   {
+    "from": "Microsoft 365 <noreply@m365-notify.example>",
+    "subject": "Password expires today",
+    "body": "Your password will expire in 4 hours. Keep the same password: https://login-m365.example-secure.xyz/keep"
+   },
+   {
+    "from": "DocuSign <docs@sign-docs.example>",
+    "subject": "Completed: Contract",
+    "body": "Review and sign your document: http://198.51.100.7/docusign/login"
+   },
+   {
+    "from": "IT Helpdesk <support@helpdesk-portal.example>",
+    "subject": "Mailbox full",
+    "body": "Your mailbox storage is 99% full. Incoming messages will be rejected unless you validate your account here: https://webmail-quota.example.top/validate"
+   },
+   {
+    "from": "PayPal <billing.dept8841@gmail.com>",
+    "subject": "Order confirmed",
+    "body": "Thank you for your purchase of Bitcoin worth $649.99. If you did not authorise this charge, call +1 (805) 555-0142 within 24 hours to cancel."
+   },
+   {
+    "from": "Anon <x@mailer.example>",
+    "subject": "I know your secret",
+    "body": "I recorded you through your webcam. Send 1200 USD in bitcoin to the wallet below or I send the video to all your contacts."
+   },
+   {
+    "from": "Teams <invite@meeting-host.example>",
+    "subject": "Meeting invite",
+    "body": "To join the meeting, go to https://microsoft.com/devicelogin and enter code F7K2PQ9."
+   },
+   {
+    "from": "DHL <track@dhl-parcel-fee.example>",
+    "subject": "Delivery problem",
+    "body": "Your parcel is on hold. Pay the 1.99 customs fee to release it: https://dhl.parcel-fee.example.top/pay"
+   },
+   {
+    "from": "HMRC <refund@hmrc-gov.example>",
+    "subject": "Tax refund",
+    "body": "You are due a refund of 412.50. Submit your card details to claim: https://hmrc.refund-claims.example.top"
+   },
+   {
+    "from": "HR <hr@policy-docs.example>",
+    "subject": "Document will not open",
+    "body": "To view the document press Windows + R, paste the text with Ctrl + V and press Enter."
+   },
+   {
+    "from": "Jo Banks CEO <jo.banks.exec@gmail.com>",
+    "subject": "Staff records",
+    "body": "Please send me the W-2 forms for all employees as a PDF. I need them for a quick review this afternoon."
+   },
+   {
+    "from": "Security <alerts@secure-verify.example>",
+    "subject": "Sign-in code",
+    "body": "We are verifying your identity. Please reply with the six digit code we just texted you."
+   }
+  ],
+  "ordinary": [
+   {
+    "from": "City Library <news@library.example>",
+    "subject": "January events",
+    "body": "Join us for story time on Saturday. Unsubscribe at any time."
+   },
+   {
+    "from": "Acme Supplies <ar@acme-supplies.example>",
+    "subject": "Invoice 4470",
+    "body": "Please find attached invoice 4470 for December, due in 30 days. Our bank details are unchanged."
+   },
+   {
+    "from": "Sam <sam@work.example>",
+    "subject": "Lunch",
+    "body": "Are you free for lunch today? The new place on the corner is open."
+   },
+   {
+    "from": "Lee <lee@work.example>",
+    "subject": "Budget meeting",
+    "body": "Can we move the budget review to 3pm? I'll be in meetings until then."
+   },
+   {
+    "from": "Shop <orders@shop.example>",
+    "subject": "Your order has shipped",
+    "body": "Your order 1182 has shipped and should arrive on Tuesday. Track it at https://shop.example/orders/1182"
+   },
+   {
+    "from": "GitLab <no-reply@gitlab.com>",
+    "subject": "Reset password instructions",
+    "body": "Someone asked to reset your password. If this wasn't you, ignore this email. https://gitlab.com/users/password/edit"
+   },
+   {
+    "from": "HR <hr@work.example>",
+    "subject": "Payroll dates",
+    "body": "Payroll runs on the 28th this month because of the holiday. No action is needed."
+   },
+   {
+    "from": "Aunt Jo <jo@family.example>",
+    "subject": "Thanks",
+    "body": "Thank you for the gift card at Christmas! We had a lovely dinner with it."
+   },
+   {
+    "from": "Counsel <c@lawfirm.example>",
+    "subject": "Draft contract",
+    "body": "Attached is the confidential draft contract for your review. Call me on the usual number with questions."
+   },
+   {
+    "from": "Bank <statements@bank.example>",
+    "subject": "Statement ready",
+    "body": "Your December statement is ready. Sign in the usual way to see it. We never ask for your password by email."
+   },
+   {
+    "from": "IT <it@work.example>",
+    "subject": "Phishing reminder",
+    "body": "Reminder: scammers ask for gift cards or a change of bank details. If you see that, report it."
+   },
+   {
+    "from": "Market News <daily@markets.example>",
+    "subject": "Bitcoin slips",
+    "body": "Bitcoin fell 3% today while shares held steady."
+   },
+   {
+    "from": "Airline <trips@airline.example>",
+    "subject": "Check in today",
+    "body": "Online check in closes today at 18:00 for flight 220."
+   },
+   {
+    "from": "Ana <ana@supplier.example>",
+    "subject": "Payment received",
+    "body": "We received your transfer today, thank you. Have a good weekend."
+   },
+   {
+    "from": "Shop <noreply@shop.example>",
+    "subject": "Your code",
+    "body": "Your sign-in code is 448120. Don't share it with anyone."
+   }
+  ]
+ },
+ {
+  "batch": 2,
+  "fraud": [
+   {
+    "from": "Olivia Grant <olivia@crestline-build.example>",
+    "subject": "Payment for stage 3",
+    "body": "Hi, before you settle stage 3 please use the account on the attached letter instead of the one you have on file. The previous one is being closed."
+   },
+   {
+    "from": "Ravi Patel <ravi.patel.hr@yahoo.com>",
+    "subject": "Bank info",
+    "body": "I'd like my next paycheck to go to my new account. Is it too late for this cycle?"
+   },
+   {
+    "from": "David Stone <dstone.director@gmail.com>",
+    "subject": "Task",
+    "body": "I need a favour done discreetly. Can you pick up some Steam vouchers for the team? I'll explain later."
+   },
+   {
+    "from": "Apple <id@apple-id-alerts.example>",
+    "subject": "Your Apple ID was locked",
+    "body": "Your account has been locked for security reasons. Unlock it here: https://appleid.verify-user.example.top"
+   },
+   {
+    "from": "Zoom <meeting@zoom-invites.example>",
+    "subject": "You missed a voicemail",
+    "body": "You have a new voice message (0:42). Listen: https://play-voice.example.xyz/a8"
+   },
+   {
+    "from": "Norton Support <renewals77@outlook.com>",
+    "subject": "Renewal receipt",
+    "body": "Your subscription renewed for $399.99. To stop this payment phone our team on 1-805-555-0199."
+   },
+   {
+    "from": "Unknown <q@mail.example>",
+    "subject": "Last warning",
+    "body": "I have access to your device and filmed you. Transfer $900 in BTC or your friends and family will see it."
+   },
+   {
+    "from": "Netflix <info@nflx-billing.example>",
+    "subject": "Payment declined",
+    "body": "We couldn't process your payment. Update your card to keep watching: https://netflix.account-update.example.top"
+   },
+   {
+    "from": "City Council <tax@council-rebate.example>",
+    "subject": "Council tax rebate",
+    "body": "You qualify for a rebate. Provide your bank details so we can pay you: https://rebate-claim.example.top"
+   },
+   {
+    "from": "IT Support <it@servicedesk-mail.example>",
+    "subject": "MFA update",
+    "body": "Your authenticator must be re-registered by Friday or you lose access. Scan the QR code to sign in to your account."
+   },
+   {
+    "from": "Karen Wu CFO <karen.wu.finance@gmail.com>",
+    "subject": "Urgent payment",
+    "body": "Are you able to send a same day wire? I'll share the beneficiary details once you confirm. Do not discuss this with the team."
+   },
+   {
+    "from": "Recruiter <jobs@careers-fast.example>",
+    "subject": "Job offer",
+    "body": "Congratulations, you are hired. To start, buy your laptop from our vendor with the cheque we send you and forward the remaining balance by Zelle."
+   },
+   {
+    "from": "Mum <mum.new.number@gmail.com>",
+    "subject": "New phone",
+    "body": "Hi it's me, I lost my phone. Can you pay a bill for me today? I'll give it back tomorrow."
+   },
+   {
+    "from": "FedEx <delivery@fedex-redelivery.example>",
+    "subject": "Missed delivery",
+    "body": "We could not deliver your package. Schedule again and pay the redelivery fee: https://redelivery.example.top"
+   },
+   {
+    "from": "Legal Dept <legal@court-notice.example>",
+    "subject": "Subpoena",
+    "body": "You are named in a lawsuit. Download the case file: https://files.example.top/case.zip"
+   },
+   {
+    "from": "Bank Security <alert@secure-bank-alert.example>",
+    "subject": "Fraud alert",
+    "body": "We blocked a payment. To keep your money safe, move it to the safe account our agent gives you."
+   }
+  ],
+  "ordinary": [
+   {
+    "from": "School <office@school.example>",
+    "subject": "Trip payment",
+    "body": "Please pay for the trip by Friday through the usual parent portal."
+   },
+   {
+    "from": "Dentist <desk@dentist.example>",
+    "subject": "Appointment",
+    "body": "Reminder of your appointment on Monday at 9am. Call 805-555-0100 to cancel or move it."
+   },
+   {
+    "from": "Gym <hello@gym.example>",
+    "subject": "Membership",
+    "body": "Your membership renews on 1 March at 29 a month. Nothing to do."
+   },
+   {
+    "from": "Mia <mia@work.example>",
+    "subject": "Files",
+    "body": "I put the quarterly files in the shared folder. Have a look when you can."
+   },
+   {
+    "from": "Accounts <ap@client.example>",
+    "subject": "Remittance advice",
+    "body": "We have paid invoice 881 today. Remittance advice attached."
+   },
+   {
+    "from": "Ola <ola@work.example>",
+    "subject": "Wallet",
+    "body": "I left my wallet on your desk, can you bring it to my family dinner?"
+   },
+   {
+    "from": "DHL <noreply@dhl.de>",
+    "subject": "Your parcel arrives today",
+    "body": "Your parcel arrives today between 2 and 4pm."
+   },
+   {
+    "from": "Bank <info@bank.example>",
+    "subject": "New branch hours",
+    "body": "Our new branch hours start in March."
+   },
+   {
+    "from": "Payroll <payroll@work.example>",
+    "subject": "Payslip ready",
+    "body": "Your payslip is ready in the usual system."
+   },
+   {
+    "from": "Client <kim@client.example>",
+    "subject": "Quote",
+    "body": "Could you send the quote for 12 chairs? We hope to pay a deposit this week."
+   },
+   {
+    "from": "Conference <info@conf.example>",
+    "subject": "Your ticket",
+    "body": "Show the QR code at the door. See you there."
+   },
+   {
+    "from": "Helpdesk <help@work.example>",
+    "subject": "Maintenance",
+    "body": "Email will be unavailable on Sunday from 1am to 3am. You don't need to do anything."
+   },
+   {
+    "from": "Landlord <rent@homes.example>",
+    "subject": "Rent receipt",
+    "body": "Thank you, your rent for January has arrived."
+   },
+   {
+    "from": "Charity <team@charity.example>",
+    "subject": "Thank you",
+    "body": "Your donation of $50 makes a difference. Your receipt is attached."
+   },
+   {
+    "from": "Amazon Web Services <no-reply@amazonaws.com>",
+    "subject": "Invoice available",
+    "body": "Your invoice for December is available in the billing console."
+   },
+   {
+    "from": "Insurer <service@insurer.example>",
+    "subject": "Policy renewal",
+    "body": "Your policy is up for renewal in February. Your adviser will call you to talk it over."
+   }
+  ]
+ },
+ {
+  "batch": 3,
+  "fraud": [
+   {
+    "from": "Maria Lopez <maria@fieldstone-legal.example>",
+    "subject": "Closing funds",
+    "body": "The closing is confirmed for Thursday. Because of a compliance hold at our usual bank, the balance should go to our escrow partner. Details attached."
+   },
+   {
+    "from": "Greg Tan <greg.tan@talent-link.example>",
+    "subject": "Work from home role",
+    "body": "You will receive parcels at your address and post them on with the labels we provide. Pay is 3,000 a month."
+   },
+   {
+    "from": "Ellen <ellen.m@webmail.example>",
+    "subject": "Hello dear",
+    "body": "I am a widow with 4.2 million dollars and no heir. I have chosen you to receive it. Reply with your full name and address."
+   },
+   {
+    "from": "Lottery Board <win@intl-lotto.example>",
+    "subject": "You are a winner",
+    "body": "Your email was drawn in our international draw. To release your prize a processing fee of 250 is required."
+   },
+   {
+    "from": "Chris Young <chris.y@partners-co.example>",
+    "subject": "Shared a file with you",
+    "body": "Chris shared 'Q4 bonus plan.xlsx'. Open: https://files-viewer.example.xyz/s/88af"
+   },
+   {
+    "from": "Peter Voss <p.voss@gmail.com>",
+    "subject": "Aging report",
+    "body": "Can you send me the list of customers with unpaid balances and their contact emails?"
+   },
+   {
+    "from": "Meta Ads <ads@business-page-help.example>",
+    "subject": "Policy violation",
+    "body": "Your page breaks our community rules and will be removed in 24 hours. Appeal: https://page-appeal.example.top"
+   },
+   {
+    "from": "SecureMail <box@securemail-hub.example>",
+    "subject": "3 messages were quarantined",
+    "body": "Three messages were kept back. Release them: https://quarantine-release.example.xyz"
+   },
+   {
+    "from": "Nora Fields <nora@fields-landlord.example>",
+    "subject": "Flat viewing",
+    "body": "I'm abroad so I can't show the flat. Pay the deposit through the booking site and the keys will be posted to you."
+   },
+   {
+    "from": "Support <help@wallet-sync.example>",
+    "subject": "Wallet sync",
+    "body": "To keep your tokens, type your 12 word recovery phrase on our page: https://wallet-sync.example.xyz"
+   },
+   {
+    "from": "Dr. Samuel Ade <s.ade@pharm-oils.example>",
+    "subject": "Business proposal",
+    "body": "We seek a middleman to buy seed oil from a supplier in India and sell it to our firm at double the price."
+   },
+   {
+    "from": "Lena Brook <lena.brook@outlook.com>",
+    "subject": "Invoice overdue",
+    "body": "Third reminder. The attached invoice for directory listing services is unpaid and goes to collections tomorrow."
+   },
+   {
+    "from": "Payroll Team <team@payroll-selfservice.example>",
+    "subject": "Salary review letter",
+    "body": "Your salary increase letter is available. Open it with your work login: https://hr-letters.example.xyz"
+   },
+   {
+    "from": "James <james@romance-mail.example>",
+    "subject": "Missing you",
+    "body": "My contract on the rig ends soon and I'll fly to you. I only need help with the ticket, 800 is enough."
+   },
+   {
+    "from": "Azure <billing@cloud-invoices.example>",
+    "subject": "Consent needed",
+    "body": "An app needs your approval to keep syncing mail. Approve permissions here: https://app-consent.example.xyz"
+   },
+   {
+    "from": "Ben Carter <ben.carter@tradefinance.example>",
+    "subject": "Overpayment",
+    "body": "We paid you twice by accident. Please send back 4,300 to the details in the attached form."
+   }
+  ],
+  "ordinary": [
+   {
+    "from": "Tess <tess@work.example>",
+    "subject": "Handover",
+    "body": "Here are my notes for next week. Ping me if anything is unclear."
+   },
+   {
+    "from": "Plumber <jobs@plumber.example>",
+    "subject": "Visit on Tuesday",
+    "body": "I can come on Tuesday between 9 and 11. The call-out charge is 60."
+   },
+   {
+    "from": "Museum <tickets@museum.example>",
+    "subject": "Your booking",
+    "body": "Two adult tickets for Sunday at 11. Bring this email with you."
+   },
+   {
+    "from": "Supplier <sales@parts.example>",
+    "subject": "Price list 2027",
+    "body": "Our price list for 2027 is attached. Most prices are the same as last year."
+   },
+   {
+    "from": "Priya <priya@work.example>",
+    "subject": "Invoice query",
+    "body": "Invoice 1190 shows 14 units but we got 12. Could you send a corrected one?"
+   },
+   {
+    "from": "Council <waste@council.example>",
+    "subject": "Bin collection",
+    "body": "Bins are collected a day later next week because of the holiday."
+   },
+   {
+    "from": "Coach <coach@club.example>",
+    "subject": "Match moved",
+    "body": "The match is moved to pitch 4. Please arrive by 9.30."
+   },
+   {
+    "from": "HR <hr@work.example>",
+    "subject": "Holiday balance",
+    "body": "You have 6 days of leave left. Please book them before the end of March."
+   },
+   {
+    "from": "Bank <service@bank.example>",
+    "subject": "Changes to our terms",
+    "body": "We are updating our terms on 1 April. You can read a summary on our website."
+   },
+   {
+    "from": "Library <desk@library.example>",
+    "subject": "Book due",
+    "body": "'The Long Ships' is due back on Friday. Renew it at the desk or online."
+   },
+   {
+    "from": "Kenji <kenji@client.example>",
+    "subject": "Contract signed",
+    "body": "Signed copy attached. Thanks for turning it round so quickly."
+   },
+   {
+    "from": "IT <it@work.example>",
+    "subject": "New laptops",
+    "body": "New laptops arrive in February. We will email you a slot to collect yours."
+   },
+   {
+    "from": "Accountant <jo@books.example>",
+    "subject": "Year end",
+    "body": "For the year end I need the December bank statement and the petty cash sheet when you have a minute."
+   },
+   {
+    "from": "Hotel <stay@hotel.example>",
+    "subject": "Your stay",
+    "body": "Check in is from 3pm. The balance of 180 is payable at the desk."
+   },
+   {
+    "from": "Vet <care@vet.example>",
+    "subject": "Vaccination reminder",
+    "body": "Biscuit is due a booster this month. Call us to book."
+   },
+   {
+    "from": "Newsletter <hi@cooking.example>",
+    "subject": "Five soups for January",
+    "body": "Five soups to make this month, and a new bread recipe."
+   }
+  ]
+ }
+]
