@@ -722,6 +722,19 @@ def _cmd_ask(args: argparse.Namespace) -> int:
     return 0 if result["backed"] == result["total"] else 1
 
 
+def _cmd_email(args: argparse.Namespace) -> int:
+    from casezero.mailcheck import DANGER, check, text_report, to_json
+
+    try:
+        data = sys.stdin.buffer.read() if args.message == "-" else Path(args.message).read_bytes()
+        result = check(data, tuple(args.known or ()))
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(to_json(result) if args.json else text_report(result))
+    return 2 if result["verdict"] == DANGER else 0
+
+
 def _cmd_guide(args: argparse.Namespace) -> int:
     from casezero.guide import Guide
 
@@ -1057,6 +1070,12 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Draft an executive summary or a customer explanation instead of answering a question.")
     ask_cmd.add_argument("--out", help="Also write the checked answer or draft to this file.")
     ask_cmd.set_defaults(func=_cmd_ask)
+
+    email_cmd = commands.add_parser("email", help="Is this email real? Check one suspicious message (.eml, or text on stdin with -).")
+    email_cmd.add_argument("message", help="The saved message (.eml), or - to paste text. Nothing in it is opened or fetched.")
+    email_cmd.add_argument("--known", action="append", metavar="DOMAIN", help="A domain you really deal with, to spot imitations of it. Repeatable.")
+    email_cmd.add_argument("--json", action="store_true", help="Print the full result as JSON.")
+    email_cmd.set_defaults(func=_cmd_email)
 
     guide_cmd = commands.add_parser("guide", help="Step-by-step walkthrough for non-specialists: check, triage, next steps.")
     guide_cmd.add_argument("evidence", nargs="?", help="Folder or .zip of exports, or 'demo'. Asked for when omitted.")
