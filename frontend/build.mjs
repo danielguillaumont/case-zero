@@ -20,7 +20,7 @@ cpSync(join(site, "dist"), dist, { recursive: true });
 const init = readFileSync(join(here, "..", "responder", "src", "casezero", "__init__.py"), "utf8");
 const expected = /__version__ = "([^"]+)"/.exec(init)[1];
 const build = JSON.parse(readFileSync(join(dist, "build.json"), "utf8"));
-const required = ["index.html", "viewer.html", "app.js", "worker.js", "casezero.json", "pyodide/pyodide.asm.wasm", "fonts/archivo.woff2"];
+const required = ["index.html", "lab.html", "viewer.html", "home.js", "lab.js", "worker.js", "sample-report.html", "data/demo.json", "data/cases.json", "data/emails.json", "casezero.json", "pyodide/pyodide.asm.wasm", "fonts/archivo.woff2"];
 const missing = required.filter((name) => !existsSync(join(dist, name)));
 if (missing.length) throw new Error(`site build is missing ${missing.join(", ")}`);
 if (build.casezero !== expected) throw new Error(`site bundles Case Zero ${build.casezero}, this checkout is ${expected}`);

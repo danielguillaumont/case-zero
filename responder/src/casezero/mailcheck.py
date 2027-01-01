@@ -153,7 +153,7 @@ def _host(url: str) -> str:
 
 def _unwrap(url: str) -> str:
     """The real target behind Microsoft Safe Links, which rewrites every link in the mail it protects."""
-    if _host(url).endswith("safelinks.protection.outlook.com"):
+    if _host(url).endswith(".safelinks.protection.outlook.com"):
         match = re.search(r"[?&]url=([^&]+)", url)
         if match:
             return unquote(match.group(1))
