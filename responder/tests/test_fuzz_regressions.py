@@ -78,3 +78,23 @@ def test_nested_fields_that_are_not_objects_are_read_as_empty(tmp_path):
     path.write_text(json.dumps(records), encoding="utf-8")
     case = analyze(ingest(tmp_path / "evidence"))
     assert case["accounts"] and render(case)
+
+
+def test_a_last_record_with_no_user_is_not_a_crash_or_a_fix() -> None:
+    """Seed 264: the attacker's last record had lost its user. Someone else's reset must not count as this account's."""
+    from datetime import datetime, timedelta, timezone
+
+    from casezero.model import Event, Provenance, Source
+    from casezero.triage import _still_active
+
+    start = datetime(2026, 11, 12, 14, tzinfo=timezone.utc)
+
+    def event(minutes, operation, user):
+        where = Provenance("x.json", f"index:{minutes}", f"{minutes:064d}")
+        return Event(start + timedelta(minutes=minutes), next(iter(Source)), operation, user, None, None, None, True, None, where)
+
+    sent, other = event(0, "Send", None), event(5, "Reset user password", None)
+    fixed = event(9, "Reset user password", "quinn@x.example")
+    end = start + timedelta(hours=5)
+    assert "Assume yes" in _still_active("quinn@x.example", [sent], [], [sent, other], end, "compromised")["answer"]
+    assert "Remediation seen" in _still_active("quinn@x.example", [sent], [], [sent, other, fixed], end, "compromised")["answer"]

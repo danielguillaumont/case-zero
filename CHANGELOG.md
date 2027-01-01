@@ -25,6 +25,7 @@ Ten steps, v21 to v30, released together. The theme: someone who has never done 
 
 ### Fixed
 
+- **One damaged record could stop a whole case.** If the intruder's last record had lost its user, the triage crashed. It also judged the clean-up by that record's user, so someone else's password reset could have counted. Found by the fuzzer in CI.
 - **Double-clicking the Windows download showed an error and closed.** It opens the app now.
 - **Session IDs in Exchange and SharePoint records were never matched.** They sit in a nested `AppAccessContext`, which was kept as text. They are now read.
 - **An application's own sign-ins created an account called `None`.**
