@@ -811,6 +811,46 @@ def _cmd_autopilot(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_spot(args: argparse.Namespace) -> int:
+    from datetime import date
+
+    from casezero import spot
+
+    try:
+        day = date.fromisoformat(args.date) if args.date else date.today()
+    except ValueError:
+        print("error: --date looks like 2027-01-05.", file=sys.stderr)
+        return 2
+    print(f"Case of the day, {day.isoformat()}\n")
+    try:
+        spot.play(spot.puzzle(spot.number_for(day, 365)))
+    except (EOFError, KeyboardInterrupt):
+        print()
+    return 0
+
+
+def _cmd_scorecard(args: argparse.Namespace) -> int:
+    from casezero import scorecard
+
+    try:
+        if args.labels:
+            result = scorecard.own(Path(args.labels), Path(args.ip_db) if args.ip_db else None)
+            text = scorecard.own_text(result)
+        else:
+            result = scorecard.degraded(_seeds(args.seeds))
+            text = scorecard.markdown(result)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(text)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text + "\n", encoding="utf-8")
+        out.with_suffix(".json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def _cmd_guide(args: argparse.Namespace) -> int:
     from casezero.guide import Guide
 
@@ -1183,6 +1223,17 @@ def build_parser() -> argparse.ArgumentParser:
                 auto_sub.add_parser("remove", help="Take the scheduled task out again.")):
         sub.add_argument("--home", default="~/case-zero-autopilot", help="Where settings, reports and the digest live.")
         sub.set_defaults(func=_cmd_autopilot)
+
+    spot_cmd = commands.add_parser("spot", help="Spot the hacker: a one-minute practice case, the same for everyone each day.")
+    spot_cmd.add_argument("--date", help="Play another day's case, such as 2027-01-05.")
+    spot_cmd.set_defaults(func=_cmd_spot)
+
+    card_cmd = commands.add_parser("scorecard", help="How good is it with half the logs, or on incidents you have already closed?")
+    card_cmd.add_argument("--labels", help="Your own incidents: a CSV with the columns evidence and compromised (addresses, ';' between).")
+    card_cmd.add_argument("--ip-db", help="Offline IP database, as for triage.")
+    card_cmd.add_argument("--seeds", default="1001-1010", help="Seeds for the made-up incidents (default 1001-1010).")
+    card_cmd.add_argument("--out", help="Also write the table here (.md), with a .json beside it.")
+    card_cmd.set_defaults(func=_cmd_scorecard)
 
     guide_cmd = commands.add_parser("guide", help="Step-by-step walkthrough for non-specialists: check, triage, next steps.")
     guide_cmd.add_argument("evidence", nargs="?", help="Folder or .zip of exports, or 'demo'. Asked for when omitted.")
