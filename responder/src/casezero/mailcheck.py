@@ -20,6 +20,7 @@ from email.errors import MessageError
 from email.message import EmailMessage
 from email.utils import getaddresses
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -28,6 +29,7 @@ from casezero.safe_text import ai_directed, hidden_characters, mixed_script, one
 
 MAX_BYTES = 25 * 1024 * 1024
 MAX_TEXT = 200_000
+MAX_MANY = 5_000
 DANGER, CAUTION, CLEAR = "danger", "caution", "no_red_flags"
 HEADLINE = {
     DANGER: "Do not act on this email",
@@ -561,6 +563,57 @@ def _limits(full: bool, auth: dict[str, str], images: int, files: list[dict[str,
     if files:
         notes.append("Attachments are judged by name and type. They are not opened.")
     return notes
+
+
+def check_many(path: Path, known: tuple[str, ...] = ()) -> dict[str, Any]:
+    """Every message in a folder of .eml files, or in one .mbox (what Gmail and Thunderbird export)."""
+    import mailbox
+
+    if path.is_dir():
+        names = sorted(p for p in path.rglob("*") if p.suffix.lower() == ".eml" and p.is_file())
+        messages = ((p.relative_to(path).as_posix(), p.read_bytes) for p in names[:MAX_MANY])
+        total = len(names)
+    else:
+        box = mailbox.mbox(path, create=False)
+        keys = box.keys()
+        messages = ((f"message {n}", lambda key=key: box.get_bytes(key)) for n, key in enumerate(keys[:MAX_MANY], 1))
+        total = len(keys)
+    counts = {DANGER: 0, CAUTION: 0, CLEAR: 0}
+    found, unread = [], []
+    for name, read in messages:
+        try:
+            result = check(read(), known)
+        except (OSError, ValueError) as exc:
+            unread.append({"message": name, "why": str(exc)})
+            continue
+        counts[result["verdict"]] += 1
+        found.append({"message": name, "verdict": result["verdict"], "from": result["message"]["from"], "subject": result["message"]["subject"],
+                      "reasons": [r["title"] for r in result["reasons"]]})
+    if not total:
+        raise ValueError(f"No emails in {path}. Give a folder of .eml files or one .mbox file.")
+    found.sort(key=lambda f: (DANGER, CAUTION, CLEAR).index(f["verdict"]))
+    return {"kind": "emails", "checked": len(found), "counts": counts, "messages": found, "unread": unread, "left_out": total - min(total, MAX_MANY)}
+
+
+def many_report(result: dict[str, Any], show: int = 30) -> str:
+    counts, checked = result["counts"], result["checked"]
+    questioned = counts[DANGER] + counts[CAUTION]
+    lines = [f"{checked:,} email{'' if checked == 1 else 's'} checked. Nothing in them was opened or fetched.", ""]
+    lines += [f"  {counts[key]:>6,}  {HEADLINE[key]}" for key in (DANGER, CAUTION, CLEAR)]
+    if checked:
+        lines += ["", f"It questioned {questioned:,} of {checked:,} ({questioned / checked:.0%}). On a folder of known fraud, the rest are its misses. "
+                  "On your ordinary mail, these are its false alarms."]
+    flagged = [m for m in result["messages"] if m["verdict"] != CLEAR]
+    if flagged:
+        lines += ["", "Worth a look:"]
+        lines += [f"  {'!!' if m['verdict'] == DANGER else ' !'} {one_line(m['subject'] or '(no subject)', 60)} | {one_line(m['from'], 50)} | {m['reasons'][0]}" for m in flagged[:show]]
+        if len(flagged) > show:
+            lines.append(f"  and {len(flagged) - show:,} more (--json lists them all)")
+    if result["unread"]:
+        lines += ["", f"{len(result['unread']):,} could not be read: {one_line(result['unread'][0]['why'], 200)}"]
+    if result["left_out"]:
+        lines += ["", f"{result['left_out']:,} more were left out: the limit is {MAX_MANY:,} at a time."]
+    return "\n".join(lines)
 
 
 def text_report(result: dict[str, Any]) -> str:

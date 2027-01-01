@@ -723,9 +723,14 @@ def _cmd_ask(args: argparse.Namespace) -> int:
 
 
 def _cmd_email(args: argparse.Namespace) -> int:
-    from casezero.mailcheck import DANGER, check, text_report, to_json
+    from casezero.mailcheck import DANGER, check, check_many, many_report, text_report, to_json
 
     try:
+        path = Path(args.message)
+        if args.message != "-" and (path.is_dir() or path.suffix.lower() == ".mbox"):
+            many = check_many(path, tuple(args.known or ()))
+            print(to_json(many) if args.json else many_report(many))
+            return 2 if many["counts"][DANGER] else 0
         data = sys.stdin.buffer.read() if args.message == "-" else Path(args.message).read_bytes()
         result = check(data, tuple(args.known or ()))
     except (OSError, ValueError) as exc:
@@ -962,10 +967,23 @@ def _cmd_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+START = """A detective for hacked email. It runs on this computer, and nothing about your case leaves it.
+
+start here:
+  case-zero                    open the app in your browser, no typing needed
+  case-zero demo               watch it solve a made-up break-in
+  case-zero email FILE         is this email real?
+  case-zero recall             money already sent? what to tell the bank
+  case-zero guide              somebody may be in our email: step by step
+  case-zero autopilot setup    check every day or week by itself
+"""
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="case-zero", description="Offline Microsoft 365 BEC first responder.")
+    parser = argparse.ArgumentParser(prog="case-zero", description=START, formatter_class=argparse.RawDescriptionHelpFormatter,
+                                     epilog="Add --help after any command to see what it takes.")
     parser.add_argument("--version", action="version", version=f"case-zero {__version__}")
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND", title="every command")
 
     ingest_cmd = commands.add_parser("ingest", help="Parse an evidence folder into normalized events.")
     ingest_cmd.add_argument("evidence", help="Folder or .zip with UAL, Entra sign-in and Entra audit exports.")
@@ -1187,8 +1205,8 @@ def build_parser() -> argparse.ArgumentParser:
     ask_cmd.add_argument("--out", help="Also write the checked answer or draft to this file.")
     ask_cmd.set_defaults(func=_cmd_ask)
 
-    email_cmd = commands.add_parser("email", help="Is this email real? Check one suspicious message (.eml, or text on stdin with -).")
-    email_cmd.add_argument("message", help="The saved message (.eml), or - to paste text. Nothing in it is opened or fetched.")
+    email_cmd = commands.add_parser("email", help="Is this email real? Check one message, or a whole folder of them.")
+    email_cmd.add_argument("message", help="The saved message (.eml), a folder of them, an .mbox from Gmail or Thunderbird, or - to paste text. Nothing in it is opened or fetched.")
     email_cmd.add_argument("--known", action="append", metavar="DOMAIN", help="A domain you really deal with, to spot imitations of it. Repeatable.")
     email_cmd.add_argument("--json", action="store_true", help="Print the full result as JSON.")
     email_cmd.set_defaults(func=_cmd_email)
@@ -1285,6 +1303,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    if argv is None and len(sys.argv) == 1:
+        # Double-clicking the download lands here. A person gets the app; a script gets the list of commands.
+        person = sys.stdin is not None and sys.stdin.isatty()
+        argv = ["app", "--cases", str(Path.home() / "case-zero-cases")] if person else ["--help"]
     args = build_parser().parse_args(argv)
     # Log content reaches the terminal in verdicts and errors. Nothing written through these can carry an
     # escape sequence, a direction override or an invisible character.

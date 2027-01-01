@@ -20,8 +20,12 @@ Ten steps, v21 to v30, released together. The theme: someone who has never done 
 - **v28, spot the hacker.** A one-minute case, new every day, on the site and as `case-zero spot`. Tests check that Case Zero itself flags the accounts in the answers.
 - **v29, with half the logs.** `case-zero scorecard` grades the same incidents with each log taken away, and [the result is published](docs/scorecards/with-half-the-logs.md) with its misses. `--labels` grades it on incidents you have closed, and prints counts without names.
 
+- **The first minute.** Running Case Zero with nothing after it, which is what a double-click does, opens the app. The app starts with an example, says what to ask your IT person for, writes the bank script, and opens a case on what happened instead of on forms. `--help` starts with the six commands most people need.
+- **A whole folder of mail.** `case-zero email` takes a folder of `.eml` files or an `.mbox` from Gmail or Thunderbird, and counts what it questioned. Point it at your own junk folder to see how much it catches.
+
 ### Fixed
 
+- **Double-clicking the Windows download showed an error and closed.** It opens the app now.
 - **Session IDs in Exchange and SharePoint records were never matched.** They sit in a nested `AppAccessContext`, which was kept as text. They are now read.
 - **An application's own sign-ins created an account called `None`.**
 - **`watch` could read one folder of an unpacked export and call it quiet.** When an export keeps each log in its own folder, all of them are now read together.

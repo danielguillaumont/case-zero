@@ -42,6 +42,10 @@ APP_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-a
 REPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; "
               "frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
 STEPS = {"contain": "Containment pack", "letters": "Draft letters", "bundle": "Custody bundle"}
+# What each one is for, in the words of someone who has never heard of it.
+STEP_HELP = {"contain": "Scripts for your IT person that lock the intruder out. They only show what they would do until someone adds -Apply.",
+             "letters": "Warnings to the people who got the intruder's emails, ready for you to read and send.",
+             "bundle": "A sealed list of fingerprints, so a lawyer, insurer or the police can check that nothing was changed later."}
 
 STYLE = """
 body{font:16px/1.5 "Archivo",system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#0e0e0c;background:#f2eee4}
@@ -57,9 +61,20 @@ button.ghost{background:transparent;color:#0e0e0c}
 table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #d9d3c4}
 .ok{color:#1f7a4d}.warn{color:#7f5700}.missing,.bad{color:#b81f18}.muted{color:#625e54;font-size:14px}
 .verdict{font:850 24px/1.1 "Archivo","Arial Narrow",sans-serif;font-stretch:75%;text-transform:uppercase} a{color:#6b5000}
-iframe{width:100%;height:70vh;border:2px solid #0e0e0c;border-radius:0;background:#fff}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+iframe{margin:0 0 18px;box-sizing:border-box;width:100%;height:70vh;border:2px solid #0e0e0c;border-radius:0;background:#fff}
+select,input[type=datetime-local]{padding:10px;border:2px solid #0e0e0c;border-radius:0;font:inherit;background:#fff}
+.row label{display:grid;gap:4px} .row label input{width:auto} .go{background:#ffc81e;color:#0e0e0c;border:2px solid #0e0e0c;padding:10px 16px;font-weight:700;text-decoration:none} details.card summary{margin:0} blockquote{margin:12px 0;padding:12px 16px;border-left:6px solid #ffc81e;background:#fff} summary{cursor:pointer;font-weight:700;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 """
+
+
+# Shown where a first-time user gets stuck: they have a worry, not a log export.
+GET_RECORDS = (
+    "<details><summary>I don't have the records yet</summary><p>Ask whoever looks after your email (your IT person or provider) to send you these. "
+    "You can copy and paste this:</p><blockquote>We think someone may have got into one of our mailboxes. Please export the last 30 days, or "
+    "longer if you can, of: the Microsoft Entra sign-in logs, the Entra audit logs, and the Microsoft Purview audit log for everyone. Put them in "
+    "one ZIP. Please don't delete anything yet.</blockquote><p>If you are the admin, this fetches them, read-only:</p>"
+    "<p><code>case-zero collect --tenant yourcompany.onmicrosoft.com --days 30 --triage</code></p></details>")
 
 
 def e(value: Any) -> str:
@@ -99,7 +114,9 @@ class App:
         past = (f'<div class="card"><h2>Earlier cases</h2><table>{"".join(rows)}</table></div>' if rows else "")
         note = f'<div class="card bad">{e(message)}</div>' if message else ""
         return self.page("Start", note + (
-            '<div class="card"><h1>Was a mailbox compromised?</h1><p>Point Case Zero at the logs you exported from '
+            '<div class="card"><h1>First time here?</h1><p>Watch it solve a made-up break-in at a small dental office. It takes a few seconds.</p>'
+            + self.form("/demo", '<button>Show me an example</button>')
+            + '</div><div class="card"><h2>Is somebody in our email?</h2><p>Point Case Zero at the logs you exported from '
             'Microsoft 365, Google Workspace or Okta. Everything stays on this computer.</p>'
             + self.form("/check", '<label>Folder or ZIP on this computer<br><input type="text" name="path" '
                         'placeholder="C:\\Users\\you\\Downloads\\tenant-export.zip" required></label><p>'
@@ -107,12 +124,41 @@ class App:
             + '<p class="muted">or upload a ZIP (up to 200 MB):</p>'
             + self.form("/upload", '<div class="row"><input type="file" name="evidence" accept=".zip" required>'
                         '<button class="ghost">Upload and check</button></div>', upload=True)
-            + '</div><div class="card"><h2>Is this email real?</h2><p>Paste a suspicious email, or open the saved message '
+            + GET_RECORDS + '</div><div class="card"><h2>Is this email real?</h2><p>Paste a suspicious email, or open the saved message '
               '(.eml). Nothing in it is opened or fetched.</p>'
             + self.form("/email", '<textarea name="text" rows="6" aria-label="The email" style="width:100%;box-sizing:border-box;'
                         'font:inherit;border:2px solid #0e0e0c;padding:10px"></textarea><p><input type="file" name="message" '
                         'accept=".eml" aria-label="Saved email"> <button>Check the email</button></p>', upload=True)
+            + '</div><div class="card"><h2>Already paid? Move fast.</h2><p>Write down what to tell your bank. Don\'t type account numbers.</p>'
+            + self.form("/recall", '<div class="row"><label>How much <input type="text" name="amount" placeholder="48200.00" required></label>'
+                        f'<label>Currency <select name="currency">{"".join(f"<option>{c}</option>" for c in ("USD", "CAD", "GBP", "EUR", "AUD"))}</select></label>'
+                        '<label>When it was sent <input type="datetime-local" name="sent" required></label>'
+                        '<label>Where you are <select name="country"><option value="us">United States</option><option value="ca">Canada</option>'
+                        '<option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select></label>'
+                        '<button>Write my script</button></div>')
             + '</div>' + past))
+
+    def demo(self) -> str:
+        """A made-up incident, triaged like any other. Its evidence stays in the cases folder, so it can be looked at."""
+        from casezero.synth import generate
+
+        folder = self.cases / "examples" / secrets.token_hex(4)
+        generate("aitm", 7, folder, message_trace=True, snapshot=True, web=True, posture=True)
+        return self.triage(folder / "evidence", "Example: a made-up break-in")
+
+    def recall(self, form: dict[str, list[str]]) -> str:
+        from casezero import recall
+
+        given = {key: (form.get(key) or [""])[0].strip() for key in ("amount", "sent", "currency", "country")}
+        # The browser and this program are on the same computer, so its time zone is the right one.
+        offset = datetime.fromisoformat(given["sent"]).astimezone().strftime("%z")
+        paid = recall.payment(given["amount"], given["sent"], given["currency"], f"{offset[:3]}:{offset[3:5]}")
+        pack = recall.build(paid, datetime.now(timezone.utc), given["country"])
+        steps = "".join(f"<li>{e(s)}</li>" for s in pack["script"])
+        return self.page("What to tell the bank", (
+            f'<div class="card"><p class="verdict bad">{e(pack["clock"]["text"])}</p><ol>{steps}</ol>'
+            f'<h2>The same request in writing</h2><pre style="white-space:pre-wrap">{e(pack["request"])}</pre>'
+            f'<p><a href="{e(self.url("/"))}">Back</a></p></div>'))
 
     def email(self, data: bytes) -> str:
         from casezero.mailcheck import check
@@ -186,17 +232,16 @@ class App:
         folder = self.cases / case_id
         case = json.loads((folder / "report" / "case.json").read_text(encoding="utf-8"))
         meta = self._meta(folder)
-        accounts = [a for a in case["accounts"] if a["verdict"] != "no_evidence"]
-        rows = "".join(f'<tr><td>{e(a["user"])}</td><td>{e(a["verdict_text"])}</td></tr>' for a in accounts)
         actions = []
         for step, title in STEPS.items():
             built = (folder / "report" / {"contain": "contain", "letters": "letters", "bundle": "custody.json"}[step]).exists()
             link = (f' <a href="{e(self.url(f"/case/{case_id}/download/{step}.zip"))}">Download</a>' if built else "")
             actions.append(self.form(f"/case/{case_id}/{step}",
                                      f'<div class="row"><button class="ghost">{"Rebuild" if built else "Build"} '
-                                     f'{e(title.lower())}</button>{link}</div>'))
+                                     f'{e(title.lower())}</button>{link}</div><p class="muted">{e(STEP_HELP[step])}</p>'))
         steps = "".join(f"<div>{a}</div>" for a in actions)
         from casezero.decisions import candidates
+        from casezero.plain import explain
 
         decide_rows = []
         for number, f in enumerate(candidates(case), 1):
@@ -212,21 +257,25 @@ class App:
                             + '<button class="ghost">Mark expected</button>') + '</td></tr>')
         decided = case.get("suppressed") or []
         decisions = (
-            '<div class="card"><h2>Is something here expected?</h2><p class="muted">Mark a finding as expected and '
+            '<details class="card"><summary>Was some of this normal?</summary><p class="muted">Mark a finding as expected and '
             'Case Zero writes the narrowest rule that covers it, records who decided and why, and re-runs the triage. '
             'The finding stays visible in the report under Suppressed.</p>'
             + (f'<table>{"".join(decide_rows)}</table>' if decide_rows else '<p>No medium or high findings.</p>')
             + (f'<p class="muted">{len(decided)} finding(s) already marked expected.</p>' if decided else "")
-            + '</div>')
+            + '</details>')
+        told = explain(case)
+        story = "".join(f'<h2>{e(person["who"])}</h2><ul>{"".join(f"<li>{e(line['text'])}</li>" for line in person["story"])}</ul>'
+                        for person in told["people"])
+        report = e(self.url(f"/case/{case_id}/report.html"))
         return self.page(meta.get("name", case_id), (
-            f'<div class="card"><h1>{e(meta.get("name", case_id))}</h1><p class="verdict">{e(case["verdict_text"])}</p>'
-            + (f"<table>{rows}</table>" if rows else "<p>No account shows medium or high severity activity.</p>")
-            + '</div><div class="card"><h2>Next steps</h2><p class="muted">Nothing runs against the tenant. Scripts are '
-              'dry runs until a person runs them with -Apply, and letters are drafts.</p>'
-            + steps + f'<p><a href="{e(self.url(f"/case/{case_id}/download/report.zip"))}">Download the report and '
-              f'exports</a> · <a href="{e(self.url(f"/case/{case_id}/report.html"))}" target="_blank" rel="noopener">'
-              f'Open the report in its own tab</a> · <a href="{e(self.url("/"))}">All cases</a></p></div>'
-            + decisions + f'<iframe title="Report" src="{e(self.url(f"/case/{case_id}/report.html"))}"></iframe>'))
+            f'<div class="card"><p class="muted">{e(meta.get("name", case_id))} · {e(case["verdict_text"])}</p><h1>{e(told["headline"])}</h1>'
+            + (f'<p>{e(told["detail"])}</p>' if told["detail"] else "") + story
+            + f'<p class="row"><a class="go" href="{report}" target="_blank" rel="noopener">Open the full report</a> '
+              f'<a href="{e(self.url(f"/case/{case_id}/download/report.zip"))}">Download everything</a> '
+              f'<a href="{e(self.url("/"))}">All cases</a></p></div>'
+            + f'<iframe title="Report" src="{report}"></iframe>'
+            + f'<div class="card"><h2>Get help with the next steps</h2><p class="muted">Case Zero changes nothing and sends nothing. A person does.</p>{steps}</div>'
+            + decisions))
 
     def decide(self, case_id: str, number: int, reason: str, by: str, force: bool) -> None:
         from casezero import exports
@@ -408,6 +457,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self._html(self.app.home("Paste an email or choose a saved one first."), 400)
                 try:
                     return self._html(self.app.email(data))
+                except ValueError as exc:
+                    return self._html(self.app.home(str(exc)), 400)
+            if parts == ["demo"]:
+                return self._redirect(f"/case/{self.app.demo()}")
+            if parts == ["recall"]:
+                try:
+                    return self._html(self.app.recall(form))
                 except ValueError as exc:
                     return self._html(self.app.home(str(exc)), 400)
             if parts == ["triage"]:

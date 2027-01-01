@@ -19,4 +19,4 @@ The check scores full marks on the examples it was built with, which says little
 
 ## What this doesn't show
 
-Every email here was written for this project by the same hand that wrote the rules. None has real mail headers, which the check relies on when it has them. It has not been measured on a public collection of real fraud mail. The emails are in [`responder/tests/data/unseen_emails.json`](../../responder/tests/data/unseen_emails.json).
+Every email here was written for this project by the same hand that wrote the rules. None has real mail headers, which the check relies on when it has them. It has not been measured on a public collection of real fraud mail. You can measure it on yours: save your junk folder as `.mbox` or `.eml` files and run `case-zero email ./junk`. Nothing leaves your computer. The emails are in [`responder/tests/data/unseen_emails.json`](../../responder/tests/data/unseen_emails.json).

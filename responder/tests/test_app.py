@@ -48,7 +48,7 @@ def test_token_and_host_are_required(running) -> None:
     assert _open(base + "/")[0] == 403
     assert _open(base + "/?t=wrong")[0] == 403
     status, headers, body = _open(base + f"/?t={TOKEN}")
-    assert status == 200 and b"Was a mailbox compromised?" in body
+    assert status == 200 and b"Is somebody in our email?" in body
     assert "default-src 'none'" in headers["Content-Security-Policy"]
     # DNS rebinding: a page on another name that resolves to 127.0.0.1 is refused.
     assert _open(base + f"/?t={TOKEN}", headers={"Host": "evil.example"})[0] == 403
@@ -138,3 +138,24 @@ def test_email_check_in_the_app(running) -> None:
             f'<script>alert(1)</script>\r\n--{boundary}--\r\n').encode()
     status, _, page = _open(f"{base}/email?t={TOKEN}", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
     assert status == 200 and b"Do not act on this email" in page and b"<script>alert" not in page
+
+
+def test_a_first_time_user_can_see_an_example_and_what_to_ask_for(running) -> None:
+    base, _, _ = running
+    page = _open(f"{base}/?t={TOKEN}")[2]
+    assert b"Show me an example" in page and b"Please don't delete anything yet" in page
+    assert _open(f"{base}/demo", b"x=1")[0] == 403
+    status, headers, _ = _open(f"{base}/demo", urlencode({"t": TOKEN}).encode())
+    assert status == 303
+    status, _, case = _open(base + headers["Location"])
+    assert status == 200 and b"made-up break-in" in case
+
+
+def test_bank_script_in_the_app(running) -> None:
+    base, _, _ = running
+    fields = {"t": TOKEN, "amount": "48200.00", "sent": "2026-11-12T14:30", "currency": "USD", "country": "us"}
+    status, _, page = _open(f"{base}/recall", urlencode(fields).encode())
+    assert status == 200 and b"48,200.00" in page
+    for wrong in ({"amount": "<script>"}, {"sent": "soon"}):
+        status, _, page = _open(f"{base}/recall", urlencode({**fields, **wrong}).encode())
+        assert status == 400 and b"<script>" not in page

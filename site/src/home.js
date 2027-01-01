@@ -180,6 +180,13 @@ $("eml").addEventListener("change", async (event) => {
 });
 
 // ---------------------------------------------------------------- already paid?
+$("r-example").addEventListener("click", () => {
+  const ago = new Date(Date.now() - 3 * 3600e3); // three hours ago, as this computer's clock writes it
+  $("r-amount").value = "48200.00";
+  $("r-sent").value = new Date(ago - ago.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+  $("r-payee").value = "Lab Partners";
+  $("recall").requestSubmit();
+});
 $("recall").addEventListener("submit", async (event) => {
   event.preventDefault();
   const sent = new Date($("r-sent").value);

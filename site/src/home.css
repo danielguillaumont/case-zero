@@ -36,7 +36,7 @@ main > section:not(.open):not(.game) a:focus-visible, main > section:not(.open):
 @media (max-width: 920px) { .open { grid-template-columns: 1fr; } }
 
 @media (min-width: 921px) and (max-width: 1100px) { .verdict-stamp { top: 268px; font-size: 38px; } }
-@media (max-width: 420px) { .verdict-stamp { top: auto; bottom: 232px; } }
+@media (max-width: 480px) { .verdict-stamp { top: -22px; right: 10px; font-size: 34px; background: #fff; } }
 
 /* Stakes */
 .stakes { background: var(--marker); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding-block: clamp(44px, 6vw, 84px) !important; }
@@ -110,6 +110,17 @@ main label.file { margin: 0; position: relative; display: inline-flex; font: 700
 .bar { display: grid; grid-template-columns: minmax(0, 330px) 1fr 70px; gap: 16px; align-items: center; padding: 9px 0; border-top: 1px solid var(--rule); font-size: 17px; }
 .bar i { display: block; height: 18px; background: var(--paper-2); } .bar i::before { content: ""; display: block; height: 100%; width: var(--v); background: var(--ink); } .bar.first i::before { background: var(--marker-deep); } .bar b { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 700px) { .bar { grid-template-columns: 1fr 60px; gap: 4px 12px; } .bar span { grid-column: 1 / -1; } }
+.start { background: var(--marker); } .start h2 { max-width: 20ch; }
+.three { list-style: none; counter-reset: t; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 56px); }
+.three li { counter-increment: t; border-top: 4px solid var(--ink); padding-top: 16px; } .three li::before { content: counter(t); font: 850 44px/1 var(--display); font-stretch: 72%; }
+.three h3 { font-size: 24px; font-weight: 800; font-stretch: 85%; margin: 6px 0 8px; } .three p { margin: 0; font-size: 18px; } .three q { quotes: none; display: block; margin: 12px 0; padding: 12px 14px; background: #fff; }
+@media (max-width: 820px) { .three { grid-template-columns: 1fr; } }
+.hiring { background: var(--ink); color: var(--paper); } .hiring h2 { max-width: 20ch; }
+.skills { margin: 0; max-width: 1100px; } .skills div { display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 6px 40px; padding: 22px 0; border-top: 1px solid var(--ink-line); }
+.skills dt { font: 850 clamp(24px, 2.4vw, 32px)/1.1 var(--display); font-stretch: 78%; } .skills dd { margin: 0; font-size: 18px; max-width: 60ch; } .skills a { color: var(--marker); white-space: nowrap; }
+.hiring a:focus-visible { outline-color: var(--marker) !important; }
+@media (max-width: 760px) { .skills div { grid-template-columns: 1fr; } }
+.game code { white-space: nowrap; }
 .builder { background: var(--paper); border-top: 2px solid var(--ink); }
 .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: 0; } .specs dt { font: 850 clamp(44px, 5.5vw, 76px)/1 var(--display); font-stretch: 72%; } .specs dd { margin: 6px 0 0; max-width: 24ch; }
 @media (max-width: 800px) { .specs { grid-template-columns: 1fr 1fr; } }
