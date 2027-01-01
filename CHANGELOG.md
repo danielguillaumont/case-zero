@@ -31,7 +31,7 @@ Ten steps, v21 to v30, released together. The theme: someone who has never done 
 ### Measured, and where it fell short
 
 - With every log, all 340 stolen accounts in the v29 board were found and nobody innocent was accused. Without the Unified Audit Log it found 91.8%, and with sign-in logs alone 78.5%. An application's leaked secret can't be seen at all without sign-in logs.
-- The email check is graded on examples written for this project. It has not been measured on a public collection of real fraud emails.
+- **The email check misses tricks it hasn't met.** On three batches of emails written after it was built, it first questioned 8 of 16, 9 of 16 and 0 of 16 frauds. Rules now cover those, but the next new trick will get past it too, so finding nothing is now answered with "That is not the same as safe" and what to check by hand. [The scores are published](docs/scorecards/email-check.md). It has not been measured on a public collection of real fraud emails.
 
 ## [20.1.0] - 2026-12-13
 

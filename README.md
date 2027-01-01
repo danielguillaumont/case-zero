@@ -48,7 +48,7 @@ Every report opens on a page anyone can follow: what happened, then numbered ste
 
 ## Use cases
 
-* **"Is this email real?"** `case-zero email suspicious.eml` checks one message and answers in plain words. It never calls an email safe, because mail from a real, hacked mailbox passes every technical check.
+* **"Is this email real?"** `case-zero email suspicious.eml` checks one message and answers in plain words. It never calls an email safe, because mail from a real, hacked mailbox passes every technical check. [Where it falls short](docs/scorecards/email-check.md).
 * **"We already paid."** `case-zero recall` writes what to say to the bank, the facts for the police report and how many of the first 72 hours are left.
 * **"Keep an eye on it for me."** `case-zero autopilot setup` runs a daily or weekly check and leaves one plain page. If no new logs arrive, it says so instead of calling the day quiet.
 * **"Would my team notice?"** `case-zero spot` is a one-minute practice case, new every day.

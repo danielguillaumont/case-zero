@@ -656,7 +656,7 @@ case-zero email suspicious.eml --known lab-partners.com   # a domain you really 
 pbpaste | case-zero email -                               # pasted text, with less to go on
 ```
 
-It prints a ruling, the reasons and what to do. The exit code is 2 when the ruling is "Do not act on this email". Outlook `.msg` files are refused with advice on saving as `.eml`.
+It prints a ruling, the reasons and what to do. When it finds nothing it says so, and that this isn't the same as safe: [it misses tricks it hasn't met](scorecards/email-check.md). The exit code is 2 when the ruling is "Do not act on this email". Outlook `.msg` files are refused with advice on saving as `.eml`.
 
 ### Plain English
 

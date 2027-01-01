@@ -2,6 +2,7 @@
 
 import json
 import random
+from pathlib import Path
 
 import pytest
 
@@ -102,8 +103,8 @@ def test_refusals_are_explained():
 
 def test_pasted_text_says_what_it_cannot_know():
     result = check(b"Lunch at noon?")
-    assert result["verdict"] == CLEAR and "only the full email" in result["summary"]
-    assert "not a guarantee" in result["do"][-1]
+    assert result["verdict"] == CLEAR and "not the same as safe" in result["summary"]
+    assert "Were you expecting it?" in result["do"][0]
 
 
 def test_command_line(tmp_path, capsys):
@@ -130,3 +131,46 @@ def test_command_line(tmp_path, capsys):
 def test_ordinary_mail_that_uses_the_same_words(text):
     result = check(_mail("A <a@partner.example>", "Hello", text + "\n"))
     assert result["verdict"] == CLEAR, result["reasons"]
+
+
+UNSEEN = json.loads((Path(__file__).parent / "data" / "unseen_emails.json").read_text(encoding="utf-8"))
+
+
+def _raw(mail):
+    return f"From: {mail['from']}\nTo: me@work.example\nSubject: {mail['subject']}\n\n{mail['body']}\n".encode()
+
+
+@pytest.mark.parametrize("mail", [m for b in UNSEEN for m in b["fraud"]], ids=lambda m: m["subject"])
+def test_frauds_it_once_missed_are_caught(mail):
+    """Written after the checks and first scored blind: docs/scorecards/email-check.md has those first scores."""
+    assert check(_raw(mail))["verdict"] != CLEAR
+
+
+@pytest.mark.parametrize("mail", [m for b in UNSEEN for m in b["ordinary"]], ids=lambda m: m["subject"])
+def test_ordinary_mail_is_left_alone(mail):
+    result = check(_raw(mail))
+    # A warning about fraud quotes the same words as the fraud. Asking for a second look is the honest answer there.
+    assert result["verdict"] == CLEAR or mail["subject"] == "Phishing reminder" and result["verdict"] == CAUTION
+
+
+def test_finding_nothing_never_sounds_like_safe():
+    result = check(b"From: Jo <jo@new.example>\nSubject: Hi\n\nPlease look at https://new.example/a and send me a copy of your report.\n")
+    assert result["verdict"] == CLEAR
+    assert result["headline"] == "No known trick found" and "not the same as safe" in result["summary"]
+    assert "open a link and send information" in result["do"][0]
+
+
+def test_blackmail_gets_its_own_advice():
+    result = check(b"I filmed you through your webcam. Send 900 in bitcoin or I share the video with all your contacts.")
+    assert result["verdict"] == DANGER and result["do"][0].startswith("Don't pay")
+    assert not any("number you already have" in step for step in result["do"])
+
+
+@pytest.mark.parametrize("sender", ["DHL <noreply@dhl.de>", "Amazon Web Services <no-reply@amazonaws.com>", "Microsoft <x@microsoft.com>",
+                                    "Jo Dhlamini <jo@work.example>"])
+def test_companies_may_use_their_own_name(sender):
+    assert check(_raw({"from": sender, "subject": "Hello", "body": "Your invoice is in the portal."}))["verdict"] == CLEAR
+
+
+def test_a_warning_never_to_share_a_phrase_is_not_a_request():
+    assert check(b"Security tip: never share your recovery phrase with anyone.")["verdict"] == CLEAR

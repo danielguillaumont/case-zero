@@ -118,7 +118,7 @@ class App:
         from casezero.mailcheck import check
 
         result = check(data)
-        tone = {"danger": "bad", "caution": "warn"}.get(result["verdict"], "ok")
+        tone = {"danger": "bad", "caution": "warn"}.get(result["verdict"], "")  # never green: no finding is not "safe"
         why = "".join(f"<li><b>{e(r['title'])}.</b> {e(r['why'])}</li>" for r in result["reasons"])
         todo = "".join(f"<li>{e(s)}</li>" for s in result["do"])
         limits = "".join(f"<li>{e(s)}</li>" for s in result["limits"])

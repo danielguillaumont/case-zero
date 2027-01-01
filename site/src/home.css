@@ -94,7 +94,7 @@ main label { text-transform: none; letter-spacing: 0; font: 700 16px/1.4 var(--d
 .chips button[aria-pressed=true] { background: var(--ink); color: var(--marker); }
 main label.file { margin: 0; position: relative; display: inline-flex; font: 700 15px/1 var(--display); text-transform: uppercase; } label.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } label.file:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .ruling, .script { background: #fff; border: 2px solid var(--ink); padding: 26px 28px; min-height: 260px; min-width: 0; overflow-wrap: anywhere; }
-.ruling.danger { border-top: 12px solid var(--alert); } .ruling.caution { border-top: 12px solid var(--marker); } .ruling.no_red_flags { border-top: 12px solid var(--clear); }
+.ruling.danger { border-top: 12px solid var(--alert); } .ruling.caution { border-top: 12px solid var(--marker); } .ruling.no_red_flags { border-top: 12px solid currentColor; }
 .ruling .big, .script .big { font: 850 clamp(28px, 3vw, 40px)/1.05 var(--display); font-stretch: 78%; margin: 0 0 12px; text-wrap: balance; } .ruling.danger .big { color: var(--alert); }
 .ruling h3 { font-size: 17px; font-weight: 750; margin: 20px 0 8px; } .ruling ul, .ruling ol, .script ol { margin: 0; padding-left: 22px; } .ruling li, .script li { margin: 0 0 9px; } .ruling li b { display: block; }
 .ruling .lim { color: var(--stone); font-size: 15px; }
