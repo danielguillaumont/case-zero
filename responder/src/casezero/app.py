@@ -107,7 +107,26 @@ class App:
             + '<p class="muted">or upload a ZIP (up to 200 MB):</p>'
             + self.form("/upload", '<div class="row"><input type="file" name="evidence" accept=".zip" required>'
                         '<button class="ghost">Upload and check</button></div>', upload=True)
+            + '</div><div class="card"><h2>Is this email real?</h2><p>Paste a suspicious email, or open the saved message '
+              '(.eml). Nothing in it is opened or fetched.</p>'
+            + self.form("/email", '<textarea name="text" rows="6" aria-label="The email" style="width:100%;box-sizing:border-box;'
+                        'font:inherit;border:2px solid #0e0e0c;padding:10px"></textarea><p><input type="file" name="message" '
+                        'accept=".eml" aria-label="Saved email"> <button>Check the email</button></p>', upload=True)
             + '</div>' + past))
+
+    def email(self, data: bytes) -> str:
+        from casezero.mailcheck import check
+
+        result = check(data)
+        tone = {"danger": "bad", "caution": "warn"}.get(result["verdict"], "ok")
+        why = "".join(f"<li><b>{e(r['title'])}.</b> {e(r['why'])}</li>" for r in result["reasons"])
+        todo = "".join(f"<li>{e(s)}</li>" for s in result["do"])
+        limits = "".join(f"<li>{e(s)}</li>" for s in result["limits"])
+        return self.page(result["headline"], (
+            f'<div class="card"><p class="verdict {tone}">{e(result["headline"])}</p><p>{e(result["summary"])}</p>'
+            + (f"<h2>Why</h2><ul>{why}</ul>" if why else "") + f"<h2>What to do</h2><ol>{todo}</ol>"
+            + (f'<p class="muted">What this check can\'t see</p><ul class="muted">{limits}</ul>' if limits else "")
+            + f'<p><a href="{e(self.url("/"))}">Back</a></p></div>'))
 
     def check(self, path: Path, name: str) -> str:
         from casezero.coverage import measure
@@ -348,6 +367,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, b"Too large", kind="text/plain; charset=utf-8")
         raw = self.rfile.read(length)
         upload: bytes | None = None
+        letter: bytes | None = None
         upload_name = "upload"
         if kind.startswith("multipart/form-data"):
             message = BytesParser(policy=default_policy).parsebytes(
@@ -358,6 +378,8 @@ class Handler(BaseHTTPRequestHandler):
                 if name == "evidence":
                     upload = part.get_payload(decode=True)
                     upload_name = Path(part.get_filename() or "upload.zip").stem
+                elif name == "message":
+                    letter = part.get_payload(decode=True)
                 elif name:
                     form.setdefault(name, []).append(part.get_content().strip())
         else:
@@ -380,6 +402,14 @@ class Handler(BaseHTTPRequestHandler):
                 target.write_bytes(upload)
                 name = re.sub(r"[^A-Za-z0-9 _-]+", "", upload_name)[:40] or "upload"
                 return self._html(self.app.check(target, name))
+            if parts == ["email"]:
+                data = letter or form.get("text", [""])[0].encode("utf-8")
+                if not data.strip():
+                    return self._html(self.app.home("Paste an email or choose a saved one first."), 400)
+                try:
+                    return self._html(self.app.email(data))
+                except ValueError as exc:
+                    return self._html(self.app.home(str(exc)), 400)
             if parts == ["triage"]:
                 path = Path(form.get("path", [""])[0])
                 label = (form.get("label", [""])[0] or form.get("name", [""])[0] or path.stem).strip()[:120]

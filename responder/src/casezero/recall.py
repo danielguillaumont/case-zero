@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -49,6 +49,7 @@ class Payment:
     payee_country: str = ""
     reference: str = ""
     method: str = "wire transfer"
+    offset: str = ""  # the payer's own UTC offset: the bank needs the time as the payer's statement shows it
 
 
 def parse_amount(value: str) -> Decimal:
@@ -71,7 +72,10 @@ def payment(amount: str, sent: str, currency: str = "USD", zone: str | None = No
     for key, value in cleaned.items():
         if sum(c.isdigit() for c in value) >= 7 and key in ("payer", "payer_bank", "payee", "payee_bank"):
             raise ValueError("That looks like an account number. Leave it out: write it on the printed form by hand.")
-    return Payment(parse_amount(amount), code, parse_time(sent, parse_zone(zone)), **cleaned)
+    zoned = parse_zone(zone)
+    moment = parse_time(sent, zoned)
+    offset = moment.astimezone(zoned).strftime("%z") if zone else ""
+    return Payment(parse_amount(amount), code, moment, offset=offset, **cleaned)
 
 
 def clock(p: Payment, now: datetime) -> dict[str, Any]:
@@ -117,7 +121,8 @@ def build(p: Payment, now: datetime, country: str = "us", case: dict[str, Any] |
     if country not in REPORT_TO:
         raise ValueError(f"Unknown country {country!r}; choose from {', '.join(REPORT_TO)}.")
     timer = clock(p, now)
-    when = p.sent.strftime("%Y-%m-%d %H:%M %Z") if p.sent.tzinfo != timezone.utc else p.sent.strftime("%Y-%m-%d %H:%M UTC")
+    when = (f"{p.sent.astimezone(parse_zone(p.offset)):%Y-%m-%d %H:%M} (UTC{p.offset[:3]}:{p.offset[3:]})" if p.offset and p.offset != "+0000"
+            else f"{p.sent:%Y-%m-%d %H:%M} UTC")
     cause, facts = _cause(case)
     agency, address = REPORT_TO[country]
     foreign = bool(p.payee_country) and p.payee_country.strip().lower() not in (country, {"us": "united states", "ca": "canada", "uk": "united kingdom", "au": "australia"}.get(country, ""))

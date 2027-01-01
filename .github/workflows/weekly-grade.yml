@@ -1,0 +1,45 @@
+name: Weekly grade
+
+# Grades Case Zero every Monday on incidents nobody has seen: the seeds come from the date, so they are new each week.
+# The result is on the run's summary page, good or bad. Nothing is committed, released or sent.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  grade:
+    name: Fresh seeds
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: responder
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install .
+      - name: Pick this week's seeds
+        run: |
+          first=$(( $(date -u +%G%V) * 100 ))
+          echo "SEEDS=${first}-$(( first + 24 ))" >> "$GITHUB_ENV"
+      - name: Every record
+        run: |
+          case-zero evaluate --seeds "$SEEDS" --out "$RUNNER_TEMP/standard.md" \
+            --min-detection 0.95 --min-precision 0.95 --max-false-accounts 0
+      - name: With records missing
+        if: always()
+        run: case-zero scorecard --seeds "$SEEDS" --out "$RUNNER_TEMP/half.md"
+      - name: Show the result
+        if: always()
+        run: cat "$RUNNER_TEMP/standard.md" "$RUNNER_TEMP/half.md" >> "$GITHUB_STEP_SUMMARY"

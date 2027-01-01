@@ -322,7 +322,7 @@ def check(data: bytes, known: tuple[str, ...] = ()) -> dict[str, Any]:
     if _SECRET.search(text) and wants_money:
         add(2, "It asks you to keep it quiet", "A request for money that you must not discuss is a classic sign of fraud.")
     if _NO_CALL.search(text) and wants_money:
-        add(2, "It avoids a phone call", "The sender explains in advance why you can't ring them. A call is what would expose them.")
+        add(3 if change or payroll else 2, "It avoids a phone call", "The sender explains in advance why you can't ring them. A call is what would expose them.")
     if _DEVICE_CODE.search(body + " ".join(u for u, _ in parser.links)) and _CODE.search(text):
         add(3, "It asks you to enter a sign-in code", "Typing someone else's code on Microsoft's or Google's real page signs them in as you. MFA does not stop it.")
     if _PASTE_URL.search(text) and (wants_login or re.search(r"localhost|address bar", text, re.I)):

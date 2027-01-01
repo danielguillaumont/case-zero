@@ -34,6 +34,24 @@ def case_zero(argv, out):
                        "report": report.read_text(encoding="utf-8") if report.exists() else None,
                        "case": case.read_text(encoding="utf-8") if case.exists() else None})
 `);
+  py.runPython(`
+def check_email(raw, known):
+    from casezero.mailcheck import check
+    try:
+        return json.dumps(check(bytes(raw), tuple(known)))
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+
+def recall_pack(fields):
+    from datetime import datetime, timezone
+    from casezero import recall
+    f = json.loads(fields)
+    try:
+        paid = recall.payment(f["amount"], f["sent"], f["currency"], f["zone"], payer_bank=f["bank"], payee=f["payee"])
+        return json.dumps(recall.build(paid, datetime.now(timezone.utc), f["country"]))
+    except ValueError as exc:
+        return json.dumps({"error": str(exc)})
+`);
   return { py, version: bundle.version };
 }
 
@@ -48,11 +66,13 @@ self.onmessage = async (event) => {
   // origin or the page's own; refuse anything else, and anything that isn't one of the lab's requests.
   if (event.origin && event.origin !== self.location.origin) return;
   const data = event.data;
-  if (!data || !["boot", "demo", "triage"].includes(data.type)) return;
+  if (!data || !["boot", "demo", "triage", "email", "recall"].includes(data.type)) return;
   try {
     ready ??= boot();
     const { py, version } = await ready;
     if (data.type === "boot") return self.postMessage({ type: "ready", version });
+    if (data.type === "email") return self.postMessage({ type: "email", result: JSON.parse(py.globals.get("check_email")(new Uint8Array(data.bytes), [])) });
+    if (data.type === "recall") return self.postMessage({ type: "recall", result: JSON.parse(py.globals.get("recall_pack")(JSON.stringify(data.fields))) });
     const started = performance.now();
     let argv, out;
     if (data.type === "demo") {

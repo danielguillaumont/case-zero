@@ -128,3 +128,13 @@ def test_mark_expected_from_the_app(running) -> None:
     assert status == 303
     _, _, page = _open(base + f"{case_path}?t={TOKEN}")
     assert b"already marked expected" in page
+
+
+def test_email_check_in_the_app(running) -> None:
+    base, _, _ = running
+    boundary = "x42"
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="t"\r\n\r\n{TOKEN}\r\n--{boundary}\r\n'
+            'Content-Disposition: form-data; name="text"\r\n\r\nPlease wire it to our new bank account today, I cannot talk. '
+            f'<script>alert(1)</script>\r\n--{boundary}--\r\n').encode()
+    status, _, page = _open(f"{base}/email?t={TOKEN}", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    assert status == 200 and b"Do not act on this email" in page and b"<script>alert" not in page

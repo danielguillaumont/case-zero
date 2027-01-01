@@ -177,7 +177,7 @@ def _outside(case: dict[str, Any]) -> list[dict[str, Any]]:
             {"do": f"Phone {real} and check the bank details you have for them", "why": "They may not know that someone is using their name.",
              "where": "Use a phone number you already have, never one from an email", "url": ""},
             {"do": "Already paid? Call your bank's fraud line now and ask for a recall", "why": "The first 72 hours give the best chance.",
-             "where": "case-zero recall writes down what to say", "url": ""}]})
+             "where": "To get a script for the call, run: case-zero recall", "url": ""}]})
     for f in case["findings"]:
         if f["detection"] == "mail.direct_send_spoof":
             people = ", ".join(name_of(r) for r in f["facts"]["recipients"][:4])
@@ -226,12 +226,12 @@ def _steps(case: dict[str, Any], accounts: list[dict[str, Any]]) -> list[dict[st
     people = (case.get("notify") or {}).get("people") or []
     if people and sure:
         steps.append({"do": f"Warn the {len(people)} people who got the attacker's emails" if len(people) > 1 else "Warn the person who got the attacker's email",
-                      "why": "They may act on a message that looks like it came from you.", "where": "The list is in this report under Warn. Draft letters: case-zero letters", "url": ""})
+                      "why": "They may act on a message that looks like it came from you.", "where": "The list is in this report under Warn. To draft the letters, run: case-zero letters", "url": ""})
     if rest:
         steps.append({"do": f"Give your IT person the {rest} technical step{'s' if rest > 1 else ''} further down", "why": "They close the way in, for everyone.",
                       "where": "In this report, under each account: Do this now", "url": ""})
     steps.append({"do": "Export fresh logs tomorrow and run this check again", "why": "It proves each step worked and that the attacker has not come back.",
-                  "where": "case-zero verify", "url": ""})
+                  "where": "Your IT person can run: case-zero verify", "url": ""})
     return steps
 
 

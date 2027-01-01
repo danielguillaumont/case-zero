@@ -59,7 +59,7 @@ v20 is strong where specialists look: detections, evidence, scoreboards, exports
 
 * **v21:** the story and the sample report load without the analysis engine. No horizontal scroll at 375 px. Keyboard and reduced-motion support.
 * **v22:** every test fraud email is flagged and no ordinary business email in the test set is called fraud. Nothing in the email is opened or fetched.
-* **v23:** with real-shaped session IDs, attacker actions are attributed even when the attacker shares the victim's IP address.
+* **v23:** with real-shaped session IDs, attacker actions are attributed even when the address changes or is missing.
 * **v24:** each new scenario is caught on every held-out seed with no innocent account flagged.
 * **v27:** setup previews what it will schedule and changes nothing until told to.
 * **v29:** the results are published whatever they are.

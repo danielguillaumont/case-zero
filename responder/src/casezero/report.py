@@ -1016,7 +1016,8 @@ pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420
 .limits li {{ margin-bottom:6px; }}
 details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
 table.evidence tr:target td {{ background:var(--hit); }}
-@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} }}
+@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} main {{ padding:20px 14px 60px; }} section {{ padding:18px 14px; }}
+  main table {{ display:block; overflow-x:auto; max-width:100%; }} details, .filters {{ min-width:0; }} .filters select {{ max-width:100%; }} h1 {{ font-size:30px; }} code {{ overflow-wrap:anywhere; }} .cmd {{ flex-wrap:wrap; }} h2 {{ overflow-wrap:anywhere; }} nav.bar {{ gap:8px; padding:8px 12px; }} nav.bar input {{ width:110px; }} nav.bar .links {{ display:none; }} .plain .big {{ font-size:25px; }} }}
 @media print {{ :root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --card:#fff; --bg:#fff; color-scheme:light; }}
   nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
   body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}

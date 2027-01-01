@@ -98,7 +98,7 @@ The report is one offline HTML file, usable by keyboard and screen reader: a ski
 
 ### Nothing to install: the lab in your browser
 
-The [Case Zero site](https://case-zero-nine.vercel.app) ([source](../site/README.md)) runs the same triage inside a browser tab. Pick a demo incident or drop in your own export, and the report appears beside it. The site loads Case Zero's own Python code on Pyodide, so for the same evidence it writes the same case and the same fingerprint as the command line. CI checks that on every change. The page's security policy blocks every outside connection, so evidence never leaves the tab. Each release attaches the site as `case-zero-site.zip`, so you can run the lab on a machine with no network at all:
+The [Case Zero lab](https://case-zero-nine.vercel.app/lab.html) ([source](../site/README.md)) runs the same triage inside a browser tab. Pick a demo incident or drop in your own export, and the report appears beside it. The site loads Case Zero's own Python code on Pyodide, so for the same evidence it writes the same case and the same fingerprint as the command line. CI checks that on every change. The page's security policy blocks every outside connection, so evidence never leaves the tab. Each release attaches the site as `case-zero-site.zip`, so you can run the lab on a machine with no network at all:
 
 ```powershell
 Expand-Archive case-zero-site.zip site; python -m http.server -d site 8000   # then open http://localhost:8000
@@ -644,3 +644,47 @@ Case Zero treats every log line as hostile input; the [threat model](threat-mode
 ## License
 
 Code: [MIT](../LICENSE). Synthetic datasets: [CC0](../datasets/bec-synth-v2/README.md).
+
+
+## New in v30
+
+### Check one email
+
+```bash
+case-zero email suspicious.eml
+case-zero email suspicious.eml --known lab-partners.com   # a domain you really deal with
+pbpaste | case-zero email -                               # pasted text, with less to go on
+```
+
+It prints a ruling, the reasons and what to do. The exit code is 2 when the ruling is "Do not act on this email". Outlook `.msg` files are refused with advice on saving as `.eml`.
+
+### Plain English
+
+`case-zero explain report/` prints the "Start here" part of a report: what happened, and the numbered steps.
+
+### Money already sent
+
+```bash
+case-zero recall --amount 48200 --sent 2026-11-12T09:30 --timezone -05:00 --payee "Lab Partners" --case report
+```
+
+With no options it asks the questions one by one. It writes `1-call-your-bank.txt`, `2-recall-request.txt` and `3-police-report.md`. With `--case` the request quotes what the logs prove. Leave account numbers out: they are filled in by hand.
+
+### Autopilot
+
+```bash
+case-zero autopilot setup ~/exports --every week --on mon --at 07:00           # shows the task, changes nothing
+case-zero autopilot setup ~/exports --every week --on mon --at 07:00 --apply   # adds it
+case-zero autopilot run                                                        # once, now
+case-zero autopilot remove
+```
+
+Each run writes `digest.html` and `digest.txt` in `~/case-zero-autopilot`. Exit codes: 0 quiet, 1 act today, 3 the check could not see everything. Case Zero reads what your export job leaves in the folder; for Microsoft 365 it does not sign in by itself on a schedule.
+
+### One stolen session, and Microsoft Graph activity
+
+Triage reads `MicrosoftGraphActivityLogs` exports from Log Analytics or diagnostic settings. Where records carry a session or token ID, the report adds "One stolen session, end to end": every action done with it, including those that show no address.
+
+### Practice and grading
+
+`case-zero spot` plays the case of the day. `case-zero scorecard` shows accuracy with each log missing. To grade on your own closed incidents, write a CSV with the columns `evidence` (a folder or ZIP) and `compromised` (addresses, `;` between them, empty when nobody was), then run `case-zero scorecard --labels incidents.csv`.

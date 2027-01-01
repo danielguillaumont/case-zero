@@ -823,7 +823,7 @@ def _cmd_spot(args: argparse.Namespace) -> int:
         return 2
     print(f"Case of the day, {day.isoformat()}\n")
     try:
-        spot.play(spot.puzzle(spot.number_for(day, 365)))
+        spot.play(spot.puzzle(spot.number_for(day, spot.CASES)))
     except (EOFError, KeyboardInterrupt):
         print()
     return 0

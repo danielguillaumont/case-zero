@@ -5,215 +5,171 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Case Zero: was this mailbox compromised?</title>
-<meta name="description" content="The first responder for business email compromise on Microsoft 365, Google Workspace and Okta. The answer, the evidence and the report in five minutes, offline or in your browser.">
+<title>Case Zero: the detective for hacked email</title>
+<meta name="description" content="Someone got into a company's email. Case Zero works out how they got in, what they did and what to do now, in words anyone can follow. Free, private, and you can try it on this page.">
 <meta name="theme-color" content="#0e0e0c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<a class="skip" href="#lab">Skip to the lab</a>
+<a class="skip" href="#solve">Skip to the demo</a>
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="mark" viewBox="8 10 50 46"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/><path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" stroke-linecap="round"/></symbol>
 </svg>
 
-<div class="tape" aria-hidden="true"><span>Case Zero</span><span>Business email compromise</span><span>First responder</span><span>v__CASE_ZERO_VERSION__</span><span>Offline by design</span></div>
 <header class="nav">
   <a class="brand" href="#top" aria-label="Case Zero home"><svg aria-hidden="true"><use href="#mark"/></svg><span>Case Zero</span></a>
   <nav aria-label="Sections">
-    <a href="#lab"><i>01</i>Lab</a>
-    <a href="#finds"><i>02</i>Answers</a>
-    <a href="#playbook"><i>03</i>2026 playbook</a>
-    <a href="#proof"><i>04</i>Proof</a>
-    <a href="#install"><i>05</i>Install</a>
+    <a href="#solve">See it work</a>
+    <a href="#game">Play</a>
+    <a href="#email">Check an email</a>
+    <a href="lab.html">For experts</a>
     <a class="gh" href="https://github.com/danielguillaumont/case-zero">GitHub</a>
   </nav>
 </header>
 
 <main id="top">
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero-copy">
-    <p class="label">File 00 · Business email compromise</p>
-    <h1 id="hero-title">Was this mailbox <mark>compromised?</mark></h1>
-    <p class="lede">Point Case Zero at a Microsoft 365, Google Workspace or Okta log export. In minutes it tells you whether the account was taken over, how the attacker got past MFA, what they set up to stay, what they read and sent, and whether they are still in. Every answer cites the log record it rests on.</p>
+<section class="open" aria-labelledby="open-title">
+  <div class="open-copy">
+    <h1 id="open-title"><mark>One email</mark> can empty a company's bank account.</h1>
+    <p class="lede">Case Zero is a detective for hacked email. Give it the records and it tells you how they got in, what they did and what to do now. In plain words, in seconds.</p>
     <div class="cta">
-      <a class="btn primary" href="#lab" data-run-demo>Run a demo incident <span aria-hidden="true">→</span></a>
-      <a class="btn" href="#lab">Triage your own export</a>
-      <a class="btn link" href="https://github.com/danielguillaumont/case-zero/releases/latest">Download v__CASE_ZERO_VERSION__</a>
+      <a class="btn primary" href="#solve">Watch it solve a case <span aria-hidden="true">↓</span></a>
+      <a class="btn" href="#game">Can you spot the hacker?</a>
     </div>
   </div>
-
-  <figure class="exhibit" aria-labelledby="exhibit-cap">
-    <div class="exhibit-head"><span>Exhibit 0</span><span>Demo tenant · aitm · seed 7</span></div>
-    <p class="who">quinn.larsen@northwind-dental.example</p>
-    <p class="stamp">Compromised <small>confirmed</small></p>
-    <dl>
-      <div><dt>Way in</dt><dd>Adversary-in-the-middle phishing. MFA was satisfied by a stolen session token, so a password reset alone will not remove the attacker.</dd></div>
-      <div><dt>Stayed by</dt><dd>Inbox rule <code>.</code> moving mail about <em>invoice, payment, wire, bank</em> to RSS Feeds and marking it read.</dd></div>
-      <div><dt>Still in?</dt><dd>Assume yes. No reset, session revocation or rule removal after the last attacker activity.</dd></div>
-      <div><dt>Root cause</dt><dd>Phishing-resistant MFA was required only for administrators.</dd></div>
-    </dl>
-    <figcaption id="exhibit-cap"><span>ual:1a7f31102914f96f</span><span>entra_signin:bc97eac90856f2fd</span><span>case 5f43d2e5…6591e9</span></figcaption>
+  <figure class="letter">
+    <div class="letter-head"><p><b>Dana, Lab Partners</b></p><p class="addr">billing@<i class="hit" data-n="1">lab-partnres</i>.example</p></div>
+    <p>Hi Quinn,</p>
+    <p><i class="hit" data-n="2">Our bank details have changed.</i> Please send the $48,200 to the new account <i class="hit" data-n="3">today</i>.</p>
+    <p>I'm in meetings and <i class="hit" data-n="4">can't take calls</i>.</p>
+    <p>Thanks, Dana</p>
+    <p class="verdict-stamp" aria-label="Fraud">Fraud</p>
+    <figcaption>
+      <ol><li>Two letters are swapped. It isn't the supplier.</li><li>The oldest trick: a new bank account.</li><li>Pressure, so you don't check.</li><li>A phone call would expose it.</li></ol>
+    </figcaption>
   </figure>
 </section>
 
-<div class="scale" aria-hidden="true"></div>
-
-<section class="facts" aria-label="At a glance">
-  <div><b>0</b><span>innocent accounts flagged on any held-out board</span></div>
-  <div><b>100%</b><span>of victims caught on every held-out board, evasive attacker included</span></div>
-  <div><b>19</b><span>attack scenarios, 2026 playbook included</span></div>
-  <div><b>0</b><span>runtime dependencies, and nothing leaves the machine</span></div>
-</section>
-
-<section id="lab" class="lab" aria-labelledby="lab-title">
-  <header class="section-head">
-    <p class="num">01</p>
-    <h2 id="lab-title">The lab. Real triage, in this tab.</h2>
-    <p>The same Case Zero you would run from a terminal, compiled to WebAssembly with Pyodide. Same case, same fingerprint. The page's security policy blocks every outside connection, so evidence never leaves this browser tab.</p>
-  </header>
-  <div class="lab-grid">
-    <div class="console">
-      <div class="tabs" role="tablist" aria-label="Choose what to triage">
-        <button role="tab" id="tab-demo" aria-selected="true" aria-controls="pane-demo">Demo incident</button>
-        <button role="tab" id="tab-own" aria-selected="false" aria-controls="pane-own" tabindex="-1">Your evidence</button>
-      </div>
-      <div role="tabpanel" id="pane-demo" aria-labelledby="tab-demo">
-        <label for="scenario">An attack hidden in two weeks of normal activity</label>
-        <select id="scenario">
-          <option value="consentfix">ConsentFix: Azure CLI link pasted into a phish</option>
-          <option value="helpdesk_vishing">Help desk reset after a fake IT Teams chat</option>
-          <option value="aitm" selected>Adversary-in-the-middle session theft</option>
-          <option value="device_code">Device code phishing</option>
-          <option value="mfa_fatigue">MFA fatigue</option>
-          <option value="oauth_consent">Illicit OAuth consent</option>
-          <option value="device_registration">Rogue device registration</option>
-          <option value="mailflow_backdoor">Mail-flow backdoor and audit off</option>
-          <option value="aitm_spread">AiTM spreading to a second account</option>
-          <option value="okta_push">Okta push fatigue</option>
-          <option value="gws_aitm">Google Workspace AiTM</option>
-          <option value="vendor_fraud">Vendor impersonation (no account taken)</option>
-        </select>
-        <button class="btn primary wide" id="run-demo">Generate and triage</button>
-        <p class="hint">The tenant is synthetic and uses documentation addresses only.</p>
-      </div>
-      <div role="tabpanel" id="pane-own" aria-labelledby="tab-own" hidden>
-        <label class="drop" id="drop" for="files">
-          <strong>Drop a .zip or a folder of exports</strong>
-          <span>Unified Audit Log, Entra sign-in and audit logs, Google or Okta exports, as Microsoft-Extractor-Suite or the portals write them.</span>
-          <input type="file" id="files" multiple>
-        </label>
-        <button class="btn wide" id="pick-folder" type="button">Choose a folder instead</button>
-        <p class="hint"><b>Stays here.</b> Files are read into this tab's memory and analyzed there. Close the tab and they are gone.</p>
-      </div>
-      <div class="status" id="status" role="status" aria-live="polite">Loading the analysis engine…</div>
-      <div class="verdict" id="verdict" hidden></div>
-      <div class="downloads" id="downloads" hidden>
-        <a class="btn small" id="dl-report" download="report.html">report.html</a>
-        <a class="btn small" id="dl-case" download="case.json">case.json</a>
-      </div>
-    </div>
-    <div class="viewer">
-      <div class="viewer-bar"><span class="rec" aria-hidden="true"></span><span id="viewer-title">report.html</span><span class="sandboxed">sandboxed · no network</span></div>
-      <iframe id="report" title="Incident report" sandbox="allow-scripts allow-popups" referrerpolicy="no-referrer"></iframe>
-      <div class="placeholder" id="placeholder">
-        <svg aria-hidden="true"><use href="#mark"/></svg>
-        <p>The incident report lands here: the verdict, the attack timeline, every finding with the log record behind it, containment steps and draft letters.</p>
-      </div>
-    </div>
+<section class="stakes" aria-label="Why it matters">
+  <p class="huge">$3 billion</p>
+  <div>
+    <p>That is what Americans reported losing to this kind of fraud in 2025, in <a href="https://www.adamsandreese.com/the-ledger/fbi-releases-2025-internet-crime-report-key-takeaways-for-the-payments-industry">24,768 complaints to the FBI</a>.</p>
+    <p>A criminal gets into one mailbox, reads quietly, then writes as that person: <em>please pay this account instead</em>. Most small companies have nobody to call who can tell them what happened. Case Zero is for them.</p>
   </div>
 </section>
 
-<section id="finds" class="finds" aria-labelledby="finds-title">
-  <header class="section-head">
-    <p class="num">02</p>
-    <h2 id="finds-title">The six questions everyone asks in the first hour.</h2>
-    <p>The business owner, the insurer and the incident response firm all start here. Case Zero answers each one from the logs, and shows its work.</p>
-  </header>
-  <ol class="questions">
-    <li><h3>How did they get in?</h3><p>Adversary-in-the-middle session theft, device code phishing, MFA fatigue, password spray, illicit OAuth consent, ConsentFix and help desk resets, with how MFA was bypassed in plain words.</p></li>
-    <li><h3>What did they set up to stay?</h3><p>Hidden inbox rules, forwarding, OAuth apps and secrets, rogue devices, swapped MFA methods, mail-flow connectors, backdoor admins, and audit switched off.</p></li>
-    <li><h3>What did they read and send?</h3><p>Mailbox reads and downloads from attacker infrastructure, payment-change emails and sharing links, each tied to the session that made it.</p></li>
-    <li><h3>Who else was hit?</h3><p>The phishing page and everyone who got that email, look-alike domains, other accounts reached from the same infrastructure, and who to call before the money is gone.</p></li>
-    <li><h3>What do I do now?</h3><p>A reviewed containment pack that runs as a dry run first, draft letters in four languages, an insurer summary, and a check that proves the cleanup worked.</p></li>
-    <li><h3>Will it stand up?</h3><p>Every finding cites the file, line and SHA-256 of its record. Add a signed chain-of-custody bundle and a hash-chained case journal that shows any edit.</p></li>
-  </ol>
-</section>
-
-<section id="playbook" class="playbook" aria-labelledby="playbook-title">
-  <header class="section-head">
-    <p class="num">03</p>
-    <h2 id="playbook-title">Reads the 2026 attacker playbook.</h2>
-    <p>In the intrusions that made the news this year, there was no fake login page.</p>
-  </header>
-  <div class="trio">
-    <article><p class="tag">ConsentFix</p><h3>The victim signs in on Microsoft's real page.</h3><p>Then pastes the resulting link into the phish. Microsoft's own apps skip the consent prompt. Case Zero spots a developer tool used by someone who never uses one, its token then acting from somewhere new.</p></article>
-    <article><p class="tag">Help desk</p><h3>The help desk hands over the account.</h3><p>A caller poses as the employee and gets the password and MFA reset. Case Zero ties the reset to the sign-in and the new phone that follow from a network the user has never used.</p></article>
-    <article><p class="tag">Teams</p><h3>"IT Help Desk" from another tenant.</h3><p>A one-to-one chat from outside the organization. Everyone it reached is listed, and those who only got the chat are marked possible, not compromised.</p></article>
-  </div>
-</section>
-
-<section id="proof" class="proof" aria-labelledby="proof-title">
-  <header class="section-head">
-    <p class="num">04</p>
-    <h2 id="proof-title">Measured, not claimed.</h2>
-    <p>Every change is graded on seeds no test uses. Attacker addresses, tools, timing and names are redrawn each time.</p>
-  </header>
-  <div class="proof-grid">
-    <div class="ledger">
-      <table>
-        <caption>Held-out scoreboards</caption>
-        <thead><tr><th scope="col">Board</th><th scope="col">Victims caught</th><th scope="col">Precision</th><th scope="col">Innocent accounts</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Standard <small>100 seeds per scenario</small></th><td>100%</td><td>99.9%</td><td class="zero">0</td></tr>
-          <tr><th scope="row">Noisy tenants <small>50 seeds</small></th><td>100%</td><td>99.9%</td><td class="zero">0</td></tr>
-          <tr><th scope="row">Evasive attacker <small>100 seeds</small></th><td>100%</td><td>99.9%</td><td class="zero">0</td></tr>
-        </tbody>
-      </table>
-      <p class="note">On the evasive board the attacker connects from a home address in the victim's country, uses the victim's own browser, and works office hours.</p>
+<section id="solve" class="solve" aria-labelledby="solve-title">
+  <h2 id="solve-title">From this, to an answer</h2>
+  <p class="sub">A small dental office thinks an account was hacked. All they have is <b><span id="n-events">1,600</span> lines</b> like the ones on the left.</p>
+  <div class="bench">
+    <div class="raw" id="raw-box">
+      <p class="pane-head">What the computer recorded</p>
+      <pre id="raw" tabindex="0" aria-label="Raw log records, hard to read on purpose"></pre>
+      <div class="scan" aria-hidden="true"></div>
     </div>
-    <div class="hardening">
-      <h3>Built to be attacked</h3>
-      <ul>
-        <li>Log content is treated as hostile. Text aimed at AI assistants, hidden characters and terminal escapes are neutralized and flagged.</li>
-        <li>Every reader and output is fuzzed in CI. Every crash the fuzzer finds becomes a test.</li>
-        <li>Reproducible builds with provenance attestations, checksums and a bill of materials.</li>
-        <li>Sigma rules run exactly or are refused by name. Nothing is approximated.</li>
-        <li>More than 1,000 tests on Linux and Windows, on every change.</li>
-      </ul>
+    <div class="answer" id="answer" aria-live="polite">
+      <p class="pane-head">What Case Zero says</p>
+      <div id="answer-body"><p class="waiting">Loading the case…</p></div>
     </div>
   </div>
-  <ul class="works" aria-label="Works with">
-    <li>Microsoft 365</li><li>Entra ID</li><li>Google Workspace</li><li>Okta</li><li>Sigma</li><li>MISP</li><li>TheHive</li><li>DFIR-IRIS</li><li>STIX 2.1</li><li>ATT&amp;CK</li>
-  </ul>
+  <div class="cta">
+    <button class="btn primary" id="solve-again" type="button">Solve it again</button>
+    <a class="btn" href="sample-report.html" target="_blank" rel="noopener">Open the full report</a>
+  </div>
+  <p class="fine">The people are made up. The answer isn't: this page shows what Case Zero itself wrote about this case, word for word.</p>
 </section>
 
-<section id="install" class="install" aria-labelledby="install-title">
-  <header class="section-head">
-    <p class="num">05</p>
-    <h2 id="install-title">Take it to the incident.</h2>
-    <p>One file. No installer, no account, no cloud. It runs on a locked-down technician laptop.</p>
-  </header>
-  <div class="install-grid">
-    <div class="term"><p class="term-head">Windows</p><pre><code><b>&gt;</b> .\case-zero.exe demo
-<b>&gt;</b> .\case-zero.exe collect --out case
-<b>&gt;</b> .\case-zero.exe triage case\evidence</code></pre></div>
-    <div class="term"><p class="term-head">Any OS · Python 3.12+</p><pre><code><b>$</b> python case-zero.pyz demo
-<b>$</b> python case-zero.pyz triage export.zip</code></pre></div>
-    <div class="term"><p class="term-head">Verify the download</p><pre><code><b>$</b> gh attestation verify case-zero.exe \
-    --repo danielguillaumont/case-zero
-<b>$</b> sha256sum -c SHA256SUMS</code></pre></div>
+<section id="game" class="game" aria-labelledby="game-title">
+  <h2 id="game-title">Can you spot the hacker?</h2>
+  <p class="sub" id="game-intro">Someone else was in this person's email this week. Three of these eight things were the hacker. Tap the three.</p>
+  <div class="game-box">
+    <div class="game-bar"><span id="game-label">Case of the day</span><span id="game-clock" aria-hidden="true">0:00</span></div>
+    <ol id="rows" class="rows"></ol>
+    <div class="game-foot">
+      <button class="btn primary" id="check" type="button" disabled>Pick three</button>
+      <p id="game-result" role="status" aria-live="polite"></p>
+    </div>
+    <div class="after" id="after" hidden>
+      <p id="lesson"></p>
+      <button class="btn small" id="share" type="button">Copy my result</button>
+      <button class="btn small" id="another" type="button">Play another</button>
+    </div>
   </div>
-  <p class="install-cta"><a class="btn primary" href="https://github.com/danielguillaumont/case-zero/releases/latest">Get the latest release <span aria-hidden="true">→</span></a></p>
+  <p class="fine">A new case every day, the same one for everyone. Teams can use it for training: <code>case-zero spot</code>.</p>
+</section>
+
+<section id="email" class="email" aria-labelledby="email-title">
+  <h2 id="email-title">Is this email real?</h2>
+  <p class="sub">Try one of these, or your own. It is checked here in your browser and never leaves it.</p>
+  <div class="mail-grid">
+    <div>
+      <div class="chips" id="samples" role="group" aria-label="Example emails"></div>
+      <label for="paste">The email</label>
+      <textarea id="paste" rows="11" spellcheck="false" placeholder="Paste the text of an email here"></textarea>
+      <div class="cta">
+        <button class="btn primary" id="check-email" type="button">Check it</button>
+        <label class="btn file" for="eml">Open a saved email<input type="file" id="eml" accept=".eml,message/rfc822"></label>
+      </div>
+      <p class="hint" id="email-note">A saved email (.eml) gives a better answer than pasted text, because it shows who really sent it.</p>
+    </div>
+    <div class="ruling" id="ruling" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="paid" class="paid" aria-labelledby="paid-title">
+  <h2 id="paid-title">Already paid? Move fast.</h2>
+  <p class="sub">When the FBI's recovery team was asked quickly enough in 2025, it <a href="https://www.ic3.gov/Outreach/Brochures/IC3-FFKC_Domestic.pdf">froze 61% of the money</a>. Fill this in and read the script to your bank.</p>
+  <div class="paid-grid">
+    <form id="recall">
+      <div class="pair"><div><label for="r-amount">How much</label><input id="r-amount" inputmode="decimal" placeholder="48200.00" required></div>
+      <div class="narrow"><label for="r-currency">Currency</label><select id="r-currency"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option></select></div></div>
+      <label for="r-sent">When it was sent</label><input id="r-sent" type="datetime-local" required>
+      <label for="r-country">Where you are</label><select id="r-country"><option value="us">United States</option><option value="ca">Canada</option><option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select>
+      <label for="r-bank">Your bank (optional)</label><input id="r-bank" autocomplete="off">
+      <label for="r-payee">Name it was paid to (optional)</label><input id="r-payee" autocomplete="off">
+      <button class="btn primary" type="submit">Write my script</button>
+      <p class="hint">Don't type account numbers. Nothing you type leaves this page.</p>
+    </form>
+    <div class="script" id="script" role="status" aria-live="polite"><p class="waiting">Your script appears here: who to call, what to say and how long you have.</p></div>
+  </div>
+</section>
+
+<section class="why" aria-labelledby="why-title">
+  <h2 id="why-title">Why trust it?</h2>
+  <div class="reasons">
+    <div><h3>It shows its work</h3><p>Every sentence links to the record behind it. If the records can't answer a question, it says so.</p></div>
+    <div><h3>It keeps your secrets</h3><p>It runs on your own computer, even with the internet unplugged. There is no account and nothing to sign up for.</p></div>
+    <div><h3>It doesn't touch anything</h3><p>It reads and advises. A person makes every change.</p></div>
+    <div><h3>It is tested in public</h3><p>It is graded on made-up break-ins it has never seen. It is graded again with half of the records missing, and the misses are published too.</p></div>
+  </div>
+  <div class="board" id="board-box"><!--BOARD--></div>
+</section>
+
+<section class="builder" aria-labelledby="builder-title">
+  <h2 id="builder-title">For the technical reader</h2>
+  <p class="sub">A digital forensics engine in pure Python, with no dependencies. The same code runs as a command line tool, a Windows program, a local app and this website.</p>
+  <dl class="specs">
+    <div><dt>__SCENARIOS__</dt><dd>kinds of attack it is tested on</dd></div>
+    <div><dt>__TESTS__+</dt><dd>automated tests on every change</dd></div>
+    <div><dt>0</dt><dd>outside packages needed to run it</dd></div>
+    <div><dt>4</dt><dd>platforms: Microsoft 365, Entra ID, Google Workspace and Okta</dd></div>
+  </dl>
+  <div class="cta">
+    <a class="btn primary" href="lab.html">Open the lab</a>
+    <a class="btn" href="https://github.com/danielguillaumont/case-zero">Read the code</a>
+    <a class="btn" href="https://github.com/danielguillaumont/case-zero/releases/latest">Download it</a>
+  </div>
 </section>
 </main>
 
 <footer>
   <div class="foot-brand"><svg aria-hidden="true"><use href="#mark"/></svg><span>Case Zero</span></div>
-  <p>Built by Daniel Guillaumont. MIT licensed. <a href="https://github.com/danielguillaumont/case-zero">Source on GitHub</a>.</p>
-  <p class="small">This page runs Case Zero __CASE_ZERO_VERSION__ on Pyodide. Its <a href="build.json">build record</a> lists the exact versions and the SHA-256 of the code it loads.</p>
+  <p>Built by Daniel Guillaumont. Free and open source (MIT). <a href="https://github.com/danielguillaumont/case-zero">Source on GitHub</a>.</p>
+  <p class="small">Version __CASE_ZERO_VERSION__. Every person, company and address in the examples is made up. Case Zero gives guidance, not legal advice.</p>
 </footer>
-<script type="module" src="app.js"></script>
+<script type="module" src="home.js"></script>
 </body>
 </html>

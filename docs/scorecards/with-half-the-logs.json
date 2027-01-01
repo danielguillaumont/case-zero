@@ -1,0 +1,122 @@
+{
+  "kind": "degraded",
+  "incidents": 380,
+  "seeds": [
+    1001,
+    1020
+  ],
+  "scenarios": 19,
+  "board": [
+    {
+      "cut": "complete",
+      "logs": "Every log",
+      "victims": 340,
+      "caught": 340,
+      "noticed": 340,
+      "false_accounts": 0,
+      "detection_rate": 1.0,
+      "missed": {}
+    },
+    {
+      "cut": "week",
+      "logs": "Only the last 7 days of sign-ins (free Entra ID)",
+      "victims": 340,
+      "caught": 335,
+      "noticed": 335,
+      "false_accounts": 0,
+      "detection_rate": 0.9853,
+      "missed": {
+        "app_secret": 5
+      }
+    },
+    {
+      "cut": "no_reads",
+      "logs": "No mailbox-read records",
+      "victims": 340,
+      "caught": 340,
+      "noticed": 340,
+      "false_accounts": 0,
+      "detection_rate": 1.0,
+      "missed": {}
+    },
+    {
+      "cut": "no_trace",
+      "logs": "No message trace",
+      "victims": 340,
+      "caught": 340,
+      "noticed": 340,
+      "false_accounts": 0,
+      "detection_rate": 1.0,
+      "missed": {}
+    },
+    {
+      "cut": "no_directory",
+      "logs": "No Entra audit log",
+      "victims": 340,
+      "caught": 337,
+      "noticed": 340,
+      "false_accounts": 0,
+      "detection_rate": 0.9912,
+      "missed": {
+        "app_persistence": 3
+      }
+    },
+    {
+      "cut": "no_graph",
+      "logs": "No Microsoft Graph activity",
+      "victims": 340,
+      "caught": 340,
+      "noticed": 340,
+      "false_accounts": 0,
+      "detection_rate": 1.0,
+      "missed": {}
+    },
+    {
+      "cut": "no_signins",
+      "logs": "No sign-in logs",
+      "victims": 340,
+      "caught": 320,
+      "noticed": 320,
+      "false_accounts": 0,
+      "detection_rate": 0.9412,
+      "missed": {
+        "app_secret": 20
+      }
+    },
+    {
+      "cut": "no_ual",
+      "logs": "No Unified Audit Log",
+      "victims": 340,
+      "caught": 312,
+      "noticed": 333,
+      "false_accounts": 0,
+      "detection_rate": 0.9176,
+      "missed": {
+        "aitm_spread": 23,
+        "aitm": 2,
+        "payroll_diversion": 2,
+        "mass_phish": 1
+      }
+    },
+    {
+      "cut": "only_signins",
+      "logs": "Sign-in logs and nothing else",
+      "victims": 340,
+      "caught": 267,
+      "noticed": 293,
+      "false_accounts": 0,
+      "detection_rate": 0.7853,
+      "missed": {
+        "aitm_spread": 23,
+        "oauth_consent": 20,
+        "dormant_rule": 20,
+        "app_persistence": 3,
+        "aitm": 2,
+        "payroll_diversion": 2,
+        "mailflow_backdoor": 1,
+        "helpdesk_vishing": 1,
+        "mass_phish": 1
+      }
+    }
+  ]
+}

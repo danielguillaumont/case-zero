@@ -110,6 +110,11 @@ def test_foreign_payments_mention_the_rapid_response_program():
     assert not any("Rapid Response" in s for s in recall.build(paid(payee_country="United States"), NOW)["script"])
 
 
+def test_the_bank_reads_the_payers_own_time():
+    pack = recall.build(paid(sent="2026-11-12T09:30", zone="-05:00"), NOW)
+    assert "2026-11-12 09:30 (UTC-05:00)" in pack["request"] and pack["clock"]["hours_left"] == 52
+
+
 def test_the_case_supports_the_request(cases):
     with_case = recall.build(paid(), NOW, case=cases["aitm"])["request"]
     assert "Our mail logs show" in with_case and "unauthorized access from" in with_case

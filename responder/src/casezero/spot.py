@@ -20,6 +20,7 @@ EPOCH = date(2027, 1, 1)
 LOCAL = timedelta(hours=-5)  # the practice is in Toronto; the whole synthetic window falls in standard time
 SCENARIOS = ("aitm", "session_theft", "mfa_fatigue", "payroll_diversion", "device_code")
 ROWS, BAD = 8, 3
+CASES = 120  # then they repeat
 COUNTRY = {"CA": "Canada", "US": "the United States", "NL": "the Netherlands", "BR": "Brazil", "NG": "Nigeria", "RO": "Romania", "DE": "Germany",
            "GB": "the United Kingdom", "FR": "France", "RU": "Russia", "SG": "Singapore", "VN": "Vietnam", "BG": "Bulgaria", "IN": "India", "UA": "Ukraine", "PL": "Poland", "SE": "Sweden", "HK": "Hong Kong", "TR": "Turkey", "LT": "Lithuania",
            "MD": "Moldova", "ID": "Indonesia", "ZA": "South Africa", "KR": "South Korea", "JP": "Japan", "CH": "Switzerland", "FI": "Finland"}
@@ -48,7 +49,7 @@ def _sentence(event: Event) -> tuple[str, str] | None:
         place = f"{d['city']}, {COUNTRY.get(event.country, event.country)}" if d.get("city") and event.country else COUNTRY.get(event.country or "", event.country or "an unknown place")
         if event.success is False:
             return ("denied", f"Sign-in from {place} stopped: the phone prompt was not approved") if d.get("error_code") in (50074, 500121, 50076) else None
-        return "signin", f"Signed in from {place} on {_device(event.user_agent)}"
+        return "signin", f"Signed in from {place} using {_device(event.user_agent)}"
     if op == "New-InboxRule":
         p = d.get("parameters") or {}
         words = (p.get("SubjectOrBodyContainsWords") or "").replace(";", ", ")
