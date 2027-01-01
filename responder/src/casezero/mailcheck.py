@@ -51,13 +51,14 @@ RISKY_FILES = {
 ARCHIVES = ("zip", "rar", "7z", "gz", "tar")
 
 _MONEY_CHANGE = re.compile(
-    r"(?:new|updated?|chang\w+|revised|different|alternative|switch\w*)\W+(?:\w+\W+){0,4}?(?:bank\w*|account (?:details|number|information)|"
-    r"remittance|payment (?:details|instructions)|wire (?:details|instructions)|iban|routing|ach|sort code)"
+    r"(?:new|updated?|chang\w+|revised|different|alternative|switch\w*)\W+(?:\w+\W+){0,4}?(?:bank(?:s|ing)?\b(?! (?:holiday|statement|hours|branch|card|manager))|account (?:details|number|information)|"
+    r"remittance|payment (?:details|instructions)|wir(?:e|ing) (?:details|instructions)|iban|routing|ach|sort code)"
     r"|(?:bank\w*|account (?:details|number|information)|remittance|payment (?:details|instructions)|wiring|wire (?:details|instructions)|iban|routing)"
     r"\W+(?:\w+\W+){0,5}?(?:ha(?:s|ve) (?:been )?(?:chang|updat)\w+|(?:is|are) (?:new|changing)|changed|updated)"
     r"|(?:nouvel\w*|nouveau\w*|chang\w+|modifi\w+)\W+(?:\w+\W+){0,4}?(?:rib|iban|coordonn[ée]es bancaires|compte bancaire)"
     r"|(?:nuev\w+|cambi\w+|actualiz\w+)\W+(?:\w+\W+){0,4}?(?:cuenta bancaria|datos bancarios|iban)"
     r"|(?:neue\w*|ge[äa]nder\w+|aktualisiert\w*)\W+(?:\w+\W+){0,4}?(?:bankverbindung|bankdaten|iban|konto\w*)", re.I)
+_NEGATED = re.compile(r"\b(?:not|never|no|unchanged|hasn'?t|haven'?t|isn'?t|aren'?t|won'?t)\b", re.I)
 _PAYROLL = re.compile(r"(?:change|update|switch|modify)\W+(?:\w+\W+){0,5}?(?:direct deposit|payroll|salary|pay ?check)|"
                       r"(?:direct deposit|payroll|salary)\W+(?:\w+\W+){0,6}?(?:change|update|new account|new bank)", re.I)
 _PAY_NOW = re.compile(r"\b(?:wire|transfer|payment|invoice|remit\w*|pay)\b", re.I)
@@ -67,7 +68,8 @@ _URGENT = re.compile(r"\b(?:urgent\w*|immediately|asap|right away|today|within (
 _SECRET = re.compile(r"\b(?:confidential|keep this (?:between|private|quiet)|don'?t (?:tell|mention|discuss)|do not (?:tell|mention|discuss)|"
                      r"discreet\w*|between us)\b", re.I)
 _NO_CALL = re.compile(r"(?:can'?t|cannot|unable to|not able to|won'?t be able to)\W+(?:\w+\W+){0,3}?(?:talk|call|phone|take calls|speak)|"
-                      r"(?:in|entering) (?:a )?meeting|(?:only|just) (?:reply|respond) (?:by|via|to this) e?-?mail|phone (?:lines? )?(?:is|are) down", re.I)
+                      r"(?:only|just) (?:reply|respond) (?:by|via|to this) e?-?mail|phone (?:lines? )?(?:is|are) down", re.I)
+_BUSY = re.compile(r"(?:in|entering) (?:a )?meetings?\b", re.I)
 _LOGIN = re.compile(r"(?:verify|confirm|validate|update|re-?activate|restore|keep)\W+(?:\w+\W+){0,4}?(?:account|password|identity|mailbox|credentials|access)|"
                     r"(?:sign|log) ?in (?:to|below|here)|password (?:\w+ ){0,3}expir\w+|(?:storage|mailbox) (?:\w+ ){0,3}full|"
                     r"(?:voicemail|voice message|document|file|fax) (?:\w+ ){0,5}(?:waiting|shared|received|ready|review)", re.I)
@@ -232,6 +234,11 @@ def _imitation(host: str, trusted: set[str]) -> tuple[int, str, str] | None:
     return None
 
 
+def _asked(pattern: re.Pattern[str], text: str) -> re.Match[str] | None:
+    """The first match that isn't denied: 'our bank details have not changed' is the opposite of a request."""
+    return next((m for m in pattern.finditer(text) if not _NEGATED.search(m.group(0))), None)
+
+
 def looks_like_message(data: bytes) -> bool:
     head = data[:8000].decode("latin-1")
     return bool(re.search(r"^(from|to|subject|received|date|mime-version|return-path|delivered-to)\s*:", head, re.I | re.M))
@@ -307,8 +314,8 @@ def check(data: bytes, known: tuple[str, ...] = ()) -> dict[str, Any]:
         add(2, "It pretends to be a reply", "The subject starts with 'RE:', but the message isn't part of any earlier conversation.")
 
     # ---- what it wants
-    change = _MONEY_CHANGE.search(text)
-    payroll = _PAYROLL.search(text)
+    change = _asked(_MONEY_CHANGE, text)
+    payroll = _asked(_PAYROLL, text)
     if change:
         add(2, "It changes where money goes", f"\u201c{one_line(change.group(0), 120)}\u201d. This is the single most common line in invoice fraud, and it is sent from real, hacked mailboxes too.")
     if payroll:
@@ -323,6 +330,8 @@ def check(data: bytes, known: tuple[str, ...] = ()) -> dict[str, Any]:
         add(2, "It asks you to keep it quiet", "A request for money that you must not discuss is a classic sign of fraud.")
     if _NO_CALL.search(text) and wants_money:
         add(3 if change or payroll else 2, "It avoids a phone call", "The sender explains in advance why you can't ring them. A call is what would expose them.")
+    elif _BUSY.search(text) and wants_money:
+        add(1, "It says the sender is busy", "'I'm in a meeting' is often true. It is also how fraudsters keep you from calling.")
     if _DEVICE_CODE.search(body + " ".join(u for u, _ in parser.links)) and _CODE.search(text):
         add(3, "It asks you to enter a sign-in code", "Typing someone else's code on Microsoft's or Google's real page signs them in as you. MFA does not stop it.")
     if _PASTE_URL.search(text) and (wants_login or re.search(r"localhost|address bar", text, re.I)):

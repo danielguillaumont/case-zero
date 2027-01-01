@@ -115,3 +115,18 @@ def test_command_line(tmp_path, capsys):
     assert cli.main(["email", str(good), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["message"]["to"] == [f"quinn.larsen@{OWN}"]
     assert cli.main(["email", str(tmp_path / "none.eml")]) == 1
+
+
+@pytest.mark.parametrize("text", [
+    "Our new bank holiday hours are attached.",
+    "Please see the updated bank statement for October.",
+    "Your direct deposit was received. Payroll has not changed.",
+    "Reminder: our bank details have NOT changed.",
+    "Can we move the call? I'm in a meeting until 3. I'll send the invoice after.",
+    "Your verification code is 482913.",
+    "Please scan the QR code on the poster for the lunch menu.",
+    "We have switched to a different payment processor. No action needed.",
+])
+def test_ordinary_mail_that_uses_the_same_words(text):
+    result = check(_mail("A <a@partner.example>", "Hello", text + "\n"))
+    assert result["verdict"] == CLEAR, result["reasons"]
