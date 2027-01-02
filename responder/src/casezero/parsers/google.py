@@ -196,7 +196,7 @@ def _event(base: dict[str, Any], name: str, kind: str | None, params: dict[str, 
     asn = base["asn"]
     try:
         asn = int(asn) if asn not in (None, "") else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         asn = None
     details["asn"] = asn
     return Event(

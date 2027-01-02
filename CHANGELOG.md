@@ -4,6 +4,10 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+### Fixed
+
+- **An impossibly large number in one record stopped the whole case.** It is now read as missing, in every log reader that converts numbers. Found by the fuzzer in CI.
+
 ## [30.0.0] - 2027-01-01
 
 Ten steps, v21 to v30, released together. The theme: someone who has never done this can use it, and it follows attacks that leave no address behind. The plan is in [docs/roadmap/v21-v30-roadmap.md](docs/roadmap/v21-v30-roadmap.md).

@@ -27,7 +27,7 @@ def bounded(value: Any) -> Any:
     """Keep a structure only if it serializes under the detail size cap."""
     try:
         size = len(_ENCODE(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return {"_omitted": "unserializable"}
     if size > MAX_DETAIL_BYTES:
         return {"_omitted": f"{size} bytes exceeds {MAX_DETAIL_BYTES}"}

@@ -57,7 +57,7 @@ def _parse_graph(record: dict[str, Any], provenance: Provenance) -> Event | str:
     error_code = status.get("errorCode")
     try:
         error_code = int(error_code) if error_code is not None else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         error_code = None
     location = record.get("location") if isinstance(record.get("location"), dict) else {}
     device = record.get("deviceDetail") if isinstance(record.get("deviceDetail"), dict) else {}

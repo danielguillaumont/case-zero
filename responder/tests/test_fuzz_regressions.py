@@ -98,3 +98,18 @@ def test_a_last_record_with_no_user_is_not_a_crash_or_a_fix() -> None:
     end = start + timedelta(hours=5)
     assert "Assume yes" in _still_active("quinn@x.example", [sent], [], [sent, other], end, "compromised")["answer"]
     assert "Remediation seen" in _still_active("quinn@x.example", [sent], [], [sent, other, fixed], end, "compromised")["answer"]
+
+
+def test_an_impossibly_large_number_does_not_stop_the_case(tmp_path) -> None:
+    """Seed 254: JSON allows 1e999, which Python reads as infinity and can't turn into a whole number."""
+    import json
+
+    from casezero.synth import generate
+
+    generate("aitm", 1, tmp_path)
+    log = next(p for p in (tmp_path / "evidence").rglob("SignInLogs.json"))
+    before = len(ingest(tmp_path / "evidence").events)
+    data = json.loads(log.read_text(encoding="utf-8"))
+    (data if isinstance(data, list) else data["value"])[0]["status"]["errorCode"] = float("inf")
+    log.write_text(json.dumps(data).replace("Infinity", "1e999"), encoding="utf-8")
+    assert len(ingest(tmp_path / "evidence").events) == before

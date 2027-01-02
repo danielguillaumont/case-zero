@@ -69,7 +69,7 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         return "message trace row without a sender or recipient"
     try:
         size = int(size) if size not in (None, "") else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         size = None
     details = {"recipients": recipients, "subject": subject, "message_id": message_id, "from_ip": from_ip,
                "direction": direction, "size": size,

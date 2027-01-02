@@ -69,7 +69,7 @@ def parse(record: dict[str, Any], provenance: Provenance) -> Event | str:
         return "Graph activity row with a malformed RequestUri"
     try:
         status = int(row.get("responsestatuscode"))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         status = None
     mailbox = re.search(r"/users/([^/?]+)/", uri, re.I)
     method = (clean_str(row.get("requestmethod"), 16) or "?").upper()
