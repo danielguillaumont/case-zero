@@ -4,6 +4,13 @@ All notable changes to Case Zero are recorded here. Versions follow [Semantic Ve
 
 ## [Unreleased]
 
+### Changed
+
+- **A new look, everywhere.** The black and yellow evidence marker is gone. Case Zero is now ink, white and one color: red, which belongs to the intruder and what they did. New logo, type (Mona Sans), website, lab, report, local app and multi-company pages. The reasoning is in [docs/brand/README.md](docs/brand/README.md).
+- **The website opens on a real case.** Every record in two weeks of an office's email is drawn as one line, with the intruder's 95 minutes enlarged below. It comes from the engine when the site is built. Point at a line to read it.
+- **Reports draw the attack to scale.** Below the verdict, each report shows how little of the logs the attack took up, and what happened when. It is left out when the evidence is a single moment.
+- **Reports have a side menu** on wide screens, and carry their own font, so they look the same with no internet.
+
 ## [30.0.0] - 2027-01-01
 
 Ten steps, v21 to v30, released together. The theme: someone who has never done this can use it, and it follows attacks that leave no address behind. The plan is in [docs/roadmap/v21-v30-roadmap.md](docs/roadmap/v21-v30-roadmap.md).

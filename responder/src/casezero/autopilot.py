@@ -204,6 +204,6 @@ def page(result: dict[str, Any]) -> str:
                      + link + (f'<p class="muted">Logs up to {e(row["logs_to"])}</p>' if row.get("logs_to") else "") + "</div>")
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(result["title"])} - Case Zero</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; font-src data:">'
             f'<style>{STYLE}</style></head><body><header>{LOGO}<b>Case Zero</b></header><main><h1>{e(result["title"])}</h1>'
             f'<p class="muted">{e(result["made"])}</p>{"".join(cards)}</main></body></html>')

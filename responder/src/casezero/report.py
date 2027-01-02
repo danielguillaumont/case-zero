@@ -11,8 +11,10 @@ from __future__ import annotations
 import html
 import json
 import re
+from datetime import datetime, timedelta
 from typing import Any
 
+from casezero.brand import DARK, FONT, LIGHT, MARK, TOKENS
 from casezero.detections import OAUTH_GRANTS
 from casezero.safe_text import terminal
 
@@ -104,6 +106,7 @@ def render(case: dict[str, Any]) -> str:
         f'<section class="verdict {_verdict_class(case["verdict"])}">',
         f'<div class="vlabel">Overall verdict</div><div class="vtext">{e(case["verdict_text"])}</div>',
         f'<p>{_overview(case, affected)}</p>',
+        _scope(case, affected),
         '</section>',
         _since_last_run(case),
         _plain(case),
@@ -441,6 +444,91 @@ def _timeline(case: dict[str, Any], affected: list[dict[str, Any]], anchors: dic
         '<ol class="story timeline">', *rows, '</ol>',
         '<p class="none muted" hidden>No step matches these filters.</p>',
         '</section>',
+    ])
+
+
+def _moment(value: str) -> datetime:
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def _length(minutes: float) -> str:
+    if minutes < 1:
+        return "under a minute"
+    days, rest = divmod(round(minutes), 1440)
+    hours, mins = divmod(rest, 60)
+    parts = [f"{n} {unit}{'' if n == 1 else 's'}" for n, unit in ((days, "day"), (hours, "hour"), (mins, "minute")) if n]
+    return " and ".join(parts[:2])
+
+
+def _scope(case: dict[str, Any], affected: list[dict[str, Any]]) -> str:
+    """The attack drawn to scale: every cited record over the whole log, then the attacker's part of it enlarged."""
+    seen = [a for a in affected if a.get("first_attacker_activity") and a.get("last_attacker_activity")][:6]
+    if not seen or not case["scope"]["first_event"] or not case["scope"]["last_event"]:
+        return ""
+    log_start, log_end = _moment(case["scope"]["first_event"]), _moment(case["scope"]["last_event"])
+    start = min(_moment(a["first_attacker_activity"]) for a in seen)
+    end = max(_moment(a["last_attacker_activity"]) for a in seen)
+    log_start, log_end = min(log_start, start), max(log_end, end)
+    whole, active = (log_end - log_start).total_seconds() / 60, (end - start).total_seconds() / 60
+    if whole <= 0 or active <= 0:  # one moment is not a stretch of time, and may only be when the logs were collected
+        return ""
+    addresses = {ip for a in case["accounts"] for ip in a["attacker_ips"]}
+    accused = {ref for a in seen for item in a["storyline"] if item["severity"] in ("high", "medium") for ref in item["evidence"]}
+    records = [(_moment(ev["timestamp"]), ev["user"], ev["ip"] in addresses or ref in accused)
+               for ref, ev in case["evidence"].items() if ev["timestamp"]]
+
+    def ticks(moments: list[datetime], origin: datetime, minutes: float) -> str:
+        spots = {round((m - origin).total_seconds() / 60 / minutes * 1000, 1) for m in moments}
+        return "".join(f"M{x} 2v16" for x in sorted(x for x in spots if 0 <= x <= 1000))
+
+    left = (start - log_start).total_seconds() / 60 / whole * 1000
+    right = max(left + 4, (end - log_start).total_seconds() / 60 / whole * 1000)
+    lanes = []
+    for number, account in enumerate(seen):
+        mine = [(at, theirs) for at, user, theirs in records if user == account["user"]]
+        name = (account["user"] or "account not named").split("@")[0]
+        beam = f'<path class="beam" d="M{left:.1f} 0H{right:.1f}V20H{left:.1f}Z"/>'
+        lanes.append(f'<div class="lane"><span>{e(name)}</span><svg viewBox="0 0 1000 20" height="26" preserveAspectRatio="none">{beam}'
+                     f'<path class="o" d="{ticks([at for at, theirs in mine if not theirs], log_start, whole)}"/>'
+                     f'<path class="x" d="{ticks([at for at, theirs in mine if theirs], log_start, whole)}"/></svg></div>')
+
+    # One short label per moment, placed from the right so that no line runs through an earlier label.
+    moments: dict[str, str] = {}
+    for account in seen:
+        for item in account["storyline"]:
+            at = item["timestamp"]
+            if at and item["severity"] in ("high", "medium") and start <= _moment(at) <= end:
+                moments[at] = min(moments.get(at, item["title"]), item["title"], key=len)
+    notes = sorted((_moment(at), title if len(title) <= 54 else title[:53].rstrip() + "\u2026") for at, title in moments.items())
+    long = active > 1440
+
+    def width(text: str) -> float:  # percent of a typical page width
+        return (len(text) * 6.6 + (104 if long else 58)) / 8.3
+
+    margin = max(active * 0.04, 0.5)
+    origin, span = start - timedelta(minutes=margin), active + 2 * margin
+    for at, title in notes:  # leave room for the last labels
+        ahead = (at - origin).total_seconds() / 60
+        span = max(span, ahead / max(0.3, 1 - width(title) / 100))
+    placed: list[tuple[float, float, int, str]] = []
+    for at, title in reversed(notes):
+        x = (at - origin).total_seconds() / 60 / span * 100
+        under = [row for other, _, row, _ in placed if x <= other < x + width(title)]
+        row = max(under) + 1 if under else 0
+        if row > 4:
+            continue
+        stamp = at.strftime("%d %b %H:%M" if long else "%H:%M")
+        placed.append((x, width(title), row, f'<div style="left:{x:.1f}%;padding-top:{4 + row * 22}px"><time>{stamp}</time>{e(title)}</div>'))
+    labels = "".join(label for _, _, _, label in reversed(placed))
+    height = 62 + 22 * (1 + max((row for _, _, row, _ in placed), default=-1)) + 6
+    theirs = [at for at, user, hit in records if hit and start <= at <= end]
+    return "\n".join([
+        f'<figure class="scope"><figcaption>The logs cover {_length(whole)}. From the intruder\'s first action to the last: <b>{_length(active)}</b>.</figcaption>',
+        f'<div aria-hidden="true"><div class="body ends"><span>{log_start:%d %b %Y}</span><span>{log_end:%d %b %Y}</span></div>', *lanes,
+        f'<div class="body"><svg viewBox="0 0 1000 24" height="24" preserveAspectRatio="none"><path class="beam" d="M{left:.1f} 0H{right:.1f}L1000 24H0Z"/>'
+        f'<path class="edge" d="M{left:.1f} 0 0 24M{right:.1f} 0 1000 24"/></svg>',
+        f'<div class="zoom" style="height:{height}px"><svg viewBox="0 0 1000 20" height="36" preserveAspectRatio="none"><path class="x" d="{ticks(theirs, origin, span)}"/></svg>{labels}</div>',
+        '</div></div></figure>',
     ])
 
 
@@ -904,13 +992,6 @@ def _integrity(case: dict[str, Any]) -> str:
     ])
 
 
-# Evidence marker zero, the Case Zero mark (docs/brand). Inline so the report stays one self-contained file.
-MARK = ('<svg class="mark" viewBox="8 10 50 46" aria-hidden="true"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/>'
-        '<path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" '
-        'stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" '
-        'stroke-linecap="round"/></svg>')
-
-
 def brand(label: str = "") -> str:
     """The logo and, after it, what this page is."""
     return f'<div class="brand">{MARK}<b>Case Zero</b>' + (f' <span>{e(label)}</span>' if label else "") + "</div>"
@@ -920,109 +1001,116 @@ def _head(title: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'">
 <title>{e(title)}</title>
 <style>
-:root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --bg:#f2eee4; --card:#fbf9f4;
-  --red:#b81f18; --orange:#a8430a; --yellow:#7f5700; --green:#1f7a4d; --accent:#6b5000;
-  --chip:#f4e6b0; --hit:#fff0b8; --bad:#f8e1da; --code:#0e0e0c; --codeink:#f2eee4; --marker:#ffc81e; --bar:#0e0e0c; --barink:#f2eee4;
-  --display:"Archivo","Arial Narrow","Roboto Condensed","Liberation Sans Narrow",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:light; }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-theme=light]) {{ --ink:#f2eee4; --muted:#a8a294; --line:#34322b;
-  --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e; --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e;
-  --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715; --code:#000; --bar:#000; color-scheme:dark; }} }}
-:root[data-theme=dark] {{ --ink:#f2eee4; --muted:#a8a294; --line:#34322b; --bg:#0e0e0c; --card:#1a1a17; --red:#ff6b5e;
-  --orange:#ff9b54; --yellow:#ffc81e; --green:#5cc98a; --accent:#ffc81e; --chip:#2e2a17; --hit:#3a3110; --bad:#3b1715;
-  --code:#000; --bar:#000; color-scheme:dark; }}
-html {{ scroll-padding-top:64px; }}
-nav.bar {{ position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:8px 20px;
-  background:var(--bar); color:var(--barink); border-bottom:3px solid var(--marker); }}
-nav.bar .brand {{ white-space:nowrap; }} nav.bar .links {{ display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }}
-nav.bar .links a {{ color:#a8a294; text-decoration:none; font:600 11.5px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; padding:6px 8px; white-space:nowrap; }}
-nav.bar .links a:hover, nav.bar .links a.on {{ color:#0e0e0c; background:var(--marker); }}
-nav.bar input {{ width:260px; max-width:40vw; padding:6px 10px; border:1px solid #34322b; border-radius:0; background:#1a1a17; color:#f2eee4; font:inherit; font-size:13px; }}
-nav.bar button {{ border:1px solid #f2eee4; background:transparent; color:#f2eee4; border-radius:0; padding:5px 9px; cursor:pointer; font:600 11.5px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; }}
-.filters button {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:5px 9px; cursor:pointer; }}
-.brand {{ display:inline-flex; align-items:center; gap:8px; }} .brand .mark {{ width:24px; height:22px; flex:none; }}
-.brand b {{ font:800 17px/1 var(--display); font-stretch:82%; text-transform:uppercase; letter-spacing:.01em; }}
-.filters {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:0 0 14px; font-size:13px; color:var(--muted); }}
-.filters select {{ max-width:280px; margin-left:4px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--ink); font:inherit; }}
-.filters .count {{ margin-left:auto; }}
-.story .anchor {{ margin-left:6px; color:var(--line); text-decoration:none; }} .story li:hover .anchor {{ color:var(--accent); }}
-.story a.who {{ font-size:12px; color:var(--muted); margin-left:6px; }}
-.story li:target {{ background:var(--hit); border-radius:6px; }}
-[hidden], .gone {{ display:none !important; }}
-.wb-scroll {{ overflow-x:auto; max-height:70vh; overflow-y:auto; }}
-table.workbench td {{ white-space:nowrap; font-size:13px; }}
-button.pv {{ font:inherit; font-size:12px; border:1px solid var(--line, #e3e6eb); background:transparent; color:inherit; border-radius:4px; padding:1px 6px; cursor:pointer; }}
-button.pv:hover {{ border-color:var(--accent); }}
-button.chip {{ font:inherit; font-size:12px; margin:0 4px; border-radius:10px; border:1px solid var(--accent); background:transparent; color:inherit; cursor:pointer; padding:1px 8px; }}
+{FONT}
+{TOKENS}:root[data-theme=dark] {{ {DARK} }}
+html {{ scroll-padding-top:72px; }}
 * {{ box-sizing:border-box; }}
-:focus-visible {{ outline:3px solid var(--marker); outline-offset:2px; }}
-a.skip {{ position:absolute; left:8px; top:-48px; z-index:20; background:var(--card); color:var(--ink); padding:8px 12px; border:2px solid var(--accent); border-radius:6px; }}
+body {{ margin:0; background:var(--card); color:var(--text); font:400 15.5px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }}
+::selection {{ background:var(--ink); color:var(--card); }}
+:focus-visible {{ outline:2px solid var(--focus); outline-offset:2px; border-radius:3px; }}
+[hidden], .gone {{ display:none !important; }}
+a {{ color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px; }}
+b, strong {{ font-weight:600; color:var(--ink); }}
+a.skip {{ position:absolute; left:8px; top:-60px; z-index:20; background:var(--card); color:var(--ink); padding:9px 14px; border:1px solid var(--ink); border-radius:7px; }}
 a.skip:focus {{ top:8px; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ scroll-behavior:auto !important; transition:none !important; animation:none !important; }} }}
-body {{ margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }}
-::selection {{ background:var(--marker); color:#0e0e0c; }}
-a {{ color:var(--accent); text-underline-offset:3px; }}
-main {{ max-width:1040px; margin:0 auto; padding:32px 24px 80px; }}
-h1 {{ font:850 40px/1 var(--display); font-stretch:75%; text-transform:uppercase; letter-spacing:-.005em; margin:14px 0 8px; overflow-wrap:anywhere; }}
-h2 {{ font:850 25px/1.05 var(--display); font-stretch:78%; text-transform:uppercase; margin:0 0 14px; padding-top:10px; border-top:3px solid var(--marker); display:inline-block; }}
-h3 {{ font:600 12px/1.3 var(--mono); margin:24px 0 8px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); }}
-section {{ background:var(--card); border:1px solid var(--line); border-radius:0; padding:24px; margin:16px 0; }}
-.top {{ padding:8px 0 4px; }} .top .brand .mark {{ width:30px; height:28px; }} .top .brand b {{ font-size:21px; }}
-.brand span {{ font:600 11.5px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }}
-.muted {{ color:var(--muted); font-size:13px; }}
-.verdict, .since {{ border-left:6px solid; }} .vlabel {{ font:600 11.5px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--muted); }}
-.vtext {{ display:inline-block; font:850 32px/1 var(--display); font-stretch:75%; text-transform:uppercase; margin:8px 0 12px; padding:6px 10px 5px; border:3px solid currentColor; }}
-.v-red {{ border-color:var(--red); }} .v-red .vtext, .pill.v-red {{ color:var(--red); }}
-.v-orange {{ border-color:var(--orange); }} .v-orange .vtext, .pill.v-orange {{ color:var(--orange); }}
-.conf {{ font-size:12px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }}
-.v-yellow {{ border-color:var(--yellow); }} .v-yellow .vtext, .pill.v-yellow {{ color:var(--yellow); }}
-.v-green {{ border-color:var(--green); }} .v-green .vtext, .pill.v-green {{ color:var(--green); }}
-.lead {{ font-size:17px; font-weight:600; }}
-.pill {{ font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.06em; border:1.5px solid currentColor; border-radius:0; padding:2px 8px; margin-left:8px; vertical-align:middle; }}
-.qas {{ display:grid; gap:0; border:1px solid var(--line); border-radius:0; overflow:hidden; }}
-.qa {{ display:grid; grid-template-columns:240px 1fr; border-top:1px solid var(--line); }} .qa:first-child {{ border-top:0; }}
-.q {{ background:var(--bg); padding:12px 14px; font-weight:600; }} .a {{ padding:12px 14px; }}
-.evrow {{ margin-top:6px; }} a.ev {{ font:12px var(--mono); color:var(--ink); background:var(--chip); border-radius:0; padding:1px 5px; text-decoration:none; border-bottom:1px solid var(--accent); }}
-.story {{ list-style:none; padding:0; margin:0; border-left:2px solid var(--line); }}
-.story li {{ position:relative; display:grid; grid-template-columns:170px 1fr; gap:12px; padding:10px 0 10px 18px; }}
-.story li::before {{ content:""; position:absolute; left:-7px; top:16px; width:12px; height:12px; background:var(--muted); }}
-.story li.sev-high::before {{ background:var(--red); }} .story li.sev-medium::before {{ background:var(--orange); }}
-.story .when {{ font:13px var(--mono); color:var(--muted); }} .story p {{ margin:4px 0 0; }}
-.phase {{ font:600 11.5px/1.4 var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }}
-.sev {{ font:600 11px/1.5 var(--mono); text-transform:uppercase; border-radius:0; padding:0 5px; background:var(--bg); }}
-.sev-high .sev {{ color:var(--red); }} .sev-medium .sev {{ color:var(--orange); }}
-table.grid {{ width:100%; border-collapse:collapse; font-size:13px; margin:8px 0 12px; }}
-table.exec-facts th {{ width:34%; font-weight:600; }}
-table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }}
-table.grid th {{ color:var(--muted); font-weight:600; }} table.grid thead th {{ font:600 11px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.08em; border-bottom:2px solid var(--ink); }} table.narrow {{ max-width:640px; }}
-tr.attacker td {{ background:var(--bad); }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:700; }}
-tr.unusual td:nth-child(2) {{ color:var(--orange); }}
-.fixes li {{ margin:0 0 14px; }} .cmd {{ display:flex; gap:8px; align-items:flex-start; margin-top:6px; }}
-.cmd code {{ flex:1; display:block; background:var(--code); color:var(--codeink); border-radius:0; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; word-break:break-all; }}
-button.copy {{ border:1px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0; padding:6px 10px; cursor:pointer; font-size:12px; }}
-code {{ font-family:var(--mono); font-size:12.5px; }}
-pre {{ white-space:pre-wrap; word-break:break-all; font-size:12px; max-width:420px; }}
-.plain .big {{ font:850 30px/1.1 var(--display); font-stretch:80%; margin:0 0 8px; }}
-.told {{ margin:0; padding-left:20px; font-size:17px; }} .told li {{ margin:0 0 6px; }} .told .evrow {{ display:inline; margin-left:6px; }}
+.brand {{ display:inline-flex; align-items:center; gap:8px; color:var(--ink); }} .brand .mark {{ width:22px; height:22px; flex:none; }}
+.brand b {{ font-weight:640; font-size:16px; letter-spacing:-.02em; }} .brand span {{ font-size:14px; color:var(--muted); }}
+input, select, button {{ font:inherit; color:var(--ink); }}
+
+/* Sections list: a bar on small screens, a sidebar on wide ones */
+nav.bar {{ position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:14px; padding:9px 18px; background:var(--bg); border-bottom:1px solid var(--line); }}
+nav.bar .brand {{ white-space:nowrap; }} nav.bar .links {{ display:flex; gap:2px; overflow-x:auto; flex:1; scrollbar-width:none; }}
+nav.bar .links a {{ color:var(--muted); text-decoration:none; font-size:14px; line-height:1.35; padding:6px 9px; border-radius:6px; white-space:nowrap; }}
+nav.bar .links a:hover {{ color:var(--ink); }} nav.bar .links a.on {{ color:var(--ink); background:var(--card); font-weight:560; box-shadow:0 0 0 1px var(--line); }}
+nav.bar input {{ width:230px; max-width:40vw; padding:7px 11px; border:1px solid var(--edge); border-radius:7px; background:var(--card); font-size:14px; }}
+nav.bar input::placeholder {{ color:var(--muted); }}
+nav.bar button, .filters button, button.copy {{ border:1px solid var(--edge); background:var(--card); border-radius:7px; padding:5px 11px; cursor:pointer; font-size:14px; }}
+nav.bar button:hover, .filters button:hover, button.copy:hover {{ border-color:var(--ink); }}
+main {{ max-width:1080px; margin:0 auto; padding:36px 28px 96px; }}
+@media (min-width:1160px) {{
+  html {{ scroll-padding-top:28px; }}
+  nav.bar {{ position:fixed; inset:0 auto 0 0; width:232px; flex-direction:column; align-items:stretch; gap:14px; padding:22px 14px 16px; border:0; border-right:1px solid var(--line); }}
+  nav.bar .brand {{ padding:0 9px 4px; }} nav.bar input {{ width:100%; max-width:none; order:1; }} nav.bar .links {{ order:2; flex-direction:column; overflow:hidden auto; }} nav.bar .links a {{ overflow:hidden; text-overflow:ellipsis; flex:none; margin:1px; }}
+  nav.bar button {{ order:3; align-self:flex-start; }}
+  nav.bar + main {{ margin-left:max(232px, calc(50vw - 470px)); margin-right:auto; padding:52px 48px 120px; }}
+}}
+@media screen {{ nav.bar + main .top .brand {{ display:none; }} nav.bar + main h1 {{ margin-top:0; }} }}
+
+h1, h2, h3 {{ color:var(--ink); overflow-wrap:anywhere; text-wrap:balance; }}
+h1 {{ font-size:34px; font-weight:600; letter-spacing:-.035em; line-height:1.1; margin:16px 0 8px; }}
+h2 {{ font-size:25px; font-weight:600; letter-spacing:-.03em; line-height:1.2; margin:0 0 14px; }}
+h3 {{ font-size:16px; font-weight:600; letter-spacing:-.008em; line-height:1.4; margin:30px 0 8px; }}
+section {{ padding:40px 0; border-top:1px solid var(--line); }}
+.top {{ padding:0 0 26px; }} .top p {{ margin:0; }}
+.muted {{ color:var(--muted); font-size:14px; }}
+.vlabel {{ font-size:14px; color:var(--muted); }}
+.vtext {{ font-size:clamp(34px, 5.2vw, 56px); font-weight:600; letter-spacing:-.045em; line-height:1.02; margin:4px 0 16px; text-wrap:balance; }}
+.verdict > p {{ max-width:76ch; margin:0; }} .verdict {{ padding:30px 0 38px; }}
+.v-red .vtext, .pill.v-red, .tile.v-red .n {{ color:var(--red); }} .v-orange .vtext, .pill.v-orange, .tile.v-orange .n {{ color:var(--orange); }}
+.v-yellow .vtext, .pill.v-yellow, .tile.v-yellow .n {{ color:var(--yellow); }} .v-green .vtext, .pill.v-green, .tile.v-green .n {{ color:var(--green); }}
+.conf {{ font-size:13px; color:var(--muted); margin-left:6px; border-bottom:1px dotted var(--muted); }}
+.lead {{ font-size:19px; line-height:1.5; font-weight:560; color:var(--ink); max-width:62ch; }}
+.pill {{ display:inline-block; font-size:13px; font-weight:580; letter-spacing:0; line-height:1.4; border:1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius:5px; padding:1px 7px; margin-left:8px; vertical-align:middle; white-space:nowrap; }}
+td .pill, li > .pill:first-child, p > .pill:first-child {{ margin-left:0; }}
+
+/* The attack, drawn to scale: the whole log on top, the intruder's time in it enlarged below */
+.scope {{ margin:34px 0 0; font-size:13px; line-height:1.35; color:var(--muted); }} .scope figcaption {{ font-size:15px; margin:0 0 16px; color:var(--text); }} .scope figcaption b {{ color:var(--red); }}
+.scope svg {{ display:block; width:100%; overflow:visible; }} .scope path {{ fill:none; vector-effect:non-scaling-stroke; }} .scope .o {{ stroke:var(--muted); stroke-width:1.25; }} .scope .x {{ stroke:var(--red); stroke-width:1.5; }}
+.scope .beam {{ fill:var(--red); opacity:.1; }} .scope .edge {{ stroke:var(--red); stroke-width:1; opacity:.5; }} .scope .ends {{ display:flex; justify-content:space-between; margin-bottom:6px; }}
+.scope .lane {{ display:grid; grid-template-columns:150px minmax(0,1fr); align-items:center; }} .scope .lane > span {{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:14px; color:var(--ink); }} .scope .body {{ margin-left:150px; }}
+.zoom {{ position:relative; overflow:hidden; border:1px solid color-mix(in srgb, var(--red) 40%, transparent); border-radius:4px; background:color-mix(in srgb, var(--red) 5%, var(--card)); padding:10px 0 8px; }}
+.zoom div {{ position:absolute; top:50px; padding-left:8px; border-left:1px solid color-mix(in srgb, var(--red) 50%, transparent); line-height:18px; white-space:nowrap; color:var(--text); }} .zoom time {{ color:var(--red); font-weight:580; margin-right:6px; font-variant-numeric:tabular-nums; }}
+
+/* Start here */
+.plain .big {{ font-size:29px; font-weight:600; letter-spacing:-.034em; line-height:1.15; color:var(--ink); margin:0 0 8px; max-width:26em; }}
+.told {{ margin:0; padding:0; list-style:none; font-size:17px; color:var(--ink); }} .told li {{ padding:9px 0; border-top:1px solid var(--line); }} .told li:first-child {{ border:0; }} .told .evrow {{ display:inline; margin-left:8px; }}
 .todo {{ list-style:none; counter-reset:todo; padding:0; margin:0; }}
-.todo li {{ counter-increment:todo; position:relative; padding:12px 0 12px 48px; border-top:1px solid var(--line); }}
-.todo li::before {{ content:counter(todo); position:absolute; left:0; top:12px; width:32px; height:32px; display:grid; place-items:center; background:var(--marker); color:#0e0e0c; font:850 19px/1 var(--display); }}
-.todo label {{ display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:17px; }} .todo input {{ width:20px; height:20px; margin:3px 0 0; flex:none; accent-color:#0e0e0c; }}
-.todo .where {{ margin:4px 0 2px; }} .todo li.done label span {{ text-decoration:line-through; opacity:.6; }} #ticked {{ margin-left:8px; text-transform:none; letter-spacing:0; }}
-.terms {{ margin-top:16px; }} .terms summary {{ cursor:pointer; font-weight:600; }} .terms dt {{ font-weight:700; margin-top:8px; }} .terms dd {{ margin:0; }}
-.limits li {{ margin-bottom:6px; }}
-details.hunt {{ border-top:1px solid var(--line); padding:10px 0; }} details.hunt summary {{ cursor:pointer; font-weight:600; }}
-table.evidence tr:target td {{ background:var(--hit); }}
-@media (max-width:720px) {{ .qa, .story li {{ grid-template-columns:1fr; }} main {{ padding:20px 14px 60px; }} section {{ padding:18px 14px; }}
-  main table {{ display:block; overflow-x:auto; max-width:100%; }} details, .filters {{ min-width:0; }} .filters select {{ max-width:100%; }} h1 {{ font-size:30px; }} code {{ overflow-wrap:anywhere; }} .cmd {{ flex-wrap:wrap; }} h2 {{ overflow-wrap:anywhere; }} nav.bar {{ gap:8px; padding:8px 12px; }} nav.bar input {{ width:110px; }} nav.bar .links {{ display:none; }} .plain .big {{ font-size:25px; }} }}
-@media print {{ :root {{ --ink:#0e0e0c; --muted:#625e54; --line:#d9d3c4; --card:#fff; --bg:#fff; color-scheme:light; }}
-  nav.bar, .filters, .story .anchor {{ display:none; }} .gone {{ display:revert !important; }}
-  body {{ background:#fff; font-size:12px; }} section {{ break-inside:avoid-page; border:0; padding:8px 0; }}
-  .exec {{ break-after:page; }} .appendix {{ break-before:page; }} button.copy {{ display:none; }} .cmd code {{ background:#f1f5f9; color:#0f172a; }}
-  details {{ display:none; }} #hunt {{ display:none; }} a.ev {{ background:none; }} }}
+.todo li {{ counter-increment:todo; position:relative; padding:16px 0 16px 42px; border-top:1px solid var(--line); }}
+.todo li::before {{ content:counter(todo); position:absolute; left:0; top:16px; font-size:17px; font-weight:560; color:var(--muted); font-variant-numeric:tabular-nums; }}
+.todo label {{ display:flex; gap:12px; align-items:flex-start; cursor:pointer; font-size:17px; }} .todo input, .fixes input {{ accent-color:var(--ink); }} .todo input {{ width:19px; height:19px; margin:4px 0 0; flex:none; }}
+.todo .where, .todo .muted {{ margin:3px 0 0 31px; }} .todo li.done label span {{ text-decoration:line-through; opacity:.55; }} #ticked {{ margin-left:8px; font-weight:400; color:var(--muted); }}
+.terms {{ margin-top:18px; }} .terms dt {{ font-weight:600; color:var(--ink); margin-top:10px; }} .terms dd {{ margin:0; max-width:70ch; }}
+summary {{ cursor:pointer; font-weight:580; color:var(--ink); }}
+
+/* Questions, steps, tables */
+.qas {{ border-bottom:1px solid var(--line); }} .qa {{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:4px 28px; padding:14px 0; border-top:1px solid var(--line); }} .q {{ font-weight:600; color:var(--ink); }} .a {{ min-width:0; overflow-wrap:anywhere; }}
+.evrow {{ margin-top:6px; }} a.ev {{ font:12px/1.5 var(--mono); color:var(--text); background:var(--bg); border-radius:4px; padding:2px 6px; text-decoration:none; }} a.ev:hover {{ background:var(--ink); color:var(--card); }}
+.story {{ list-style:none; padding:0; margin:0; }}
+.story li {{ position:relative; display:grid; grid-template-columns:196px minmax(0,1fr); gap:6px 24px; padding:0 0 22px; }}
+.story li::before {{ content:""; position:absolute; left:207px; top:5px; bottom:-5px; width:1.5px; background:var(--line); }} .story li:last-child::before {{ bottom:auto; height:16px; }}
+.story li::after {{ content:""; position:absolute; left:207px; top:5px; width:1.5px; height:16px; background:var(--muted); }} .story li.sev-high::after {{ width:4px; left:206px; background:var(--red); }} .story li.sev-medium::after {{ width:4px; left:206px; background:var(--orange); }}
+.story .what {{ padding-left:12px; min-width:0; overflow-wrap:anywhere; }} .story .what strong {{ font-size:16px; }}
+.story .when {{ white-space:nowrap; font-size:14px; line-height:1.75; color:var(--muted); font-variant-numeric:tabular-nums; }} .story p {{ margin:3px 0 0; max-width:74ch; }}
+.story .anchor {{ margin-left:6px; color:var(--edge); text-decoration:none; opacity:0; }} .story li:hover .anchor, .anchor:focus {{ opacity:1; color:var(--muted); }}
+.story a.who {{ font-size:13px; color:var(--muted); margin-left:6px; }} .story li:target {{ background:var(--hit); }}
+.phase, .sev {{ font-size:13px; color:var(--muted); }} .sev {{ margin-right:4px; }} .sev-high .sev {{ color:var(--red); }} .sev-medium .sev {{ color:var(--orange); }}
+.filters {{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; margin:18px 0 26px; font-size:14px; color:var(--muted); }}
+.filters select {{ max-width:240px; margin-left:4px; padding:5px 8px; border:1px solid var(--edge); border-radius:7px; background:var(--card); }} .filters .count {{ margin-left:auto; }}
+table.grid {{ width:100%; border-collapse:collapse; font-size:14px; line-height:1.5; margin:10px 0 14px; }} table.narrow {{ max-width:640px; }}
+table.grid th, table.grid td {{ text-align:left; border-bottom:1px solid var(--line); padding:9px 18px 9px 0; vertical-align:top; overflow-wrap:break-word; }}
+table.grid th {{ color:var(--muted); font-weight:500; }} table.grid thead th {{ font-size:13px; padding-top:0; white-space:nowrap; }} table.exec-facts th {{ width:34%; }} table.exec-facts td {{ color:var(--ink); }}
+tr.attacker td {{ background:var(--wash); }} tr.attacker td:first-child, tr.failed td:first-child {{ box-shadow:-10px 0 0 var(--wash); }} tr.attacker td:nth-child(2) {{ color:var(--red); font-weight:600; }} tr.failed td {{ background:var(--wash); }}
+tr.unusual td:nth-child(2) {{ color:var(--orange); }} table.evidence tr:target td {{ background:var(--hit); }}
+.wb-scroll {{ overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:8px; }} table.workbench {{ margin:0; }} table.workbench td, table.workbench th {{ white-space:nowrap; font-size:13px; padding-left:12px; }} table.workbench thead th {{ position:sticky; top:0; background:var(--bg); padding-top:9px; }}
+button.pv {{ font-size:13px; border:0; background:var(--bg); border-radius:4px; padding:1px 7px; cursor:pointer; }} button.pv:hover {{ background:var(--ink); color:var(--card); }}
+button.chip {{ font-size:13px; margin:0 4px; border-radius:5px; border:1px solid var(--ink); background:transparent; cursor:pointer; padding:1px 8px; }}
+.fixes {{ padding-left:22px; }} .fixes li {{ margin:0 0 20px; }} .cmd {{ display:flex; gap:8px; align-items:flex-start; margin-top:8px; }}
+.cmd code {{ flex:1; display:block; background:var(--bg); color:var(--ink); border-radius:7px; padding:10px 13px; font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-all; }}
+code {{ font-family:var(--mono); font-size:12.5px; }} pre {{ font-family:var(--mono); white-space:pre-wrap; word-break:break-all; font-size:12px; line-height:1.55; max-width:420px; }}
+.limits li {{ margin-bottom:6px; }} details.hunt {{ border-top:1px solid var(--line); padding:12px 0; }}
+.tiles {{ display:flex; gap:20px 56px; flex-wrap:wrap; }} .tile .n {{ font-size:48px; font-weight:580; letter-spacing:-.05em; line-height:1.05; }}
+@media (max-width:1000px) {{ li, p, table.grid td {{ overflow-wrap:anywhere; }} }}
+@media screen {{ table.evidence {{ display:block; overflow-x:auto; }} }} #integrity td, #integrity code {{ overflow-wrap:anywhere; }}
+@media (max-width:760px) {{ main {{ padding:24px 18px 64px; }} .qa, .story li, .scope .lane {{ grid-template-columns:minmax(0,1fr); }} .scope .body {{ margin-left:0; }} .zoom {{ height:auto !important; padding-bottom:12px; }} .zoom div {{ position:static; border:0; white-space:normal; padding:2px 12px !important; }}
+  .story li::before, .story li::after {{ left:0 !important; }} .story .when, .story .what {{ padding-left:16px; }} section {{ padding:30px 0; }} h1 {{ font-size:27px; }} .plain .big {{ font-size:25px; }}
+  main table {{ display:block; overflow-x:auto; max-width:100%; }} details, .filters {{ min-width:0; }} .filters select {{ max-width:100%; }} code {{ overflow-wrap:anywhere; }} .cmd {{ flex-wrap:wrap; }} nav.bar {{ gap:8px; padding:8px 12px; }} nav.bar input {{ width:130px; }} nav.bar .links {{ visibility:hidden; }} }}
+@media print {{ :root, :root[data-theme=dark], :root:not([data-theme=light]) {{ {LIGHT} }}
+  nav.bar, .filters, .story .anchor, button.copy, details, #hunt, #workbench, a.skip {{ display:none !important; }} .gone {{ display:revert !important; }} nav.bar + main {{ margin:0; padding:0; max-width:none; }} nav.bar + main .top .brand {{ display:inline-flex; }} nav.bar + main h1 {{ margin-top:14px; }}
+  body {{ font-size:11.5px; }} section {{ padding:16px 0; }} h2, h3 {{ break-after:avoid; }} .story li, .todo li, .qa, tr {{ break-inside:avoid; }} .exec {{ break-after:page; }} .appendix {{ break-before:page; }} a.ev {{ background:none; padding:0; }} * {{ print-color-adjust:exact; -webkit-print-color-adjust:exact; }} }}
 </style></head><body>"""
 
 

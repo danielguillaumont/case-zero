@@ -98,7 +98,7 @@ function runDemo() {
   setBusy(true);
   started = performance.now();
   const option = $("scenario").selectedOptions[0];
-  $("viewer-title").textContent = `demo: ${option.textContent}`;
+  $("viewer-title").textContent = `Demo: ${option.textContent}`;
   setStatus("Generating two weeks of a synthetic tenant, then triaging it…", true);
   worker.postMessage({ type: "demo", scenario: option.value, seed: 7 });
 }

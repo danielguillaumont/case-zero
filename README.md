@@ -10,7 +10,7 @@
 
 **[See it work](https://case-zero-nine.vercel.app)** · [Play spot the hacker](https://case-zero-nine.vercel.app/#game) · [Download](https://github.com/danielguillaumont/case-zero/releases/latest) · [Architecture](docs/architecture.md) · [Full feature guide](docs/features.md)
 
-![Case Zero: one email can empty a company's bank account](docs/screenshots/readme/hero.png)
+![Case Zero: find the intruder in your email. Two weeks of an office's email records, with the 27 that were someone else in red](docs/screenshots/readme/hero.png)
 
 ## The problem
 

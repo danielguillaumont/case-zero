@@ -186,13 +186,9 @@ def render_portfolio(portfolio: dict[str, Any]) -> str:
         *rows,
         '</tbody></table></section>',
         '</main>',
-        '<style>.tiles{display:flex;gap:12px;flex-wrap:wrap}.tile{flex:1;min-width:140px;border:1px solid var(--line);'
-        'border-left:5px solid;border-radius:0;padding:12px 16px}.tile .n{font:850 34px/1 var(--display);font-stretch:75%}'
-        '.tile.v-red{border-left-color:var(--red)}.tile.v-orange{border-left-color:var(--orange)}'
-        '.tile.v-yellow{border-left-color:var(--yellow)}.tile.v-green{border-left-color:var(--green)}'
-        'main{max-width:1200px}table.portfolio .pill{white-space:nowrap;margin-left:0}.nowrap{white-space:nowrap}'
-        '.filters input{width:320px;max-width:100%;padding:6px 10px;border:1px solid var(--ink);border-radius:0;'
-        'background:var(--bg);color:var(--ink);font:inherit}tr.failed td{background:var(--bad)}</style>',
+        '<style>main{max-width:1240px}.nowrap{white-space:nowrap}table.portfolio .pill{margin-left:0}'
+        '.filters input{width:340px;max-width:100%;padding:9px 13px;border:1px solid var(--edge);border-radius:7px;'
+        'background:var(--card);color:var(--ink);font:inherit}</style>',
         '<script>(function(){var f=document.getElementById("filter");if(!f)return;'
         'var rows=[].slice.call(document.querySelectorAll("table.portfolio tbody tr[data-text]"));'
         'f.addEventListener("input",function(){var q=f.value.toLowerCase();rows.forEach(function(r){'

@@ -7,85 +7,81 @@
 <meta name="referrer" content="no-referrer">
 <title>Case Zero: the detective for hacked email</title>
 <meta name="description" content="Someone got into a company's email. Case Zero works out how they got in, what they did and what to do now, in words anyone can follow. Free, private, and you can try it on this page.">
-<meta name="theme-color" content="#0e0e0c">
+<meta name="theme-color" content="#0b0d11">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
 <a class="skip" href="#solve">Skip to the demo</a>
-<svg width="0" height="0" class="defs" aria-hidden="true">
-  <symbol id="mark" viewBox="8 10 50 46"><path fill="#c79a00" d="M39 12h4l13 42h-4z"/><path fill="#ffc81e" d="M22 12h17l13 42H9z"/><ellipse cx="30.5" cy="36" rx="7.2" ry="10" fill="none" stroke="#0e0e0c" stroke-width="5"/><path d="M25 45 36 27" stroke="#0e0e0c" stroke-width="4.2" stroke-linecap="round"/></symbol>
-</svg>
+<svg width="0" height="0" class="defs" aria-hidden="true"><symbol id="mark" viewBox="0 0 32 32"><path fill="currentColor" d="M19.2 2.95 17.09 7.13C16.74 7.04 16.37 7 16 7C12.41 7 9.5 11.03 9.5 16C9.5 17.62 9.81 19.14 10.35 20.45L7.84 25.41C5.89 22.96 4.7 19.65 4.7 16C4.7 8.49 9.76 2.4 16 2.4C17.11 2.4 18.19 2.59 19.2 2.95ZM27.3 16C27.3 23.51 22.24 29.6 16 29.6C14.89 29.6 13.81 29.41 12.8 29.05L14.91 24.87C15.26 24.96 15.63 25 16 25C19.59 25 22.5 20.97 22.5 16C22.5 14.38 22.19 12.86 21.65 11.55L24.16 6.59C26.11 9.04 27.3 12.35 27.3 16Z"/><path fill="#ff4a63" d="M21.05 2H25.15L10.95 30H6.85Z"/></symbol></svg>
 
-<header class="nav">
+<header class="nav night"><div class="wrap">
   <a class="brand" href="#top" aria-label="Case Zero home"><svg aria-hidden="true"><use href="#mark"/></svg><span>Case Zero</span></a>
   <nav aria-label="Sections">
     <a href="#solve">See it work</a>
     <a href="#game">Play</a>
     <a href="#email">Check an email</a>
-    <a href="lab.html">For experts</a>
+    <a class="keep" href="lab.html">Lab</a>
     <a class="gh" href="https://github.com/danielguillaumont/case-zero">GitHub</a>
   </nav>
-</header>
+</div></header>
 
 <main id="top">
-<section class="open" aria-labelledby="open-title">
+<section class="open night" aria-labelledby="open-title"><div class="wrap">
   <div class="open-copy">
-    <h1 id="open-title"><mark>One email</mark> can empty a company's bank account.</h1>
-    <p class="lede">Case Zero is a detective for hacked email. Give it the records and it tells you how they got in, what they did and what to do now. In plain words, in seconds.</p>
-    <div class="cta">
-      <a class="btn primary" href="#solve">Watch it solve a case <span aria-hidden="true">↓</span></a>
-      <a class="btn" href="#game">Can you spot the hacker?</a>
+    <h1 id="open-title">Find the intruder in your email.</h1>
+    <div>
+      <p class="lede">Someone got into a company mailbox. Case Zero reads the records and tells you how they got in, what they did and what to do now, in plain words.</p>
+      <div class="cta">
+        <a class="btn primary" href="#solve">Watch it solve a case</a>
+        <a class="btn" href="#game">Can you spot the hacker?</a>
+      </div>
     </div>
   </div>
-  <figure class="letter">
-    <div class="letter-head"><p><b>Dana, Lab Partners</b></p><p class="addr">billing@<i class="hit" data-n="1">lab-partnres</i>.example</p></div>
-    <p>Hi Quinn,</p>
-    <p><i class="hit" data-n="2">Our bank details have changed.</i> Please send the $48,200 to the new account <i class="hit" data-n="3">today</i>.</p>
-    <p>I'm in meetings and <i class="hit" data-n="4">can't take calls</i>.</p>
-    <p>Thanks, Dana</p>
-    <p class="verdict-stamp" aria-label="Fraud">Fraud</p>
-    <figcaption>
-      <ol><li>Two letters are swapped. It isn't the supplier.</li><li>The oldest trick: a new bank account.</li><li>Pressure, so you don't check.</li><li>A phone call would expose it.</li></ol>
-    </figcaption>
-  </figure>
-</section>
+<!--FIELD-->
+</div></section>
 
-<section class="stakes" aria-label="Why it matters">
-  <p class="huge">$3 billion</p>
-  <div>
-    <p>That is what Americans reported losing to this kind of fraud in 2025, in <a href="https://www.adamsandreese.com/the-ledger/fbi-releases-2025-internet-crime-report-key-takeaways-for-the-payments-industry">24,768 complaints to the FBI</a>.</p>
-    <p>A criminal gets into one mailbox, reads quietly, then writes as that person: <em>please pay this account instead</em>. Most small companies have nobody to call who can tell them what happened. Case Zero is for them.</p>
+<section class="stakes" aria-label="Why it matters"><div class="wrap">
+  <p class="huge">Americans reported losing <b>$3 billion</b> to this in one year. It starts with <b>one stolen mailbox</b> and ends with “please pay this account instead.”</p>
+  <div class="more">
+    <p>That was 2025, in <a href="https://www.adamsandreese.com/the-ledger/fbi-releases-2025-internet-crime-report-key-takeaways-for-the-payments-industry">24,768 complaints to the FBI</a>. The criminal reads quietly, waits for an invoice, then writes as the person whose mailbox it is.</p>
+    <p>Most small companies have nobody to call who can tell them what happened. Case Zero is for them.</p>
   </div>
-</section>
+</div></section>
 
-<section id="solve" class="solve" aria-labelledby="solve-title">
-  <h2 id="solve-title">From this, to an answer</h2>
-  <p class="sub">A small dental office thinks an account was hacked. All they have is <b><span id="n-events">1,600</span> lines</b> like these.</p>
-  <div class="bench">
+<section id="solve" class="solve" aria-labelledby="solve-title"><div class="wrap">
+  <div class="solve-head">
+    <div>
+      <h2 id="solve-title">From this, to an answer</h2>
+      <p class="sub">A small dental office thinks an account was hacked. All they have is <b><span id="n-events">__EVENTS__</span> lines</b> like the ones on the left.</p>
+    </div>
+    <div class="cta">
+      <button class="btn" id="solve-again" type="button">Solve it again</button>
+      <a class="btn primary" href="sample-report.html" target="_blank" rel="noopener">Open the full report</a>
+    </div>
+  </div>
+  <div class="bench panel">
     <div class="raw" id="raw-box">
       <p class="pane-head">What the computer recorded</p>
       <pre id="raw" tabindex="0" aria-label="Raw log records, hard to read on purpose"></pre>
-      <div class="scan" aria-hidden="true"></div>
     </div>
     <div class="answer" id="answer" aria-live="polite">
-      <p class="pane-head">What Case Zero says</p>
+      <p class="pane-head">What Case Zero says <span>Times in UTC</span></p>
       <div id="answer-body"><p class="waiting">Loading the case…</p></div>
     </div>
   </div>
-  <div class="cta">
-    <button class="btn primary" id="solve-again" type="button">Solve it again</button>
-    <a class="btn" href="sample-report.html" target="_blank" rel="noopener">Open the full report</a>
-  </div>
   <p class="fine">The people are made up. The answer isn't: this page shows what Case Zero itself wrote about this case, word for word.</p>
-</section>
+</div></section>
 
-<section id="game" class="game" aria-labelledby="game-title">
-  <h2 id="game-title">Can you spot the hacker?</h2>
-  <p class="sub" id="game-intro">Someone else was in this person's email this week. Three of these eight things were the hacker. Tap the three.</p>
-  <div class="game-box">
+<section id="game" class="game" aria-labelledby="game-title"><div class="wrap">
+  <div class="game-copy">
+    <h2 id="game-title">Can you spot the hacker?</h2>
+    <p class="sub" id="game-intro">Someone else was in this person's email this week. Three of these eight things were the hacker. Tap the three.</p>
+    <p class="fine">A new case every day, the same one for everyone. Teams can use it for training: <code>case-zero spot</code>.</p>
+  </div>
+  <div class="game-box panel">
     <div class="game-bar"><span id="game-label">Case of the day</span><span id="game-clock" aria-hidden="true">0:00</span></div>
     <ol id="rows" class="rows"></ol>
     <div class="game-foot">
@@ -98,15 +94,14 @@
       <button class="btn small" id="another" type="button">Play another</button>
     </div>
   </div>
-  <p class="fine">A new case every day, the same one for everyone. Teams can use it for training: <code>case-zero spot</code>.</p>
-</section>
+</div></section>
 
-<section id="email" class="email" aria-labelledby="email-title">
+<section id="email" class="email" aria-labelledby="email-title"><div class="wrap">
   <h2 id="email-title">Is this email real?</h2>
-  <p class="sub">Try one of these, or your own. It is checked here in your browser and never leaves it.</p>
-  <div class="mail-grid">
-    <div>
-      <div class="chips" id="samples" role="group" aria-label="Example emails"></div>
+  <p class="sub">Try one of these, or paste your own. It is checked here in your browser and never leaves it.</p>
+  <div class="mail panel">
+    <div class="inbox" id="samples" role="group" aria-label="Example emails"></div>
+    <div class="compose">
       <label for="paste">The email</label>
       <textarea id="paste" rows="11" spellcheck="false" placeholder="Paste the text of an email here"></textarea>
       <div class="cta">
@@ -117,79 +112,87 @@
     </div>
     <div class="ruling" id="ruling" role="status" aria-live="polite"></div>
   </div>
-</section>
+</div></section>
 
-<section id="paid" class="paid" aria-labelledby="paid-title">
-  <h2 id="paid-title">Already paid? Move fast.</h2>
-  <p class="sub">When the FBI's recovery team was asked quickly enough in 2025, it <a href="https://www.ic3.gov/Outreach/Brochures/IC3-FFKC_Domestic.pdf">froze 61% of the money</a>. Fill this in and read the script to your bank.</p>
-  <div class="paid-grid">
+<section id="paid" class="paid" aria-labelledby="paid-title"><div class="wrap paid-grid">
+  <div>
+    <h2 id="paid-title">Already paid? Move fast.</h2>
+    <p class="sub">When the FBI's recovery team was asked quickly enough in 2025, it <a href="https://www.ic3.gov/Outreach/Brochures/IC3-FFKC_Domestic.pdf">froze 61% of the money</a>. Fill this in and read the script to your bank.</p>
     <form id="recall">
       <div class="pair"><div><label for="r-amount">How much</label><input id="r-amount" inputmode="decimal" placeholder="48200.00" required></div>
-      <div class="narrow"><label for="r-currency">Currency</label><select id="r-currency"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option></select></div></div>
-      <label for="r-sent">When it was sent</label><input id="r-sent" type="datetime-local" required>
-      <label for="r-country">Where you are</label><select id="r-country"><option value="us">United States</option><option value="ca">Canada</option><option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select>
-      <label for="r-bank">Your bank (optional)</label><input id="r-bank" autocomplete="off">
-      <label for="r-payee">Name it was paid to (optional)</label><input id="r-payee" autocomplete="off">
+      <div><label for="r-currency">Currency</label><select id="r-currency"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option></select></div></div>
+      <div class="two"><div><label for="r-sent">When it was sent</label><input id="r-sent" type="datetime-local" required></div>
+      <div><label for="r-country">Where you are</label><select id="r-country"><option value="us">United States</option><option value="ca">Canada</option><option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select></div></div>
+      <div class="two"><div><label for="r-bank">Your bank (optional)</label><input id="r-bank" autocomplete="off"></div>
+      <div><label for="r-payee">Paid to (optional)</label><input id="r-payee" autocomplete="off"></div></div>
       <div class="cta"><button class="btn primary" type="submit">Write my script</button><button class="btn" type="button" id="r-example">Show me an example</button></div>
       <p class="hint">Don't type account numbers. Nothing you type leaves this page.</p>
     </form>
-    <div class="script" id="script" role="status" aria-live="polite"><p class="waiting">Your script appears here: who to call, what to say and how long you have.</p></div>
   </div>
-</section>
+  <div class="script panel" id="script" role="status" aria-live="polite"><p class="waiting">Your script appears here: who to call, what to say and how long you have.</p></div>
+</div></section>
 
-<section class="why" aria-labelledby="why-title">
-  <h2 id="why-title">Why trust it?</h2>
-  <div class="reasons">
-    <div><h3>It shows its work</h3><p>Every sentence links to the record behind it. If the records can't answer a question, it says so.</p></div>
-    <div><h3>It keeps your secrets</h3><p>It runs on your own computer, even with the internet unplugged. There is no account and nothing to sign up for.</p></div>
-    <div><h3>It doesn't touch anything</h3><p>It reads and advises. A person makes every change.</p></div>
-    <div><h3>It is tested in public</h3><p>It is graded on made-up break-ins it has never seen. It is graded again with records taken away, and <a href="https://github.com/danielguillaumont/case-zero/tree/main/docs/scorecards">every miss is published</a>.</p></div>
+<section class="why night" aria-labelledby="why-title"><div class="wrap">
+  <div>
+    <h2 id="why-title">Why trust it?</h2>
+    <div class="reasons">
+      <div><h3>It shows its work</h3><p>Every sentence links to the record behind it. If the records can't answer a question, it says so.</p></div>
+      <div><h3>It keeps your secrets</h3><p>It runs on your own computer, even with the internet unplugged. There is no account and nothing to sign up for.</p></div>
+      <div><h3>It doesn't touch anything</h3><p>It reads and advises. A person makes every change.</p></div>
+      <div><h3>It is tested in public</h3><p>It is graded on made-up break-ins it has never seen, then again with records taken away, and <a href="https://github.com/danielguillaumont/case-zero/tree/main/docs/scorecards">every miss is published</a>.</p></div>
+    </div>
   </div>
   <div class="board" id="board-box"><!--BOARD--></div>
-</section>
+</div></section>
 
-<section class="start" aria-labelledby="start-title">
+<section class="start" aria-labelledby="start-title"><div class="wrap">
   <h2 id="start-title">Worried about your own company?</h2>
   <ol class="three">
     <li><h3>Ask for the records</h3><p>Send this to whoever looks after your email: <q>Please export the last 30 days of Microsoft Entra sign-in logs, Entra audit logs and the Purview audit log for everyone, in one ZIP. Please don't delete anything yet.</q></p></li>
     <li><h3>Open Case Zero</h3><p><a href="https://github.com/danielguillaumont/case-zero/releases/latest">Download it</a> and choose the ZIP. Windows may say it doesn't know the publisher, because the program isn't signed. Or <a href="lab.html">use it in your browser</a> with nothing to install.</p></li>
     <li><h3>Read one page</h3><p>It starts with what happened and what to do first. The detail for your IT person, insurer or lawyer is underneath.</p></li>
   </ol>
-</section>
+</div></section>
 
-<section class="hiring" aria-labelledby="hiring-title">
+<section class="hiring" aria-labelledby="hiring-title"><div class="wrap">
   <h2 id="hiring-title">Hiring? Here is what you are looking at.</h2>
   <p class="sub">What the project covers, with a place to check each part for yourself. None of the links need technical knowledge except the second.</p>
   <dl class="skills">
-    <div><dt>Security investigation</dt><dd>Works out how a break-in happened from raw records, for __SCENARIOS__ kinds of attack. <a href="sample-report.html">Read a finished report</a></dd></div>
-    <div><dt>Software engineering</dt><dd>One engine that runs as a program, a local app and this website, with __TESTS__+ automated tests. <a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/architecture.md">See how it is built</a></dd></div>
-    <div><dt>Clear writing</dt><dd>Turns __EVENTS__ lines of computer records into a page a business owner can act on. <a href="#solve">See the before and after</a></dd></div>
-    <div><dt>Honest measurement</dt><dd>Publishes what it gets wrong, including an email check that missed every scam in one test. <a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/scorecards/email-check.md">Read the misses</a></dd></div>
+    <div><dt>Security investigation</dt><dd>Works out how a break-in happened from raw records, for __SCENARIOS__ kinds of attack.</dd><dd><a href="sample-report.html">Read a finished report</a></dd></div>
+    <div><dt>Software engineering</dt><dd>One engine that runs as a program, a local app and this website, with __TESTS__+ automated tests.</dd><dd><a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/architecture.md">See how it is built</a></dd></div>
+    <div><dt>Clear writing</dt><dd>Turns __EVENTS__ lines of computer records into a page a business owner can act on.</dd><dd><a href="#solve">See the before and after</a></dd></div>
+    <div><dt>Honest measurement</dt><dd>Publishes what it gets wrong, including an email check that missed every scam in one test.</dd><dd><a href="https://github.com/danielguillaumont/case-zero/blob/main/docs/scorecards/email-check.md">Read the misses</a></dd></div>
   </dl>
-</section>
+</div></section>
 
-<section class="builder" aria-labelledby="builder-title">
-  <h2 id="builder-title">For the technical reader</h2>
-  <p class="sub">A digital forensics engine in pure Python, with no dependencies. The same code runs as a command line tool, a Windows program, a local app and this website.</p>
+<section class="builder night" aria-labelledby="builder-title"><div class="wrap">
+  <div class="top">
+    <div>
+      <h2 id="builder-title">For the technical reader</h2>
+      <p class="sub">A digital forensics engine in pure Python, with no dependencies. The same code runs as a command line tool, a Windows program, a local app and this website.</p>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="lab.html">Open the lab</a>
+      <a class="btn" href="https://github.com/danielguillaumont/case-zero">Read the code</a>
+      <a class="btn" href="https://github.com/danielguillaumont/case-zero/releases/latest">Download it</a>
+    </div>
+  </div>
   <dl class="specs">
     <div><dt>__SCENARIOS__</dt><dd>kinds of attack it is tested on</dd></div>
     <div><dt>__TESTS__+</dt><dd>automated tests on every change</dd></div>
     <div><dt>0</dt><dd>outside packages needed to run it</dd></div>
     <div><dt>4</dt><dd>platforms: Microsoft 365, Entra ID, Google Workspace and Okta</dd></div>
   </dl>
-  <div class="cta">
-    <a class="btn primary" href="lab.html">Open the lab</a>
-    <a class="btn" href="https://github.com/danielguillaumont/case-zero">Read the code</a>
-    <a class="btn" href="https://github.com/danielguillaumont/case-zero/releases/latest">Download it</a>
-  </div>
-</section>
+</div></section>
 </main>
 
-<footer>
-  <div class="foot-brand"><svg aria-hidden="true"><use href="#mark"/></svg><span>Case Zero</span></div>
+<footer class="night"><div class="wrap">
+  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>Case Zero</span></a>
+  <div>
   <p>Built by Daniel Guillaumont. Free and open source (MIT). <a href="https://github.com/danielguillaumont/case-zero">Source on GitHub</a>.</p>
-  <p class="small">Version __CASE_ZERO_VERSION__. Every person, company and address in the examples is made up. Case Zero gives guidance, not legal advice.</p>
-</footer>
+  <p>Version __CASE_ZERO_VERSION__. Every person, company and address in the examples is made up. Case Zero gives guidance, not legal advice.</p>
+  </div>
+</div></footer>
 <script type="module" src="home.js"></script>
 </body>
 </html>

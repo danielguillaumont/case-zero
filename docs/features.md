@@ -32,7 +32,7 @@ Every answer links to the exact log records it rests on. Nothing leaves the mach
 ![Dependencies](https://img.shields.io/badge/runtime%20dependencies-none-brightgreen)
 ![Runs](https://img.shields.io/badge/runs-offline-informational)
 
-![Case Zero incident report](screenshots/v5-report.png)
+![Case Zero incident report: the verdict, and the attack drawn to scale inside two weeks of logs](screenshots/guide-report.png)
 
 Sample reports: [adversary-in-the-middle](sample-reports/aitm.html) · [MFA fatigue](sample-reports/mfa_fatigue.html) · [OAuth consent phishing](sample-reports/oauth_consent.html) · [device code phishing](sample-reports/device_code.html) · [password spray](sample-reports/spray.html) · [app credential persistence](sample-reports/app_persistence.html) · [AiTM spreading to a second account](sample-reports/aitm_spread.html) · [forwarding rule older than the logs](sample-reports/dormant_rule.html) · [Google Workspace AiTM](sample-reports/gws_aitm.html) · [Okta push fatigue](sample-reports/okta_push.html) · [vendor impersonation](sample-reports/vendor_fraud.html) · [rogue device registration](sample-reports/device_registration.html) · [mail-flow backdoor](sample-reports/mailflow_backdoor.html) · [ConsentFix](sample-reports/consentfix.html) · [help desk social engineering](sample-reports/helpdesk_vishing.html) (download and open in a browser).
 
@@ -104,7 +104,7 @@ The [Case Zero lab](https://case-zero-nine.vercel.app/lab.html) ([source](../sit
 Expand-Archive case-zero-site.zip site; python -m http.server -d site 8000   # then open http://localhost:8000
 ```
 
-![The lab: ConsentFix triaged in the browser](screenshots/v17-lab.png)
+![The lab: a case triaged in the browser](screenshots/readme/lab.png)
 
 ### No terminal? Use the app
 
@@ -114,7 +114,7 @@ case-zero app
 
 opens Case Zero in your browser. Pick the export folder or upload the ZIP, see what it covers, run the triage, read the report, then build and download the containment pack, the draft letters and the custody bundle, all from one screen. The app listens on 127.0.0.1 only, every link carries a token made fresh at each start, pages load nothing from the internet, and cases are kept in `case-zero-cases/`.
 
-![Case Zero local app showing a triaged case](screenshots/v9-app.png)
+![Case Zero local app showing a triaged case](screenshots/guide-app.png)
 
 ### Not a forensics specialist? Use the guide
 
@@ -164,7 +164,7 @@ Every report now ends with the root cause, from evidence. Each serious finding p
 
 The same checks run before anything goes wrong. `case-zero posture` reads the settings alone, lists every gap and exits 1 when one is confirmed, so it can run on a schedule. Details are in [docs/root-cause.md](root-cause.md).
 
-![v18: the root cause, confirmed by the tenant's own settings](screenshots/v18-root-cause.png)
+![The root cause, confirmed by the tenant's own settings](screenshots/guide-root-cause.png)
 
 ## Who must be told, and by when
 
@@ -186,8 +186,6 @@ case-zero review .\report
 
 `case-zero review` drafts the post-incident review. It holds an executive timeline from the phishing page to the cleanup check, with time to detect and time to respond, plus the root cause and the NIST CSF 2.0 Respond and Recover outcomes, each marked met, partial or open from the records. Every triage also writes `attack-layer.json` for the MITRE ATT&CK Navigator. Details are in [docs/reporting.md](reporting.md).
 
-![v19: reporting clocks and the post-incident review](screenshots/v19-clocks.png)
-
 ## Follow the money
 
 BEC is payment fraud, and money can often be recalled only in the first 24 to 72 hours. With a message trace in the evidence, the report opens a **Money at risk** section and writes `counterparties.csv`:
@@ -195,7 +193,7 @@ BEC is payment fraud, and money can often be recalled only in the first 24 to 72
 * **Who to call.** Every outside party that got payment-themed mail from a compromised mailbox, and every partner a lookalike domain impersonated, with first and last contact, the subjects and what to tell them. If money moved, the report says to call the paying bank's fraud line first.
 * **Lookalike domains.** Senders and recipients whose domain imitates yours or a regular correspondent's: a swapped or missing letter, `rn` for `m` or `1` for `l`, an international domain with Cyrillic look-alikes, a different ending, or the real name with `-billing` bolted on. A lookalike that writes for days never becomes a "regular correspondent" itself, because the older domain wins.
 
-![Money at risk: a lookalike of a supplier's domain and who to call](screenshots/v7-money.png)
+![Money at risk: a lookalike of a supplier's domain and who to call](screenshots/readme/money.png)
 
 This catches vendor impersonation even when no mailbox in the tenant was taken: the verdict stays *no evidence of compromise*, and the money section shows the impostor, the staff in the thread and the real supplier to call. Message trace exports carry no `Reply-To` header, so a reply silently steered by that header isn't visible here.
 
@@ -210,7 +208,7 @@ evidence/
   WebProxy/proxy.csv                    # any CSV/JSON with time, user and URL or domain columns
 ```
 
-![The click: the phishing page, the email that carried it and who else got it](screenshots/v8-click.png)
+![The click: the phishing page, the email that carried it and who else got it](screenshots/guide-click.png)
 
 A visit counts as the lure when it is a sign-in page on a host that isn't Microsoft's, Google's, Okta's or the tenant's own, it shows another sign of phishing (free hosting such as `pages.dev` or `workers.dev`, a lookalike of the tenant or a sign-in provider, a bare IP, a link shortener in front, or the user's address in the URL), and an unfamiliar sign-in to the same account follows within six hours. The report's **The click** section names the page, the email from the message trace that delivered it, and everyone else who received that email, so you can warn them before they click too. The URL, its host and the sender land in `indicators.csv` and the STIX bundle.
 
@@ -262,7 +260,7 @@ In 2026 attackers stopped at the inbox less and less. With a stolen token they r
 * **Audit tampering.** Unified audit ingestion turned off, mailbox auditing disabled or bypassed, retention cut, per-user MFA disabled, Conditional Access policies deleted. The report then says plainly that silence after that point is not innocence.
 * **Still trying.** Sign-ins that replay an already revoked session (`AADSTS50133`) after a password reset mean the attacker still holds the old token, and "still active" says so.
 
-![v11: a rogue device and a mail-flow backdoor, both confirmed](screenshots/v11-beyond-mailbox.png)
+![A rogue device used to keep access, confirmed](screenshots/guide-rogue-device.png)
 
 Routine admin work from the admin's usual network, such as a new laptop, a payroll provider's connector or a user's new phone, stays low. Both new attack scenarios, `device_registration` and `mailflow_backdoor`, are caught on every held-out seed, on tidy and noisy tenants.
 
@@ -277,7 +275,7 @@ The intrusions that made the news in 2025 and 2026 didn't need a fake login page
 
 The containment pack adds the matching fixes: require assignment for Microsoft's developer tools, a call-back rule for help desk resets, and a Teams allow-list of the organizations you actually work with. Both new attacks, `consentfix` and `helpdesk_vishing`, are graded on every held-out seed on the standard, noisy and evasive boards. Details are in [docs/playbook-2026.md](playbook-2026.md).
 
-![v16: ConsentFix and a help desk takeover, both confirmed](screenshots/v16-playbook.png)
+![ConsentFix, confirmed](screenshots/guide-consentfix.png)
 
 ## Built to be attacked
 
@@ -291,7 +289,7 @@ The person who wrote these logs may have read this README. Case Zero assumes so:
 
 The [threat model](threat-model.md) lists every input, what an attacker could try with it and what stops them.
 
-![v12: evidence trust, hostile text and the evasive scoreboard](screenshots/v12-attack-proof.png)
+![Evidence trust: auditing was switched off, and the report says so](screenshots/guide-trust.png)
 
 ## It learns your tenant
 
@@ -304,8 +302,6 @@ Rules catch what someone has seen before. Case Zero also learns what is normal i
 
 The [model card](model-card.md) covers the inputs, the training data and its hash, the evaluation and the limits. The scoreboard measures calibration on held-out seeds, and runs a rule-blind test: with every rule switched off, how many victims the statistics alone reach.
 
-![v13: calibrated confidence and leads](screenshots/v13-learns.png)
-
 ## Ask the case
 
 Point an AI assistant at a triaged case without letting it touch the record:
@@ -315,8 +311,6 @@ Point an AI assistant at a triaged case without letting it touch the record:
 * **Prompt injection is evidence.** Text in the logs aimed at an AI tool ("ignore previous instructions", role tags, tool-call syntax) becomes a finding and a trust issue, and is defanged before any model sees it.
 
 The deterministic report, verdict and `case.json` are never changed by any of this. Details are in [Ask the case](ask-the-case.md).
-
-![v14: a checked answer from a local model](screenshots/v14-ask.png)
 
 ## Tune it to the tenant
 
@@ -498,13 +492,13 @@ case-zero sweep .\tenants --out .\sweep
 
 Each tenant is triaged in its own process and gets its full report. `sweep\index.html` ranks them by urgency: compromised first, then likely, failed exports, worth a look, and clean. Each row shows the accounts at risk, footholds, people to warn and coverage gaps, with a link to the report. `portfolio.csv` and `portfolio.json` hold the same table for a ticketing system. The exit code is 1 when any tenant needs action, so a scheduled sweep can raise an alert. One unreadable export is listed as failed and never stops the run.
 
-![Case Zero sweep across five tenants](screenshots/v6-sweep.png)
+![Case Zero sweep across five tenants](screenshots/guide-sweep.png)
 
 ## Pivot on anything
 
 The report's **Workbench** puts every record the case cites, from every log, on one timeline. Click any value, an IP, a network, a session, an app, a phishing host or a message, and the table narrows to everything else it touched. Click a second value to narrow further. Tick the records that matter and export them as CSV for the ticket. It works in the single offline report file, with no server.
 
-![Case Zero workbench pivoting on an attacker IP](screenshots/v9-workbench.png)
+![Case Zero workbench pivoting on one IP address](screenshots/guide-workbench.png)
 
 ## Decisions that stick
 
@@ -611,8 +605,6 @@ Verdict:  correct: flagged quinn.larsen@northwind-dental.example (victim quinn.l
 ```
 
 That's a 4-core cloud VM. Large exports are parsed by one worker per core, and the result is identical to a single pass ([how](architecture.md#parallel-parsing)). Exports stream record by record, so a single file can be up to 2 GB in any format. CI runs a 150-mailbox month on every change and fails if throughput, memory or the verdict regresses.
-
-![v20: parallel parsing, measured](screenshots/v20-scale.png)
 
 More than 1,000 tests run in CI on every push. The `case.json` shape is published as a [JSON Schema](schema/case.schema.json) and checked in the tests.
 

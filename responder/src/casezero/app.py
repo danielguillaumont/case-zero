@@ -32,14 +32,14 @@ from typing import Any
 from urllib.parse import parse_qs, quote, urlsplit
 
 from casezero import __version__
-from casezero.report import MARK
+from casezero.brand import FONT, MARK, TOKENS
 
 MAX_UPLOAD = 200 * 1024 * 1024
 MAX_FORM = 64 * 1024
 CASE_ID = re.compile(r"^[0-9]{8}T[0-9]{6}Z-[a-z0-9_-]{1,40}$")
-APP_CSP = ("default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; "
+APP_CSP = ("default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; form-action 'self'; "
            "frame-src 'self'; frame-ancestors 'none'; base-uri 'none'")
-REPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; "
+REPORT_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; "
               "frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
 STEPS = {"contain": "Containment pack", "letters": "Draft letters", "bundle": "Custody bundle"}
 # What each one is for, in the words of someone who has never heard of it.
@@ -47,25 +47,40 @@ STEP_HELP = {"contain": "Scripts for your IT person that lock the intruder out. 
              "letters": "Warnings to the people who got the intruder's emails, ready for you to read and send.",
              "bundle": "A sealed list of fingerprints, so a lawyer, insurer or the police can check that nothing was changed later."}
 
-STYLE = """
-body{font:16px/1.5 "Archivo",system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#0e0e0c;background:#f2eee4}
-header{display:flex;align-items:center;gap:10px;background:#0e0e0c;color:#f2eee4;padding:14px 28px;border-bottom:3px solid #ffc81e}
-header svg{width:26px;height:24px} header b{font:800 19px/1 "Archivo","Arial Narrow",sans-serif;font-stretch:82%;text-transform:uppercase}
-main{max-width:1000px;margin:0 auto;padding:24px 28px}
-.card{background:#fbf9f4;border:1px solid #d9d3c4;border-radius:0;padding:20px 24px;margin:0 0 18px}
-h1{font:850 30px/1.05 "Archivo","Arial Narrow",sans-serif;font-stretch:75%;text-transform:uppercase;margin:0 0 8px}
-h2{font:850 21px/1.1 "Archivo","Arial Narrow",sans-serif;font-stretch:78%;text-transform:uppercase;margin:0 0 10px}
-input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:2px solid #0e0e0c;border-radius:0;font:inherit;background:#fff}
-button{background:#ffc81e;color:#0e0e0c;border:2px solid #0e0e0c;border-radius:0;padding:10px 16px;font:700 14px/1 inherit;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
-button.ghost{background:transparent;color:#0e0e0c}
-table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #d9d3c4}
-.ok{color:#1f7a4d}.warn{color:#7f5700}.missing,.bad{color:#b81f18}.muted{color:#625e54;font-size:14px}
-.verdict{font:850 24px/1.1 "Archivo","Arial Narrow",sans-serif;font-stretch:75%;text-transform:uppercase} a{color:#6b5000}
-iframe{margin:0 0 18px;box-sizing:border-box;width:100%;height:70vh;border:2px solid #0e0e0c;border-radius:0;background:#fff}
-select,input[type=datetime-local]{padding:10px;border:2px solid #0e0e0c;border-radius:0;font:inherit;background:#fff}
-.row label{display:grid;gap:4px} .row label input{width:auto} .go{background:#ffc81e;color:#0e0e0c;border:2px solid #0e0e0c;padding:10px 16px;font-weight:700;text-decoration:none} details.card summary{margin:0} blockquote{margin:12px 0;padding:12px 16px;border-left:6px solid #ffc81e;background:#fff} summary{cursor:pointer;font-weight:700;margin-top:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+STYLE = FONT + TOKENS + """
+*{box-sizing:border-box} body{font:400 16px/1.55 var(--sans);margin:0;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:9px;background:#0b0d11;color:#eef1f5;padding:0 max(28px,calc(50vw - 560px));height:58px;--red:#ff4a63}
+header svg{width:23px;height:23px} header a{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none} header b{font-weight:640;font-size:16.5px;letter-spacing:-.02em;color:inherit} header .muted{margin-left:auto;color:#98a1b0}
+main{max-width:1176px;margin:0 auto;padding:36px 28px 80px}
+b,strong{font-weight:600;color:var(--ink)} a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px} :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px 32px;margin:0 0 20px}
+h1,h2,h3{color:var(--ink);text-wrap:balance} h1{font-size:38px;font-weight:600;letter-spacing:-.038em;line-height:1.08;margin:0 0 12px} h2{font-size:21px;font-weight:600;letter-spacing:-.025em;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 14px;max-width:72ch} ul,ol{padding-left:22px} li{margin:0 0 8px} code{font-family:var(--mono);font-size:13px} pre{font:13px/1.6 var(--mono)}
+label{font-weight:580;color:var(--ink);font-size:15px}
+input[type=text],select,input[type=datetime-local],textarea{width:100%;min-height:45px;padding:10px 13px;border:1px solid var(--edge);border-radius:7px;font:400 16px/1.45 var(--sans);background:var(--card);color:var(--ink)} label input,label select{margin-top:6px} input::placeholder{color:var(--muted)}
+button,.go{display:inline-block;background:var(--ink);color:var(--onink);border:1px solid var(--ink);border-radius:7px;padding:11px 19px;font:580 16px/1.35 var(--sans);text-decoration:none;cursor:pointer} button:hover,.go:hover{opacity:.86}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--edge)} button.ghost:hover{opacity:1;border-color:var(--ink)}
+input[type=file]{font:inherit;font-size:15px;color:var(--muted);max-width:100%} input[type=file]::file-selector-button{font:580 15px/1.35 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:7px;padding:9px 14px;margin-right:12px;cursor:pointer}
+table{border-collapse:collapse;width:100%} td,th{text-align:left;padding:11px 14px 11px 0;border-top:1px solid var(--line);vertical-align:top} tr:first-child td{border-top:0} td input[type=text]{margin-bottom:6px}
+.ok{color:var(--green)}.warn{color:var(--yellow)}.missing,.bad{color:var(--red)}.muted{color:var(--muted);font-size:14.5px}
+.card.bad{border-color:var(--red)} .verdict{font-size:36px;font-weight:600;letter-spacing:-.038em;line-height:1.1;text-wrap:balance}
+iframe{display:block;margin:0 0 20px;width:100%;height:82vh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+summary{cursor:pointer;font-weight:580;color:var(--ink);margin-top:18px} details.card summary{margin:0} blockquote{margin:14px 0;padding:16px 18px;border-radius:9px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end} .row label{flex:1 1 180px}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start} .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px} .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px} .three p{margin:12px 0 0}
+.or{border-top:1px solid var(--line);margin:22px 0 0;padding-top:18px} .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px} .fields label{display:block} .fields button{justify-self:start}
+.night{background:#0b0d11;border-color:#0b0d11;color:#98a1b0;--ink:#eef1f5;--onink:#0c0e13;--red:#ff4a63} .night svg{display:block;width:100%;height:84px;margin:0 0 20px} .night path{fill:none;stroke:#5b6474;stroke-width:1.25;vector-effect:non-scaling-stroke} .night .x{stroke:var(--red);stroke-width:2}
+.past{list-style:none;margin:0;padding:0;font-size:15px} .past li{padding:11px 0;margin:0;border-top:1px solid var(--line)} .past li:first-child{border:0;padding-top:4px} .past a{font-weight:580}
+.links{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:0}
+.told{list-style:none;padding:0;margin:0 0 22px} .told li{padding:10px 0;margin:0;border-top:1px solid var(--line);color:var(--ink);font-size:17px}
+@media (max-width:860px){.split,.pair,.three{grid-template-columns:minmax(0,1fr)} main{padding:22px 16px 60px} .card{padding:22px 20px} h1,.verdict{font-size:29px} header{padding:0 16px}} @media (max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
 """
+
+# A few ordinary days and one visit that wasn't. Decoration for the example, so it is drawn by hand and not from a case.
+EXAMPLE = ('<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="'
+           + "".join(f"M{day * 20 + 6 + n * 1.3 + (n * 7 + lane * 5 + day * 3) % 5 * .3:.1f} {lane * 7.5 + 1 + (n + lane) % 3 * .8:.1f}v{5.5 - (n + lane) % 3 * 1.6:.1f}"
+                     for day in range(5) for lane in range(4) for n in range(8) if (n * 3 + lane + day) % 4)
+           + '"/><path class="x" d="M60.6 15.5v6M61.4 15.5v6M62 15.5v6M63.2 15.5v6"/></svg>')
 
 
 # Shown where a first-time user gets stuck: they have a worry, not a log export.
@@ -93,8 +108,8 @@ class App:
     def page(self, title: str, body: str) -> str:
         return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(title)} - Case Zero</title>'
                 f'<meta name="viewport" content="width=device-width,initial-scale=1"><style>{STYLE}</style></head>'
-                f'<body><header>{MARK}<b>Case Zero</b><span class="muted" style="color:#a8a294">{e(__version__)} · local, '
-                f'offline</span></header><main>{body}</main></body></html>')
+                f'<body><header><a href="{e(self.url("/"))}">{MARK}<b>Case Zero</b></a><span class="muted">Version {e(__version__)}, '
+                f'running only on this computer</span></header><main>{body}</main></body></html>')
 
     def url(self, path: str) -> str:
         return f"{path}?t={quote(self.token)}"
@@ -109,34 +124,36 @@ class App:
         rows = []
         for folder in cases:
             meta = self._meta(folder)
-            rows.append(f'<tr><td><a href="{e(self.url("/case/" + folder.name))}">{e(meta.get("name", folder.name))}</a></td>'
-                        f'<td>{e(meta.get("verdict_text", "?"))}</td><td class="muted">{e(meta.get("created", ""))}</td></tr>')
-        past = (f'<div class="card"><h2>Earlier cases</h2><table>{"".join(rows)}</table></div>' if rows else "")
+            tone = {"confirmed": "bad", "likely": "bad", "possible": "warn", "no_evidence": "ok"}.get(meta.get("verdict", ""), "muted")
+            rows.append(f'<li><a href="{e(self.url("/case/" + folder.name))}">{e(meta.get("name", folder.name))}</a>'
+                        f'<br><span class="{tone}">{e(meta.get("verdict_text", "?"))}</span> <span class="muted">{e(meta.get("created", ""))}</span></li>')
+        past = (f'<div class="card"><h2>Earlier cases</h2><ul class="past">{"".join(rows)}</ul></div>' if rows else "")
         note = f'<div class="card bad">{e(message)}</div>' if message else ""
+        money = "".join(f"<option>{c}</option>" for c in ("USD", "CAD", "GBP", "EUR", "AUD"))
         return self.page("Start", note + (
-            '<div class="card"><h1>First time here?</h1><p>Watch it solve a made-up break-in at a small dental office. It takes a few seconds.</p>'
-            + self.form("/demo", '<button>Show me an example</button>')
-            + '</div><div class="card"><h2>Is somebody in our email?</h2><p>Point Case Zero at the logs you exported from '
+            '<div class="split"><div class="card"><h1>Is somebody in our email?</h1><p>Point Case Zero at the logs you exported from '
             'Microsoft 365, Google Workspace or Okta. Everything stays on this computer.</p>'
             + self.form("/check", '<label>Folder or ZIP on this computer<br><input type="text" name="path" '
-                        'placeholder="C:\\Users\\you\\Downloads\\tenant-export.zip" required></label><p>'
-                        '<button>Check the evidence</button></p>')
-            + '<p class="muted">or upload a ZIP (up to 200 MB):</p>'
-            + self.form("/upload", '<div class="row"><input type="file" name="evidence" accept=".zip" required>'
+                        'placeholder="C:\\Users\\you\\Downloads\\tenant-export.zip" required></label><p></p>'
+                        '<button>Check the evidence</button>')
+            + '<div class="or"><p class="muted">Or upload a ZIP, up to 200 MB.</p>'
+            + self.form("/upload", '<div class="row"><input type="file" name="evidence" accept=".zip" aria-label="ZIP of exports" required>'
                         '<button class="ghost">Upload and check</button></div>', upload=True)
-            + GET_RECORDS + '</div><div class="card"><h2>Is this email real?</h2><p>Paste a suspicious email, or open the saved message '
-              '(.eml). Nothing in it is opened or fetched.</p>'
-            + self.form("/email", '<textarea name="text" rows="6" aria-label="The email" style="width:100%;box-sizing:border-box;'
-                        'font:inherit;border:2px solid #0e0e0c;padding:10px"></textarea><p><input type="file" name="message" '
-                        'accept=".eml" aria-label="Saved email"> <button>Check the email</button></p>', upload=True)
+            + '</div>' + GET_RECORDS + '</div><div><div class="card night">' + EXAMPLE
+            + '<h2>First time here?</h2><p>Watch it solve a made-up break-in at a small dental office. It takes a few seconds.</p>'
+            + self.form("/demo", '<button>Show me an example</button>')
+            + '</div>' + past + '</div></div><div class="pair"><div class="card"><h2>Is this email real?</h2><p>Paste a suspicious email, or open the '
+              'saved message (.eml). Nothing in it is opened or fetched.</p>'
+            + self.form("/email", '<textarea name="text" rows="6" aria-label="The email"></textarea><p></p><p><input type="file" name="message" '
+                        'accept=".eml" aria-label="Saved email"></p><button>Check the email</button>', upload=True)
             + '</div><div class="card"><h2>Already paid? Move fast.</h2><p>Write down what to tell your bank. Don\'t type account numbers.</p>'
-            + self.form("/recall", '<div class="row"><label>How much <input type="text" name="amount" placeholder="48200.00" required></label>'
-                        f'<label>Currency <select name="currency">{"".join(f"<option>{c}</option>" for c in ("USD", "CAD", "GBP", "EUR", "AUD"))}</select></label>'
+            + self.form("/recall", '<div class="fields"><label>How much <input type="text" name="amount" placeholder="48200.00" required></label>'
+                        f'<label>Currency <select name="currency">{money}</select></label>'
                         '<label>When it was sent <input type="datetime-local" name="sent" required></label>'
                         '<label>Where you are <select name="country"><option value="us">United States</option><option value="ca">Canada</option>'
                         '<option value="uk">United Kingdom</option><option value="au">Australia</option><option value="other">Somewhere else</option></select></label>'
                         '<button>Write my script</button></div>')
-            + '</div>' + past))
+            + '</div></div>'))
 
     def demo(self) -> str:
         """A made-up incident, triaged like any other. Its evidence stays in the cases folder, so it can be looked at."""
@@ -264,17 +281,17 @@ class App:
             + (f'<p class="muted">{len(decided)} finding(s) already marked expected.</p>' if decided else "")
             + '</details>')
         told = explain(case)
-        story = "".join(f'<h2>{e(person["who"])}</h2><ul>{"".join(f"<li>{e(line['text'])}</li>" for line in person["story"])}</ul>'
+        story = "".join(f'<h2>{e(person["who"])}</h2><ul class="told">{"".join(f"<li>{e(line['text'])}</li>" for line in person["story"])}</ul>'
                         for person in told["people"])
         report = e(self.url(f"/case/{case_id}/report.html"))
         return self.page(meta.get("name", case_id), (
             f'<div class="card"><p class="muted">{e(meta.get("name", case_id))} · {e(case["verdict_text"])}</p><h1>{e(told["headline"])}</h1>'
             + (f'<p>{e(told["detail"])}</p>' if told["detail"] else "") + story
-            + f'<p class="row"><a class="go" href="{report}" target="_blank" rel="noopener">Open the full report</a> '
+            + f'<p class="links"><a class="go" href="{report}" target="_blank" rel="noopener">Open the full report</a> '
               f'<a href="{e(self.url(f"/case/{case_id}/download/report.zip"))}">Download everything</a> '
               f'<a href="{e(self.url("/"))}">All cases</a></p></div>'
             + f'<iframe title="Report" src="{report}"></iframe>'
-            + f'<div class="card"><h2>Get help with the next steps</h2><p class="muted">Case Zero changes nothing and sends nothing. A person does.</p>{steps}</div>'
+            + f'<div class="card"><h2>Get help with the next steps</h2><p class="muted">Case Zero changes nothing and sends nothing. A person does.</p><div class="three">{steps}</div></div>'
             + decisions))
 
     def decide(self, case_id: str, number: int, reason: str, by: str, force: bool) -> None:

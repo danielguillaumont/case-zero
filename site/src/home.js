@@ -10,32 +10,64 @@ function el(tag, text, className) {
   return node;
 }
 
+// ---------------------------------------------------------------- every record in the case, one at a time
+const plot = $("plot");
+if (plot) {
+  const resting = $("readout").textContent;
+  let field = null;
+  plot.addEventListener("pointerenter", async () => { field ??= await load("field").catch(() => null); });
+  plot.addEventListener("pointermove", (event) => {
+    if (!field) return;
+    const box = plot.getBoundingClientRect();
+    const lane = Math.min(field.people.length - 1, Math.max(0, Math.floor(((event.clientY - box.top) / box.height) * field.people.length)));
+    const minute = ((event.clientX - box.left) / box.width) * field.minutes;
+    let near = null;
+    for (const mark of field.marks) if (mark[1] === lane && (!near || Math.abs(mark[0] - minute) < Math.abs(near[0] - minute))) near = mark;
+    if (!near) return;
+    const at = new Date(Date.parse(field.start) + near[0] * 60e3);
+    const when = at.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+    $("readout").textContent = `${when}. ${near[3] ? `The intruder, as ${field.people[lane]},` : field.people[lane]} ${field.verbs[near[2]]}`.replace(/(\S+ \S+) email delivered/, "$1: email delivered").replace(/(\S+ \S+) mailbox/, "$1: mailbox");
+    $("readout").classList.toggle("bad", Boolean(near[3]));
+    $("cursor").style.cssText = `opacity:.5;left:${(near[0] / field.minutes) * 100}%`;
+  });
+  plot.addEventListener("pointerleave", () => { $("readout").textContent = resting; $("readout").classList.remove("bad"); $("cursor").style.opacity = 0; });
+}
+
 // ---------------------------------------------------------------- one case, solved
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 let solving = false;
+// Light up the intruder's lines in the log, and bring the first one into view without moving the page.
+function find() {
+  const first = $("raw").querySelector(".hit");
+  $("raw-box").classList.add("found");
+  if (first) $("raw").scrollTo({ top: first.offsetTop - $("raw").offsetTop - 70, behavior: calm ? "auto" : "smooth" });
+}
 async function solve() {
   if (solving) return;
   solving = true;
   const steps = [...document.querySelectorAll("#answer-body .step")];
   if (!calm) {
     steps.forEach((s) => s.classList.add("wait"));
-    $("raw-box").classList.add("working");
-    await wait(1500);
-    $("raw-box").classList.remove("working");
+    $("raw-box").classList.remove("found");
+    $("raw").scrollTop = 0;
+    await wait(700);
+    find();
+    await wait(600);
     for (const step of steps) { step.classList.remove("wait"); await wait(160); }
   }
   solving = false;
 }
 load("demo").then((demo) => {
   $("n-events").textContent = demo.events.toLocaleString("en-US");
-  $("raw").textContent = demo.raw.join("\n");
+  $("raw").replaceChildren(...demo.raw.map((line) => el("span", line.text, line.bad ? "hit" : undefined)));
   const body = $("answer-body");
   const person = demo.plain.people[0];
-  const list = el("ul");
-  for (const s of person.story) list.append(el("li", s.text, "step"));
-  const todo = el("ol");
+  const list = el("ol");
+  for (const s of person.story) { const li = el("li", undefined, "step"); li.append(el("time", s.at.slice(11, 16)), el("span", s.text)); list.append(li); }
+  const todo = el("ol", undefined, "todo");
   for (const s of demo.plain.steps.slice(0, 4)) { const li = el("li", undefined, "step"); li.append(el("span", s.do)); todo.append(li); }
   body.replaceChildren(el("p", demo.plain.headline, "big step"), el("h3", "What happened", "step"), list, el("h3", "Do this now", "step"), todo);
+  if (calm) find();
   $("solve-again").addEventListener("click", solve);
   new IntersectionObserver((seen, watcher) => {
     if (!seen.some((s) => s.isIntersecting)) return;
@@ -154,8 +186,9 @@ load("emails").then((samples) => {
     rule(sample.result);
   };
   $("samples").replaceChildren(...samples.map((sample) => {
-    const button = el("button", sample.label);
+    const button = el("button");
     button.type = "button";
+    button.append(el("b", sample.label), el("span", sample.subject));
     button.addEventListener("click", () => show(sample, button));
     return button;
   }));
@@ -187,6 +220,14 @@ $("r-example").addEventListener("click", () => {
   $("r-payee").value = "Lab Partners";
   $("recall").requestSubmit();
 });
+function show(pack, note) {
+  const steps = el("ol");
+  for (const s of pack.script) steps.append(el("li", s));
+  const letter = el("details");
+  letter.append(el("summary", "The same request in writing, to email or print"), el("pre", pack.request));
+  $("script").replaceChildren(...(note ? [el("p", note, "eg")] : []), el("p", pack.clock.text, pack.clock.urgent ? "big" : "big late"), steps, letter);
+}
+load("recall").then((pack) => show(pack, "An example: $48,200 sent three hours ago.")).catch(() => {});
 $("recall").addEventListener("submit", async (event) => {
   event.preventDefault();
   const sent = new Date($("r-sent").value);
@@ -197,9 +238,5 @@ $("recall").addEventListener("submit", async (event) => {
   const zone = `${minutes < 0 ? "-" : "+"}${two(Math.floor(Math.abs(minutes) / 60))}:${two(Math.abs(minutes) % 60)}`;
   const pack = await engine("recall", { fields: { amount: $("r-amount").value, sent: $("r-sent").value, zone, currency: $("r-currency").value, country: $("r-country").value, bank: $("r-bank").value, payee: $("r-payee").value } });
   if (pack.error) { box.replaceChildren(el("p", pack.error, "waiting")); return; }
-  const steps = el("ol");
-  for (const s of pack.script) steps.append(el("li", s));
-  const letter = el("details");
-  letter.append(el("summary", "The same request in writing, to email or print"), el("pre", pack.request));
-  box.replaceChildren(el("p", pack.clock.text, pack.clock.urgent ? "big" : "big late"), steps, letter);
+  show(pack);
 });
